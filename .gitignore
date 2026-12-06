@@ -34,6 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 /INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md
+/PLANO_PARTES_DA_APLICACAO.md
 
 # vercel
 .vercel
