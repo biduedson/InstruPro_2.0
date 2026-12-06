@@ -33,7 +33,7 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
-/INSTRUCIES_CONSTRUCAO_DA_APLICACAO.MD
+/INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md
 
 # vercel
 .vercel
