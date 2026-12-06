@@ -1,0 +1,61 @@
+import { createServerClient } from "@supabase/ssr";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
+import { NextResponse, type NextRequest } from "next/server";
+import { getPublicSupabaseEnvironment } from "@/lib/env";
+
+const PUBLIC_PATHS = ["/login", "/auth/callback"];
+
+export async function updateSupabaseSession(
+  request: NextRequest,
+): Promise<NextResponse> {
+  const pathname = request.nextUrl.pathname;
+  const isPublicPath = PUBLIC_PATHS.some(
+    (publicPath) =>
+      pathname === publicPath || pathname.startsWith(`${publicPath}/`),
+  );
+
+  if (isPublicPath) {
+    return NextResponse.next({ request });
+  }
+
+  const environment = getPublicSupabaseEnvironment();
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(
+    environment.NEXT_PUBLIC_SUPABASE_URL,
+    environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
+
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+          Object.entries(headers ?? {}).forEach(([name, value]) => {
+            response.headers.set(name, value);
+          });
+        },
+      },
+    },
+  );
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error && !isAuthSessionMissingError(error)) {
+    throw error;
+  }
+
+  if (!data.user) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return response;
+}
