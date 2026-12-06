@@ -1,0 +1,60 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
+import { WorkspaceSidebar } from "@/components/layout/workspace-sidebar";
+
+type Props = {
+  children: ReactNode;
+  email: string;
+};
+
+export function WorkspaceShell({ children, email }: Props) {
+  const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  return (
+    <div className="min-h-svh bg-background md:pl-[210px] xl:pl-[238px]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[210px] flex-col bg-sidebar text-sidebar-foreground md:flex xl:w-[238px]">
+        <WorkspaceSidebar pathname={pathname} onNavigate={closeMobileMenu} />
+      </aside>
+
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent
+          side="left"
+          className="w-[238px] max-w-[85vw] border-r-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-[238px]"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Menu do workspace</SheetTitle>
+            <SheetDescription>Navegue pelas áreas do InstruPro.</SheetDescription>
+          </SheetHeader>
+          <WorkspaceSidebar pathname={pathname} onNavigate={closeMobileMenu} />
+        </SheetContent>
+      </Sheet>
+
+      <div className="min-h-svh">
+        <WorkspaceHeader
+          email={email}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+        />
+        <div className="flex min-h-[calc(100svh-77px)] flex-col max-md:min-h-[calc(100svh-65px)]">
+          <main className="flex-1 px-9 py-8 max-md:px-4 max-md:py-6">{children}</main>
+          <footer className="flex items-center justify-between gap-3 border-t border-border px-9 py-5 text-[11px] text-muted-foreground max-md:flex-col max-md:items-start max-md:px-4">
+            <span>© 2026 INSTRUPRO 2.0 · Tecnologia, Precisão e Gestão.</span>
+            <span>Workspace autenticado · Versão 2.0</span>
+          </footer>
+        </div>
+      </div>
+    </div>
+  );
+}

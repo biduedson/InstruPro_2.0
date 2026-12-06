@@ -1,0 +1,44 @@
+import {
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesCombined,
+  FileCheck2,
+  Gauge,
+  LayoutDashboard,
+  Settings2,
+  SlidersHorizontal,
+  type LucideIcon,
+} from "lucide-react";
+
+type NavigationItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  external?: boolean;
+};
+
+export const workspaceNavigation: NavigationItem[] = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/instrumentos", label: "Instrumentos", icon: Gauge },
+  { href: "/calibracoes", label: "Calibrações", icon: SlidersHorizontal },
+  { href: "/planejamento", label: "Planejamento", icon: CalendarDays },
+  { href: "/certificados", label: "Certificados", icon: FileCheck2 },
+  { href: "/relatorios", label: "Relatórios e histórico", icon: ChartNoAxesCombined },
+];
+
+export const preferenceNavigation: NavigationItem[] = [
+  { href: "/perfil", label: "Meu perfil", icon: Settings2 },
+  { href: "/manual", label: "Manual técnico", icon: BookOpen, external: true },
+];
+
+export function isNavigationItemActive(pathname: string, href: string): boolean {
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+}
+
+export function getCurrentPageLabel(pathname: string): string {
+  const activeItem = [...workspaceNavigation, ...preferenceNavigation].find((item) =>
+    isNavigationItemActive(pathname, item.href),
+  );
+
+  return activeItem?.label ?? "Workspace";
+}
