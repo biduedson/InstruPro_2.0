@@ -1,0 +1,11 @@
+.git
+.next
+node_modules
+coverage
+.env*
+AGENTS.md
+INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md
+src/generated/prisma
+supabase/.temp
+*.tsbuildinfo
+npm-debug.log*

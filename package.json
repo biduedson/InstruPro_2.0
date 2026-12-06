@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
     "db:pull": "prisma db pull",
     "db:validate": "prisma validate"
   },
@@ -35,6 +36,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "prisma": "7.10.1",
+    "supabase": "3.5.0",
     "tailwindcss": "4.3.5",
     "typescript": "^5"
   },
