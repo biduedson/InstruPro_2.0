@@ -31,3 +31,30 @@ npm run build
 
 Os módulos de negócio, autenticação e integração com banco ainda serão
 implementados nas próximas etapas.
+
+## Prisma e banco de dados
+
+O schema em `prisma/schema.prisma` representa as tabelas `profiles`,
+`instruments` e `calibrations` do inicializador Docker
+`screenshot-perfect/init-scripts/01-init.sql`. O projeto original também tem
+migrações Drizzle, mas o Compose não as executa e elas diferem do inicializador.
+
+Configure `DATABASE_URL` no arquivo local `.env`, usando uma conexão PostgreSQL
+direta alcançável por esta aplicação. Use `.env.example` como referência e não
+commite credenciais.
+
+```bash
+npm run db:validate
+npm run db:generate
+```
+
+`npm run db:pull` lê a estrutura do banco conectado e atualiza
+`prisma/schema.prisma`; ele não aplica alterações ao banco. Revise o resultado
+antes de manter essa saída. Não use `prisma migrate` nem `db push` contra o banco
+existente: políticas RLS, triggers de calibração e outras regras SQL não são
+representadas completamente no schema Prisma.
+
+**Atenção à autorização:** Prisma não configura automaticamente o contexto JWT
+usado por `auth.uid()` e pelas políticas RLS do Supabase. Não faça consultas com
+uma conexão privilegiada até que a autenticação e o isolamento por usuário
+estejam implementados no servidor.
