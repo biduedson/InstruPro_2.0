@@ -36,6 +36,9 @@ yarn-error.log*
 /INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md
 /PLANO_PARTES_DA_APLICACAO.md
 
+# editor
+/.vscode/
+
 # vercel
 .vercel
 
