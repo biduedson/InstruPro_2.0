@@ -14,6 +14,7 @@ Siga estas regras à risca. Em caso de dúvida, **pergunte antes de agir**.
 - Use o gerenciador de pacotes já existente (respeite o lockfile). Nunca misture npm, yarn, pnpm e bun.
 - Nunca commite segredos (`.env`, chaves, tokens). Variáveis novas entram documentadas no `.env.example`.
 - Sem código morto: nada de `console.log` esquecido, código comentado ou imports não usados.
+- **Documente tudo** em `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md`, conforme a seção 6. Essa regra vale para toda tarefa.
 
 ---
 
@@ -31,6 +32,7 @@ Siga estas regras à risca. Em caso de dúvida, **pergunte antes de agir**.
 - Use `git add <arquivos>` ou `git add -p`. **Nunca** `git add .` às cegas.
 - Corpo da mensagem (opcional): explique o **porquê**, não o quê, quando a mudança não for óbvia.
 - Faça o commit ao concluir cada unidade lógica de trabalho.
+- A atualização do `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md` referente à mudança entra **no mesmo commit** dela (seção 6).
 - **Não** faça `push`, `commit --amend`, `rebase` nem `force push` sem pedido explícito.
 - Proibido mensagens vagas: `wip`, `fix`, `ajustes`, `updates`, `misc`, `changes`.
 
@@ -178,15 +180,74 @@ src/
 
 ---
 
-## 6. Antes de dar a tarefa por concluída
+## 6. Documentação da construção (OBRIGATÓRIO)
+
+**Objetivo:** o dono do projeto deve conseguir **recriar a aplicação do zero, na mão**, apenas seguindo o arquivo `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md`, na raiz do repositório.
+
+### 6.1 Regras
+
+- **Tudo** que você fizer ou corrigir (criar, instalar, configurar, refatorar, consertar) deve ser registrado nesse arquivo **antes de dar a tarefa por concluída**. Sem exceção.
+- Se o arquivo não existir, crie com a estrutura da seção 6.3.
+- Escreva como **tutorial passo a passo**, em ordem cronológica e numerada. Seguindo do passo 1 ao último, a aplicação deve ser reconstruída.
+- Idioma: **português do Brasil**, linguagem simples, explicando como para quem está aprendendo.
+- **Nunca resuma.** Não escreva "instale as dependências": escreva o comando exato. Não escreva "configure o banco": mostre a configuração exata.
+- **Nunca coloque segredos reais.** Use placeholders (`SUA_CHAVE_AQUI`) e documente as variáveis no `.env.example`.
+- A entrada de documentação vai **no mesmo commit** da mudança que ela descreve.
+
+### 6.2 O que cada passo deve conter
+
+1. **Título:** o que foi feito.
+2. **Por quê:** o motivo da decisão e, quando relevante, as alternativas descartadas.
+3. **Comandos:** todos os comandos usados, em ordem, em bloco de código, informando **de qual pasta** rodar e **o que cada comando faz**.
+4. **Arquivos:** caminho completo de cada arquivo criado ou alterado.
+5. **Código:** o código **completo** (ou o trecho completo alterado), com comentários explicando o porquê. Não use `...` para omitir partes essenciais.
+6. **Configuração:** variáveis de ambiente, arquivos de configuração e valores usados (sem segredos reais).
+7. **Como verificar:** comando ou ação para confirmar que funcionou e qual resultado esperar.
+8. **Problemas encontrados e solução:** a **mensagem de erro exata**, a causa e o que resolveu. Se não houve problema, omita esta parte.
+9. **Commit:** a mensagem do commit relacionado.
+
+### 6.3 Estrutura do arquivo
+
+```markdown
+# Instruções de Construção da Aplicação
+
+## Visão geral
+O que é o projeto e qual é o resultado final.
+
+## Pré-requisitos
+Versões de Node, ferramentas e contas necessárias.
+
+## Passo a passo
+### Passo 1 — Título
+(conteúdo conforme a seção 6.2)
+
+### Passo 2 — Título
+...
+
+## Problemas e soluções
+Índice de todos os erros encontrados, com link para o passo onde foram resolvidos.
+
+## Histórico de mudanças
+Lista de alterações em decisões anteriores e o motivo.
+```
+
+### 6.4 Mudanças em algo já documentado
+
+- **Não apague** passos antigos.
+- Adicione um novo passo marcado como **"Mudança"**, explicando o que substitui e por quê.
+- No passo antigo, acrescente a nota **"Substituído no Passo N"**.
+- Registre a alteração em "Histórico de mudanças".
+
+---
+
+## 7. Antes de dar a tarefa por concluída
 
 1. Rode o lint, o typecheck (`tsc --noEmit`) e o build do projeto. Corrija o que quebrou.
 2. Revise o diff: só entra o que a tarefa pediu.
 3. Confirme que não ficou nenhum `console.log`, código comentado, import não usado ou segredo.
-4. Faça os commits separados por contexto, conforme a seção 2.
-5. Resuma ao final o que foi feito e aponte qualquer decisão ou ponto de atenção.
-
----
+4. Atualize o `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md` conforme a seção 6.
+5. Faça os commits separados por contexto, conforme a seção 2.
+6. Resuma ao final o que foi feito e aponte qualquer decisão ou ponto de atenção.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
