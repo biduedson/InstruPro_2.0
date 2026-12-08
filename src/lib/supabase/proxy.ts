@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicSupabaseEnvironment } from "@/lib/env";
+import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 import { getSupabaseServerUrl } from "@/lib/supabase/server-url";
 
 const PUBLIC_PATHS = ["/login", "/auth/callback"];
@@ -28,6 +29,7 @@ export async function updateSupabaseSession(
     supabaseUrl,
     environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      cookieOptions: SUPABASE_COOKIE_OPTIONS,
       cookies: {
         getAll() {
           return request.cookies.getAll();

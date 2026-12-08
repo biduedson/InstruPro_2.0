@@ -3,6 +3,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getPublicSupabaseEnvironment } from "@/lib/env";
+import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 import { getSupabaseServerUrl } from "@/lib/supabase/server-url";
 
 export async function createSupabaseServerClient() {
@@ -16,6 +17,7 @@ export async function createSupabaseServerClient() {
     supabaseUrl,
     environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      cookieOptions: SUPABASE_COOKIE_OPTIONS,
       cookies: {
         getAll() {
           return cookieStore.getAll();
