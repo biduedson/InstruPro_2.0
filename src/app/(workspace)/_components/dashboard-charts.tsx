@@ -1,0 +1,191 @@
+"use client";
+
+import Link from "next/link";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { ArrowUpRight, MoreHorizontal } from "lucide-react";
+
+type MonthlyCalibration = {
+  month: string;
+  total: number;
+  approved: number;
+};
+
+type Counts = {
+  good: number;
+  soon: number;
+  overdue: number;
+  empty: number;
+};
+
+const chartColors = {
+  primary: "var(--primary)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  danger: "var(--danger)",
+  border: "var(--border)",
+  muted: "var(--muted)",
+  mutedForeground: "var(--muted-foreground)",
+};
+
+export function CalibrationPerformanceChart({
+  monthly,
+  calibrationCount,
+}: {
+  monthly: MonthlyCalibration[];
+  calibrationCount: number;
+}) {
+  return (
+    <section className="dashboard-panel">
+      <div className="dashboard-panel-head">
+        <div>
+          <h2>Desempenho das calibrações</h2>
+          <p>Execuções e aprovações nos últimos 6 meses</p>
+        </div>
+        <div className="dashboard-chart-legend">
+          <span>
+            <i className="dashboard-legend-dot" />
+            Realizadas
+          </span>
+          <span>
+            <i className="dashboard-legend-dot success" />
+            Aprovadas
+          </span>
+        </div>
+      </div>
+      <div className="dashboard-chart-wrap">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={monthly} margin={{ top: 15, right: 4, left: -27, bottom: 0 }} barGap={5}>
+            <CartesianGrid vertical={false} stroke={chartColors.border} strokeDasharray="3 3" />
+            <XAxis
+              dataKey="month"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: chartColors.mutedForeground, fontSize: 10 }}
+              dy={8}
+            />
+            <YAxis
+              allowDecimals={false}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: chartColors.mutedForeground, fontSize: 9 }}
+            />
+            <Tooltip cursor={{ fill: chartColors.muted }} />
+            <Bar
+              isAnimationActive={false}
+              dataKey="total"
+              name="Realizadas"
+              fill={chartColors.primary}
+              radius={[3, 3, 0, 0]}
+              maxBarSize={22}
+            />
+            <Bar
+              isAnimationActive={false}
+              dataKey="approved"
+              name="Aprovadas"
+              fill={chartColors.success}
+              radius={[3, 3, 0, 0]}
+              maxBarSize={22}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="dashboard-chart-footer">
+        <span>
+          <strong>{calibrationCount}</strong> calibrações registradas
+        </span>
+        <Link href="/relatorios" className="dashboard-inline-link">
+          Ver relatório <ArrowUpRight size={11} aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+export function ComplianceCard({
+  counts,
+  coverage,
+  instrumentCount,
+}: {
+  counts: Counts;
+  coverage: number;
+  instrumentCount: number;
+}) {
+  const segments = [
+    { name: "Em dia", value: counts.good, color: chartColors.success },
+    { name: "A vencer", value: counts.soon, color: chartColors.warning },
+    { name: "Vencidos", value: counts.overdue, color: chartColors.danger },
+    { name: "Sem registro", value: counts.empty, color: chartColors.border },
+  ];
+  const chartData = instrumentCount
+    ? segments
+    : [{ name: "Sem instrumentos", value: 1, color: chartColors.border }];
+
+  return (
+    <section className="dashboard-panel dashboard-panel-compact">
+      <div className="dashboard-panel-head">
+        <div>
+          <h2>Atendimento ao plano</h2>
+          <p>Distribuição atual dos instrumentos</p>
+        </div>
+        <Link
+          href="/planejamento"
+          aria-label="Ver planejamento"
+          title="Ver planejamento"
+          className="dashboard-icon-link"
+        >
+          <MoreHorizontal size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="dashboard-ring">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              isAnimationActive={false}
+              data={chartData}
+              innerRadius={61}
+              outerRadius={73}
+              paddingAngle={instrumentCount ? 3 : 0}
+              dataKey="value"
+              startAngle={90}
+              endAngle={-270}
+              stroke="none"
+            >
+              {chartData.map((segment) => (
+                <Cell key={segment.name} fill={segment.color} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="dashboard-ring-label">
+          <strong>{coverage}%</strong>
+          <span>do plano atendido</span>
+        </div>
+      </div>
+      <div className="dashboard-compliance-list">
+        {[
+          { label: "Em dia", value: counts.good, tone: "success" },
+          { label: "A vencer", value: counts.soon, tone: "warning" },
+          { label: "Vencidos", value: counts.overdue, tone: "danger" },
+          { label: "Sem registro", value: counts.empty, tone: "neutral" },
+        ].map((item) => (
+          <div className="dashboard-compliance-item" key={item.label}>
+            <i className={`dashboard-dot ${item.tone}`} />
+            {item.label}
+            <strong>{String(item.value).padStart(2, "0")}</strong>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
