@@ -24,7 +24,7 @@ export function getPublicSupabaseEnvironment(): PublicSupabaseEnvironment {
       .join(", ");
 
     throw new Error(
-      `Configuração do Supabase inválida. Confira estas variáveis no .env.local: ${invalidVariables}.`,
+      `Configuração do Supabase inválida. Confira estas variáveis no .env: ${invalidVariables}.`,
     );
   }
 

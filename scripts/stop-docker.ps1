@@ -11,8 +11,4 @@ if ($LASTEXITCODE -ne 0) {
   exit $LASTEXITCODE
 }
 
-& npx supabase stop
-
-if ($LASTEXITCODE -ne 0) {
-  exit $LASTEXITCODE
-}
+Write-Host "Containers stopped; the db_data volume was preserved."
