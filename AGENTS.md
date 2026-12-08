@@ -1,253 +1,69 @@
 # AGENTS.md
 
-Instruções para agentes de IA (Copilot, Claude, Cursor, Codex etc.) que trabalham neste repositório.
-Siga estas regras à risca. Em caso de dúvida, **pergunte antes de agir**.
+Regras para agentes de IA neste repositório. Em dúvida, **pergunte uma vez** antes de agir. Respostas curtas: sem recapitular, sem repetir código já escrito.
 
----
+## Economia de tokens
 
-## 1. Princípios gerais
+- Não leia `node_modules/`, `.next/`, `dist/`, lockfiles nem arquivos gerados. Prefira `grep`/`glob` e leia só o trecho necessário (offset/limit).
+- Não releia arquivo que acabou de editar nem liste pastas grandes.
+- Next.js: leia só o guia da API que vai usar em `node_modules/next/dist/docs/`, nunca a pasta inteira.
+- Ao fim da tarefa rode lint e `tsc --noEmit`; build só se mexeu em config/rotas ou se pedido. Mostre só as linhas de erro.
 
-- Código limpo, previsível e fácil de alterar. **Nada bagunçado.**
-- Faça a **menor mudança possível** que resolve o problema. Não reformate, renomeie ou mova arquivos sem relação com a tarefa.
-- Uma responsabilidade por arquivo, por função e por componente.
-- Não adicione dependências sem necessidade. Prefira o que o projeto já usa.
-- Use o gerenciador de pacotes já existente (respeite o lockfile). Nunca misture npm, yarn, pnpm e bun.
-- Nunca commite segredos (`.env`, chaves, tokens). Variáveis novas entram documentadas no `.env.example`.
-- Sem código morto: nada de `console.log` esquecido, código comentado ou imports não usados.
-- **Documente tudo** em `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md`, conforme a seção 6. Essa regra vale para toda tarefa.
+## Princípios
 
----
+- Menor mudança possível; não reformate, renomeie ou mova o que não é da tarefa. Sem código morto (`console.log`, comentado, import não usado).
+- Uma responsabilidade por arquivo, função e componente.
+- Sem dependência nova sem necessidade; use o gerenciador do lockfile existente (nunca misture npm, yarn, pnpm, bun).
+- Nunca commite segredos; variáveis novas entram no `.env.example`.
 
-## 2. Commits
+## Commits
 
-### 2.1 Regras
+- `<tipo>(<escopo>): <verbo imperativo> <descrição>`, em **inglês**, até 72 caracteres, minúsculas, sem ponto final. Escopo = contexto (`instrumentos`, `auth`, `ui`, `deps`).
+- Tipos: feat, fix, refactor, perf, style, docs, test, build, ci, chore. Verbos: add, create, implement, fix, correct, update, remove, rename, move, extract, replace, simplify, optimize, configure, validate, handle.
+- **Um commit = uma mudança lógica**, que compila e passa em lint/typecheck. Nunca misture contextos. Ordem típica: deps/config → tipos/schemas → componentes → página → testes.
+- `git add <arquivos>`, nunca `git add .`. A nota do diário (abaixo) vai no mesmo commit.
+- Sem `push`, `--amend`, `rebase` ou `force push` sem pedido. Proibido: `wip`, `fix`, `ajustes`, `updates`, `misc`.
 
-- Padrão **Conventional Commits**: `<tipo>(<escopo>): <verbo no imperativo> <descrição>`
-- Mensagem em **inglês**, com o verbo no **imperativo**, como se completasse a frase "If applied, this commit will…".
-- **Escopo = contexto**: a feature, página ou área alterada (`instrumentos`, `auth`, `ui`, `config`, `deps`).
-- Título com até **72 caracteres**, em minúsculas, **sem ponto final**.
-- **Um commit = uma mudança lógica e completa.** Nunca misture contextos (feature + refactor + formatação no mesmo commit).
-- Cada commit deve **compilar, passar no typecheck e no lint** isoladamente.
-- Separe por natureza: dependências/config, tipos e schemas, componentes, páginas, testes.
-- Use `git add <arquivos>` ou `git add -p`. **Nunca** `git add .` às cegas.
-- Corpo da mensagem (opcional): explique o **porquê**, não o quê, quando a mudança não for óbvia.
-- Faça o commit ao concluir cada unidade lógica de trabalho.
-- A atualização do `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md` referente à mudança entra **no mesmo commit** dela (seção 6).
-- **Não** faça `push`, `commit --amend`, `rebase` nem `force push` sem pedido explícito.
-- Proibido mensagens vagas: `wip`, `fix`, `ajustes`, `updates`, `misc`, `changes`.
+## TypeScript
 
-### 2.2 Tipos
+- `strict: true` sempre. **Sem `any`** (use tipos, genéricos ou `unknown` com narrowing); evite `as` e `!`.
+- Tipos explícitos em funções exportadas, props e retornos públicos; inferência no resto.
+- Uniões literais e `as const` em vez de `enum`; estados como uniões discriminadas; `import type` para tipos.
+- **Valide dados externos** (formulários, APIs, query params, env) com **Zod** e derive o tipo com `z.infer`.
+- Nomes: `PascalCase` (tipos, componentes), `camelCase` (variáveis, funções), `UPPER_SNAKE_CASE` (constantes globais), `kebab-case` (arquivos).
+- Alias `@/`; **named exports** (`export default` só onde o Next exige); sem *barrel files* em pastas grandes.
 
-| Tipo       | Uso                                                        |
-| ---------- | ---------------------------------------------------------- |
-| `feat`     | Nova funcionalidade                                        |
-| `fix`      | Correção de bug                                            |
-| `refactor` | Reestruturação sem mudar comportamento                     |
-| `perf`     | Melhoria de desempenho                                     |
-| `style`    | Formatação (espaços, ponto e vírgula), sem mudar lógica    |
-| `docs`     | Documentação                                               |
-| `test`     | Testes                                                     |
-| `build`    | Build, dependências, scripts de empacotamento              |
-| `ci`       | Pipelines (GitHub Actions etc.)                            |
-| `chore`    | Tarefas de manutenção que não se encaixam nas anteriores   |
+## Next.js (App Router)
 
-### 2.3 Verbos aprovados
+- Só `app/`; **Server Components por padrão**. `'use client'` apenas com estado, efeitos, eventos ou APIs do navegador, o mais baixo possível na árvore.
+- Dados no servidor (Server Components, Route Handlers, Server Actions), não com `useEffect`.
+- Server Actions: valide com Zod, verifique autenticação/autorização, trate erros.
+- Segredos só no servidor; só `NEXT_PUBLIC_*` vai ao navegador.
+- Por rota, quando fizer sentido: `loading.tsx`, `error.tsx`, `not-found.tsx`, `metadata`. Use `next/image`, `next/link`, `next/font`.
+- Acessibilidade: HTML semântico, `label`, `alt`, foco visível. Estado: comece com `useState`/URL; global só se necessário.
 
-`add`, `create`, `implement`, `fix`, `correct`, `update`, `upgrade`, `refactor`, `extract`, `move`, `rename`, `remove`, `replace`, `simplify`, `optimize`, `document`, `configure`, `validate`, `handle`.
+## Estrutura
 
-### 2.4 Exemplos
+Cada componente fica **perto de quem o usa**:
 
-Bons:
+- Uso geral: `src/components/` (`ui/`, `layout/`).
+- Específico de uma página: `_components/` dentro da rota (o `_` tira do roteamento). Idem `_hooks/`, `_actions/`, `_types/`, `_lib/`. Ex.: `app/instrumentos/_components/instrument-table.tsx`.
+- Usado em 2+ contextos? Mova para `src/components/` (commit `refactor` separado).
+- Um componente por arquivo, até ~150 linhas, props tipadas (`type Props`). Procure se já existe antes de criar. Sem pastas `misc/`, `helpers/`, `utils/` dentro de rotas.
 
-```
-feat(instrumentos): add instrument table component
-fix(calibracao): correct error calculation for ascending cycle
-refactor(ui): extract button into shared components
-chore(deps): add zod for schema validation
-docs(readme): document environment variables
-```
+## Diário de construção
 
-Ruins:
+Arquivo `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md` (raiz), para o dono conseguir recriar o app do zero. Para gastar pouco:
 
-```
-ajustes
-fix
-feat: várias mudanças na tela e no banco
-Updated files.
-```
+- **Só acrescente no fim** do arquivo; nunca releia nem reescreva o arquivo inteiro.
+- **Uma entrada curta por tarefa** (até ~12 linhas), em português simples: `### N — título`, **Por quê** (1 linha), **Comandos** (bloco, com a pasta), **Arquivos** (caminhos), **Config/env** (sem segredos), **Verificar** (1 linha), **Problema → solução** (erro exato, só se houve), **Commit**.
+- **Não copie código** que já está no git: cite caminho e commit. Inclua trecho só para config ou comando não óbvio (até ~15 linhas).
+- Mudou uma decisão? Nova entrada "Mudança: substitui #N"; não apague a antiga.
+- Se eu pedir "gerar tutorial completo", compile a partir das entradas e do histórico do git.
 
-### 2.5 Exemplo de separação
+## Antes de concluir
 
-Tarefa: "criar a tela de instrumentos". Resultado esperado, em commits separados:
-
-```
-1. chore(deps): add zod
-2. feat(instrumentos): add instrument types and schemas
-3. feat(instrumentos): add instrument table component
-4. feat(instrumentos): implement instruments page
-5. refactor(ui): extract button into shared components
-```
-
----
-
-## 3. TypeScript
-
-- `strict: true` sempre ligado. Não afrouxe o `tsconfig` para "fazer passar".
-- **Proibido `any`.** Use tipos corretos, genéricos ou `unknown` com *type narrowing*.
-- Evite `as` (type assertion) e o operador `!` (non-null). Trate o caso nulo de verdade.
-- Prefira **inferência** em variáveis locais. Declare tipos explícitos em **funções exportadas, props e retornos públicos**.
-- Use `type` para uniões e composição; use `interface` para formas de objeto que possam ser estendidas.
-- Prefira **uniões literais** e `as const` a `enum`.
-- Modele estados com **uniões discriminadas** (ex.: `{ status: 'loading' } | { status: 'ok'; data: T }`).
-- Use `import type { ... }` para imports só de tipo.
-- **Valide dados externos** (formulários, APIs, query params, variáveis de ambiente) com **Zod** e derive o tipo com `z.infer`.
-- Funções pequenas, puras sempre que possível, com nomes que dizem o que fazem.
-- Nomes: `PascalCase` para tipos e componentes, `camelCase` para variáveis e funções, `UPPER_SNAKE_CASE` para constantes globais, `kebab-case` para nomes de arquivos.
-- Use o alias `@/` para imports absolutos. Evite `../../../`.
-- **Named exports** por padrão. `export default` só onde o Next.js exige (`page.tsx`, `layout.tsx`, `loading.tsx` etc.).
-- Evite *barrel files* (`index.ts` que reexporta tudo) em pastas grandes. Importe direto do arquivo.
-
----
-
-## 4. Next.js (App Router)
-
-- Use o **App Router** (`app/`). Não crie código novo em `pages/`.
-- **Server Components por padrão.** Use `'use client'` apenas quando precisar de estado, efeitos, eventos ou APIs do navegador.
-- Mantenha o `'use client'` o mais **baixo possível na árvore** (componentes pequenos), nunca em páginas inteiras sem necessidade.
-- Busque dados no **servidor** (Server Components, Route Handlers ou Server Actions). Não use `useEffect` para buscar dados quando o servidor resolve.
-- **Server Actions**: sempre valide a entrada com Zod, verifique autenticação/autorização e trate erros.
-- Segredos **só no servidor**. Apenas variáveis com prefixo `NEXT_PUBLIC_` podem ir ao navegador, e nunca chaves secretas.
-- Cada rota deve ter, quando fizer sentido: `loading.tsx`, `error.tsx` e `not-found.tsx`.
-- Use `next/image`, `next/link` e `next/font`. Nada de `<img>` e `<a>` para navegação interna.
-- Defina `metadata` (ou `generateMetadata`) por página.
-- Use `dynamic()` / `React.lazy` para componentes pesados que não são necessários no primeiro carregamento.
-- Acessibilidade: HTML semântico, `label` em inputs, `alt` em imagens, foco visível, navegação por teclado.
-- Estado: comece pelo mais simples (`useState`, estado na URL). Só adicione biblioteca de estado global se houver necessidade comprovada.
-
----
-
-## 5. Estrutura de pastas e componentes
-
-**Regra de ouro:** nada de componentes misturados. Cada componente fica **perto de quem o usa**.
-
-- Componente **de uso geral** (usado em várias páginas): `src/components/`.
-- Componente **específico de uma página ou contexto**: dentro da pasta daquela rota, em `_components/`.
-- O prefixo `_` faz o Next.js ignorar a pasta no roteamento.
-- Se um componente específico passar a ser usado em **2 ou mais contextos**, **mova-o para `src/components/`** (commit separado, tipo `refactor`).
-- Mesma lógica para o que é só daquela rota: `_hooks/`, `_actions/`, `_types/`, `_lib/`.
-
-### Exemplo
-
-```
-src/
-├── app/
-│   ├── layout.tsx
-│   ├── page.tsx
-│   ├── instrumentos/
-│   │   ├── page.tsx
-│   │   ├── loading.tsx
-│   │   ├── _components/            # só da página de instrumentos
-│   │   │   ├── instrument-table.tsx
-│   │   │   ├── instrument-filters.tsx
-│   │   │   └── instrument-form.tsx
-│   │   ├── _actions/
-│   │   │   └── create-instrument.ts
-│   │   ├── _types/
-│   │   │   └── instrument.ts
-│   │   └── [id]/
-│   │       ├── page.tsx
-│   │       └── _components/        # só da página de detalhe
-│   │           └── calibration-table.tsx
-│   └── clientes/
-│       ├── page.tsx
-│       └── _components/
-├── components/                     # uso geral na aplicação
-│   ├── ui/                         # botão, input, modal, badge, tabela base
-│   └── layout/                     # header, sidebar, footer
-├── hooks/                          # hooks reutilizáveis
-├── lib/                            # utilitários, clientes (supabase, api), constantes
-└── types/                          # tipos compartilhados entre contextos
-```
-
-### Regras de componentes
-
-- **Um componente por arquivo**, com nome do arquivo em `kebab-case` e o componente em `PascalCase`.
-- Mantenha componentes **pequenos** (referência: até ~150 linhas). Passou disso, divida.
-- Props **sempre tipadas** (`type Props = { ... }`). Nada de `props: any`.
-- Separe **apresentação** (JSX) de **lógica** (hooks, funções utilitárias) quando a lógica crescer.
-- Não duplique componentes: antes de criar um novo, procure se já existe um em `src/components/`.
-- Não crie pastas genéricas como `misc/`, `helpers/` ou `utils/` dentro de rotas. Dê nome pelo que a pasta contém.
-
----
-
-## 6. Documentação da construção (OBRIGATÓRIO)
-
-**Objetivo:** o dono do projeto deve conseguir **recriar a aplicação do zero, na mão**, apenas seguindo o arquivo `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md`, na raiz do repositório.
-
-### 6.1 Regras
-
-- **Tudo** que você fizer ou corrigir (criar, instalar, configurar, refatorar, consertar) deve ser registrado nesse arquivo **antes de dar a tarefa por concluída**. Sem exceção.
-- Se o arquivo não existir, crie com a estrutura da seção 6.3.
-- Escreva como **tutorial passo a passo**, em ordem cronológica e numerada. Seguindo do passo 1 ao último, a aplicação deve ser reconstruída.
-- Idioma: **português do Brasil**, linguagem simples, explicando como para quem está aprendendo.
-- **Nunca resuma.** Não escreva "instale as dependências": escreva o comando exato. Não escreva "configure o banco": mostre a configuração exata.
-- **Nunca coloque segredos reais.** Use placeholders (`SUA_CHAVE_AQUI`) e documente as variáveis no `.env.example`.
-- A entrada de documentação vai **no mesmo commit** da mudança que ela descreve.
-
-### 6.2 O que cada passo deve conter
-
-1. **Título:** o que foi feito.
-2. **Por quê:** o motivo da decisão e, quando relevante, as alternativas descartadas.
-3. **Comandos:** todos os comandos usados, em ordem, em bloco de código, informando **de qual pasta** rodar e **o que cada comando faz**.
-4. **Arquivos:** caminho completo de cada arquivo criado ou alterado.
-5. **Código:** o código **completo** (ou o trecho completo alterado), com comentários explicando o porquê. Não use `...` para omitir partes essenciais.
-6. **Configuração:** variáveis de ambiente, arquivos de configuração e valores usados (sem segredos reais).
-7. **Como verificar:** comando ou ação para confirmar que funcionou e qual resultado esperar.
-8. **Problemas encontrados e solução:** a **mensagem de erro exata**, a causa e o que resolveu. Se não houve problema, omita esta parte.
-9. **Commit:** a mensagem do commit relacionado.
-
-### 6.3 Estrutura do arquivo
-
-```markdown
-# Instruções de Construção da Aplicação
-
-## Visão geral
-O que é o projeto e qual é o resultado final.
-
-## Pré-requisitos
-Versões de Node, ferramentas e contas necessárias.
-
-## Passo a passo
-### Passo 1 — Título
-(conteúdo conforme a seção 6.2)
-
-### Passo 2 — Título
-...
-
-## Problemas e soluções
-Índice de todos os erros encontrados, com link para o passo onde foram resolvidos.
-
-## Histórico de mudanças
-Lista de alterações em decisões anteriores e o motivo.
-```
-
-### 6.4 Mudanças em algo já documentado
-
-- **Não apague** passos antigos.
-- Adicione um novo passo marcado como **"Mudança"**, explicando o que substitui e por quê.
-- No passo antigo, acrescente a nota **"Substituído no Passo N"**.
-- Registre a alteração em "Histórico de mudanças".
-
----
-
-## 7. Antes de dar a tarefa por concluída
-
-1. Rode o lint, o typecheck (`tsc --noEmit`) e o build do projeto. Corrija o que quebrou.
-2. Revise o diff: só entra o que a tarefa pediu.
-3. Confirme que não ficou nenhum `console.log`, código comentado, import não usado ou segredo.
-4. Atualize o `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md` conforme a seção 6.
-5. Faça os commits separados por contexto, conforme a seção 2.
-6. Resuma ao final o que foi feito e aponte qualquer decisão ou ponto de atenção.
+1. Lint e `tsc --noEmit`; corrija o que quebrou. 2. Diff só com o que foi pedido, sem sobras. 3. Entrada no diário. 4. Commits por contexto. 5. Resumo de 2 a 3 linhas com decisões ou pontos de atenção.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
