@@ -9,4 +9,8 @@
  */
 export const SUPABASE_COOKIE_OPTIONS = {
   name: "sb-instrupro-auth-token",
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
 } as const;
