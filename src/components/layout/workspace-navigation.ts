@@ -28,7 +28,7 @@ export const workspaceNavigation: NavigationItem[] = [
 
 export const preferenceNavigation: NavigationItem[] = [
   { href: "/perfil", label: "Meu perfil", icon: Settings2 },
-  { href: "/manual", label: "Manual técnico", icon: BookOpen, external: true },
+  { href: "/manual", label: "Manual técnico", icon: BookOpen },
 ];
 
 export function isNavigationItemActive(pathname: string, href: string): boolean {
