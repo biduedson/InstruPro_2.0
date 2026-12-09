@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 import { LoginScreen } from "./_components/login-screen";
 
@@ -31,6 +33,10 @@ function mapError(error: string | undefined): string | null {
   }
 }
 
+function hasLoginImage(fileName: string): boolean {
+  return existsSync(path.join(process.cwd(), "public", "login", fileName));
+}
+
 export default async function LoginPage({
   searchParams,
 }: LoginPageProps) {
@@ -41,5 +47,11 @@ export default async function LoginPage({
       : query.data.message ?? null
     : "Invalid access link. Please start login again.";
 
-  return <LoginScreen errorMessage={errorMessage} />;
+  return (
+    <LoginScreen
+      errorMessage={errorMessage}
+      hasDesktopImage={hasLoginImage("desktop.png")}
+      hasMobileImage={hasLoginImage("mobile.png")}
+    />
+  );
 }

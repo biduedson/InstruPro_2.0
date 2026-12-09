@@ -4,17 +4,21 @@ import { useState } from "react";
 import { LockKeyhole, Mail } from "lucide-react";
 import { EmailPasswordForm } from "./email-password-form";
 import { SignUpForm } from "./sign-up-form";
+import { LoginBackground } from "./login-background";
 
 type Props = {
   errorMessage: string | null;
+  hasDesktopImage: boolean;
+  hasMobileImage: boolean;
 };
 
-export function LoginScreen({ errorMessage }: Props) {
+export function LoginScreen({ errorMessage, hasDesktopImage, hasMobileImage }: Props) {
   const [showSignUp, setShowSignUp] = useState(false);
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-background px-5 py-10">
-      <section className="w-full max-w-[400px] rounded-xl border border-border bg-card p-7 shadow-sm sm:p-8">
+    <main className="relative flex min-h-svh items-center justify-center px-5 py-10">
+      <LoginBackground hasDesktopImage={hasDesktopImage} hasMobileImage={hasMobileImage} />
+      <section className="relative w-full max-w-[400px] rounded-xl border border-border bg-card p-7 shadow-sm sm:p-8">
         <div
           aria-hidden="true"
           className="mb-5 grid size-8 place-items-center rounded-md bg-accent text-primary"
