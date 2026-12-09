@@ -11,7 +11,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const instrument = await getInstrumentById(id);
-  return { title: instrument ? `Editar ${instrument.tag} | InstruPro 2.0` : "Editar instrumento" };
+  return { title: instrument ? `Editar ${instrument.tag} | CalibSys` : "Editar instrumento" };
 }
 
 export default async function EditInstrumentPage({ params }: Props) {
@@ -46,7 +46,7 @@ export default async function EditInstrumentPage({ params }: Props) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Editar instrumento</h1>
           <p className="dashboard-subtitle">Atualize os dados mestres de {instrument.tag}.</p>
         </div>

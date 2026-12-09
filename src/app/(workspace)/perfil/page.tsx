@@ -3,7 +3,7 @@ import { getUserProfile } from "@/lib/profile";
 import { ProfileForm } from "./_components/profile-form";
 
 export const metadata: Metadata = {
-  title: "Meu perfil | InstruPro 2.0",
+  title: "Meu perfil | CalibSys",
   description: "Perfil profissional e dados da empresa.",
 };
 
@@ -14,7 +14,7 @@ export default async function PerfilPage() {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Meu perfil</h1>
           <p className="dashboard-subtitle">Sua identificação profissional e os dados da sua empresa.</p>
         </div>

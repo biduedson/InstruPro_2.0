@@ -5,7 +5,7 @@ import { InstrumentForm } from "./_components/instrument-form";
 import { InstrumentSearchForm } from "./_components/instrument-search-form";
 
 export const metadata: Metadata = {
-  title: "Instrumentos | InstruPro 2.0",
+  title: "Instrumentos | CalibSys",
   description: "Gestão do inventário de instrumentos e suas faixas de medição.",
 };
 
@@ -29,7 +29,7 @@ export default async function InstrumentosPage({ searchParams }: Props) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Instrumentos</h1>
           <p className="dashboard-subtitle">
             Cadastre e mantenha o inventário de instrumentos e suas faixas de medição.

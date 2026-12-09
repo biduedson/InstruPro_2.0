@@ -4,7 +4,7 @@ import { getCalibrationHistory } from "./_lib/calibration-data";
 import { getInstruments } from "../instrumentos/_lib/instrument-data";
 
 export const metadata: Metadata = {
-  title: "Calibrações | InstruPro 2.0",
+  title: "Calibrações | CalibSys",
   description: "Registro e histórico de calibrações de instrumentos.",
 };
 

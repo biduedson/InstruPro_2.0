@@ -3,7 +3,7 @@ import { getCalibrationHistory } from "../calibracoes/_lib/calibration-data";
 import { CertificatesView } from "./_components/certificates-view";
 
 export const metadata: Metadata = {
-  title: "Certificados | InstruPro 2.0",
+  title: "Certificados | CalibSys",
   description: "Certificados de calibração com rastreabilidade e resultados.",
 };
 

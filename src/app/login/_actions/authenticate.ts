@@ -17,14 +17,14 @@ export async function signInWithEmail(
 ): Promise<AuthenticationResult> {
   const credentials = credentialsSchema.safeParse(input);
   if (!credentials.success) {
-    return { status: "error", message: "Enter a valid email and password." };
+    return { status: "error", message: "Informe um e-mail e uma senha válidos." };
   }
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword(credentials.data);
 
   if (error) {
-    return { status: "error", message: "Invalid email or password." };
+    return { status: "error", message: "E-mail ou senha inválidos." };
   }
 
   return { status: "success", authenticated: true };
@@ -37,7 +37,7 @@ export async function signUpWithEmail(
   if (!credentials.success) {
     return {
       status: "error",
-      message: "Enter a valid email and a password with at least 6 characters.",
+      message: "Informe um e-mail válido e uma senha com ao menos 6 caracteres.",
     };
   }
 
@@ -45,7 +45,7 @@ export async function signUpWithEmail(
   const { data, error } = await supabase.auth.signUp(credentials.data);
 
   if (error) {
-    return { status: "error", message: "Could not create account. Try again." };
+    return { status: "error", message: "Não foi possível criar a conta. Tente novamente." };
   }
 
   if (data.session) {
@@ -54,6 +54,6 @@ export async function signUpWithEmail(
 
   return {
     status: "success",
-    message: "Account created. Check your email to confirm your address.",
+    message: "Conta criada. Confirme seu e-mail para acessar.",
   };
 }

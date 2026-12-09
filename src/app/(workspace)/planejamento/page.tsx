@@ -4,7 +4,7 @@ import { getInstruments } from "../instrumentos/_lib/instrument-data";
 import { formatDateLabel, getCalibrationStatus } from "@/types/calibration";
 
 export const metadata: Metadata = {
-  title: "Planejamento | InstruPro 2.0",
+  title: "Planejamento | CalibSys",
   description: "Planejamento e acompanhamento dos vencimentos de calibração.",
 };
 
@@ -19,7 +19,7 @@ export default async function PlanejamentoPage() {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Planejamento</h1>
           <p className="dashboard-subtitle">Próximas calibrações em ordem de vencimento.</p>
         </div>

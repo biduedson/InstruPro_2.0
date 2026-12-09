@@ -9,7 +9,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await params;
-  return { title: "Instrumento | InstruPro 2.0" };
+  return { title: "Instrumento | CalibSys" };
 }
 
 export default async function InstrumentoDetailPage({ params }: Props) {
@@ -29,7 +29,7 @@ export default async function InstrumentoDetailPage({ params }: Props) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>{instrument.tag}</h1>
           <p className="dashboard-subtitle">{instrument.description}</p>
         </div>

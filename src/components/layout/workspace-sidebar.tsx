@@ -18,17 +18,10 @@ export function WorkspaceSidebar({ pathname, onNavigate }: Props) {
       <Link
         href="/"
         onClick={onNavigate}
-        className="flex items-center gap-[10px] border-b border-sidebar-border px-[9px] pb-[26px] text-sidebar-foreground no-underline max-lg:gap-[7px] max-lg:px-1"
+        className="border-b border-sidebar-border px-[5px] pb-[20px] no-underline"
       >
-        <BrandMark />
-        <span className="text-[16px] leading-[1.4] font-extrabold max-lg:text-sm">
-          INSTRUPRO
-          <span className="block text-[10px] font-medium tracking-[2px] text-sidebar-muted">
-            <span>GESTÃO</span>
-            <span className="ml-1 rounded border border-sidebar-border px-1 py-0.5 text-[9px] tracking-normal">
-              2.0
-            </span>
-          </span>
+        <span className="block rounded-lg bg-white px-2 py-1.5 shadow-sm">
+          <BrandMark />
         </span>
       </Link>
 

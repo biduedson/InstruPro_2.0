@@ -139,7 +139,7 @@ export function CalibrationWorkspace({ instruments, calibrations, today, initial
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
-        <div><p className="dashboard-eyebrow">INSTRUPRO 2.0</p><h1>Calibrações</h1><p className="dashboard-subtitle">Registre medições rastreáveis e preserve o histórico técnico.</p></div>
+        <div><p className="dashboard-eyebrow">CALIBSYS</p><h1>Calibrações</h1><p className="dashboard-subtitle">Registre medições rastreáveis e preserve o histórico técnico.</p></div>
       </div>
       {loadError && <div className="dashboard-empty" role="alert">{loadError}</div>}
       <form onSubmit={submit} className="space-y-5">

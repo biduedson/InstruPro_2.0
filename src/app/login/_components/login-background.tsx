@@ -20,7 +20,7 @@ export function LoginBackground({ hasDesktopImage, hasMobileImage }: Props) {
           src="/login/desktop.png"
           alt=""
           fill
-          priority
+          preload
           sizes="100vw"
           className={`object-cover ${hasMobileImage ? "hidden object-center md:block" : "object-left-bottom md:object-center"}`}
         />
@@ -30,7 +30,7 @@ export function LoginBackground({ hasDesktopImage, hasMobileImage }: Props) {
           src="/login/mobile.png"
           alt=""
           fill
-          priority
+          preload
           sizes="100vw"
           className="object-cover object-center md:hidden"
         />

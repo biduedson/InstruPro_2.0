@@ -16,18 +16,18 @@ type LoginPageProps = {
 };
 
 export const metadata: Metadata = {
-  title: "Sign in | InstruPro 2.0",
-  description: "Sign in to InstruPro 2.0 with your email and password.",
+  title: "Entrar | CalibSys",
+  description: "Acesse o CalibSys com seu e-mail e senha.",
 };
 
 function mapError(error: string | undefined): string | null {
   switch (error) {
     case "invalid_credentials":
-      return "Invalid email or password.";
+      return "E-mail ou senha inválidos.";
     case "email_not_confirmed":
-      return "Please confirm your email address before signing in.";
+      return "Confirme seu e-mail antes de entrar.";
     case "signup_error":
-      return "Could not create account. Try again.";
+      return "Não foi possível criar a conta. Tente novamente.";
     default:
       return null;
   }
@@ -45,7 +45,7 @@ export default async function LoginPage({
     ? query.data.error
       ? mapError(query.data.error)
       : query.data.message ?? null
-    : "Invalid access link. Please start login again.";
+    : "Link de acesso inválido. Inicie o login novamente.";
 
   return (
     <LoginScreen

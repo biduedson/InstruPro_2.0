@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { signInWithEmail } from "../_actions/authenticate";
 
 const loginSchema = z.object({
@@ -52,9 +51,9 @@ export function EmailPasswordForm({ onSwitchToSignUp }: Props) {
 
   return (
     <form onSubmit={signIn} className="space-y-4">
-      <div className="space-y-2">
-        <label htmlFor="email" className="text-xs font-medium text-foreground">
-          Email address
+      <div className="space-y-1.5">
+        <label htmlFor="email" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+          E-mail
         </label>
         <input
           id="email"
@@ -65,13 +64,13 @@ export function EmailPasswordForm({ onSwitchToSignUp }: Props) {
           onChange={(event) =>
             setForm((current) => ({ ...current, email: event.target.value }))
           }
-          className="w-full rounded-md border border-border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+          className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition-colors focus:border-[#2f8fe0]/70 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-[#2f8fe0]/30"
         />
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="password" className="text-xs font-medium text-foreground">
-          Password
+      <div className="space-y-1.5">
+        <label htmlFor="password" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+          Senha
         </label>
         <input
           id="password"
@@ -82,28 +81,32 @@ export function EmailPasswordForm({ onSwitchToSignUp }: Props) {
           onChange={(event) =>
             setForm((current) => ({ ...current, password: event.target.value }))
           }
-          className="w-full rounded-md border border-border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+          className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition-colors focus:border-[#2f8fe0]/70 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-[#2f8fe0]/30"
         />
       </div>
 
       {errorMessage ? (
-        <p className="rounded-md border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">
+        <p className="rounded-lg border border-[#e06868]/30 bg-[#e06868]/10 p-3 text-sm text-[#ff9b9b]" role="alert">
           {errorMessage}
         </p>
       ) : null}
 
-      <Button type="submit" disabled={isLoading} className="w-full">
-        {isLoading ? "Signing in..." : "Sign in"}
-      </Button>
+      <button
+        type="submit"
+        disabled={isLoading}
+        className="mt-1 w-full rounded-lg bg-gradient-to-b from-[#3a9df0] to-[#1e6fc4] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(46,143,224,0.8)] transition-all hover:from-[#48a6f5] hover:to-[#2479cf] focus-visible:ring-2 focus-visible:ring-[#4aa3e8]/60 focus-visible:outline-none disabled:opacity-60"
+      >
+        {isLoading ? "Entrando…" : "Entrar"}
+      </button>
 
-      <p className="text-center text-xs text-muted-foreground">
-        Don&apos;t have an account?{" "}
+      <p className="pt-1 text-center text-xs text-white/40">
+        Ainda não tem conta?{" "}
         <button
           type="button"
           onClick={onSwitchToSignUp}
-          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="text-sm font-medium text-[#5cb0f0] underline-offset-4 hover:underline"
         >
-          Create an account
+          Criar conta
         </button>
       </p>
     </form>

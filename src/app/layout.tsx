@@ -12,8 +12,8 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "InstruPro 2.0",
-  description: "Gestão de instrumentos e calibrações.",
+  title: "CalibSys",
+  description: "Calibração, instrumentação e precisão.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

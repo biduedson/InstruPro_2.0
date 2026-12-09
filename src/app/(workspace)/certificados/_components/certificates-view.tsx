@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateLabel } from "@/types/calibration";
@@ -34,7 +35,7 @@ export function CertificatesView({
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Certificados de calibração</h1>
           <p className="dashboard-subtitle">Documentação técnica, rastreabilidade e resultados consolidados.</p>
         </div>
@@ -131,9 +132,11 @@ function CertificateDocument({ certificate }: { certificate: Certificate }) {
 
   return (
     <article className="dashboard-panel space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
-        <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <div className="w-44 rounded-md bg-white px-2 py-1 print:w-36">
+          <Image src="/logo-calibsys.png" alt="CalibSys" width={2086} height={754} className="h-auto w-full" />
+        </div>
+        <div className="min-w-0 flex-1 text-center sm:text-left">
           <h2 className="text-2xl font-semibold">{certificate.certificate_number}</h2>
           <p className="text-sm text-muted-foreground">{certificate.snapshot.tag} · {certificate.snapshot.description}</p>
         </div>

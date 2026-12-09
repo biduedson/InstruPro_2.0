@@ -1,4 +1,4 @@
-# InstruPro 2.0
+# CalibSys
 
 Base do sistema de gestão de instrumentos e calibrações, construída com
 Next.js, TypeScript, Tailwind CSS e Supabase local.

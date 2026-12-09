@@ -94,7 +94,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">INSTRUPRO 2.0</p>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Visão geral</h1>
           <p className="dashboard-subtitle">
             Precisão em cada instrumento. Controle em cada calibração.

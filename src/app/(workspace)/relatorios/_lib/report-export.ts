@@ -30,22 +30,40 @@ function toArgb(color: string): string {
   return `FF${color.replace("#", "")}`;
 }
 
+async function loadLogoDataUrl(): Promise<string | null> {
+  try {
+    const response = await fetch("/logo-calibsys.png");
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function generateExcel(
   report: ReportDefinition,
   context: ExportContext,
   palette: ReportPalette,
 ): Promise<Blob> {
   const { default: ExcelJS } = await import("exceljs");
+  const logoDataUrl = await loadLogoDataUrl();
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = context.author || "InstruPro 2.0";
+  workbook.creator = context.author || "CalibSys";
   workbook.created = context.generatedAt;
   workbook.title = report.title;
   workbook.subject = report.description;
+  const logoId = logoDataUrl ? workbook.addImage({ base64: logoDataUrl, extension: "png" }) : null;
 
   const summary = workbook.addWorksheet("Resumo");
   summary.columns = [{ width: 34 }, { width: 72 }];
   summary.addRows([
-    ["INSTRUPRO 2.0"], [report.title], [report.description], [],
+    [" "], [report.title], [report.description], [],
     ["Empresa", context.company || "Não informada"],
     ["Emitido por", context.author || "Não informado"],
     ["Gerado em", generatedLabel(context.generatedAt)],
@@ -54,11 +72,17 @@ export async function generateExcel(
     ["INDICADOR", "VALOR"], ...report.summary.map((item) => [item.label, item.value]), [],
     ["CONTEÚDO", "REGISTROS"], ...report.sections.map((section) => [section.title, section.rows.length]),
   ]);
-  [1, 2, 3].forEach((row) => summary.mergeCells(row, 1, row, 2));
+  if (logoId !== null) {
+    summary.addImage(logoId, { tl: { col: 0, row: 0 }, ext: { width: 220, height: 79 } });
+    summary.getRow(1).height = 66;
+  } else {
+    summary.getRow(1).values = ["CALIBSYS"];
+  }
+  [2, 3].forEach((row) => summary.mergeCells(row, 1, row, 2));
   summary.eachRow((row, index) => {
     row.font = { name: "Arial", size: 10, color: { argb: toArgb(palette.ink) } };
     row.alignment = { vertical: "middle", wrapText: true };
-    if (index === 1 || index === 11 || index === 13 + report.summary.length) {
+    if (index === 11 || index === 13 + report.summary.length) {
       row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: toArgb(palette.ink) } };
       row.font = { name: "Arial", size: 10, bold: true, color: { argb: toArgb(palette.paper) } };
     }
@@ -72,10 +96,16 @@ export async function generateExcel(
     const colCount = section.columns.length;
     sheet.columns = section.columns.map((column) => ({ width: column.width ?? (column.kind ? 18 : 25) }));
     sheet.addRows([
-      ["INSTRUPRO 2.0"], [section.title], [context.company || "Empresa não informada"],
+      [" "], [section.title], [context.company || "Empresa não informada"],
       [`${generatedLabel(context.generatedAt)} · ${section.rows.length} registros`],
       [section.note || report.filters || report.description], section.columns.map((column) => column.label),
     ]);
+    if (logoId !== null) {
+      sheet.addImage(logoId, { tl: { col: 0, row: 0 }, ext: { width: 150, height: 54 } });
+      sheet.getRow(1).height = 45;
+    } else {
+      sheet.getRow(1).values = ["CALIBSYS"];
+    }
     for (let row = 1; row <= 5; row += 1) sheet.mergeCells(row, 1, row, colCount);
     section.rows.forEach((values) => sheet.addRow(values.map((value, columnIndex) => {
       const column = section.columns[columnIndex];
@@ -87,9 +117,11 @@ export async function generateExcel(
     sheet.eachRow((row, rowIndex) => {
       row.font = { name: "Arial", size: 9, color: { argb: toArgb(palette.ink) } };
       row.alignment = { vertical: "middle", wrapText: true };
-      if (rowIndex === 1 || rowIndex === 6) {
+      if (rowIndex === 6) {
         row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: toArgb(palette.ink) } };
         row.font = { name: "Arial", size: 9, bold: true, color: { argb: toArgb(palette.paper) } };
+      } else if (rowIndex === 1) {
+        row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: toArgb(palette.paper) } };
       } else if (rowIndex > 6 && rowIndex % 2 === 1) {
         row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: toArgb(palette.muted) } };
       }
@@ -109,7 +141,7 @@ export async function generateExcel(
     sheet.views = [{ state: "frozen", ySplit: 6 }];
     sheet.autoFilter = { from: { row: 6, column: 1 }, to: { row: Math.max(6, sheet.rowCount), column: colCount } };
     sheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:6" };
-    sheet.headerFooter.oddFooter = "&LINSTRUPRO 2.0&RPágina &P de &N";
+    sheet.headerFooter.oddFooter = "&LCALIBSYS&RPágina &P de &N";
   });
 
   const buffer = await workbook.xlsx.writeBuffer();
@@ -127,16 +159,24 @@ export async function generatePdf(
     import("jspdf"), import("jspdf-autotable"),
   ]);
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  doc.setProperties({ title: report.title, author: context.author || "InstruPro 2.0", subject: report.description });
+  doc.setProperties({ title: report.title, author: context.author || "CalibSys", subject: report.description });
   const width = doc.internal.pageSize.getWidth();
   const height = doc.internal.pageSize.getHeight();
   const margin = 14;
+  const logoDataUrl = await loadLogoDataUrl();
   const drawHeader = () => {
     doc.setFillColor(palette.ink);
     doc.rect(0, 0, width, 18, "F");
+    if (logoDataUrl) {
+      doc.setFillColor(palette.paper);
+      doc.roundedRect(margin, 3.2, 34, 11.6, 1.4, 1.4, "F");
+      doc.addImage(logoDataUrl, "PNG", margin + 0.8, 3.6, 32.4, 10.8);
+    } else {
+      doc.setTextColor(palette.paper);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+      doc.text("CALIBSYS", margin, 11);
+    }
     doc.setTextColor(palette.paper);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10);
-    doc.text("INSTRUPRO 2.0", margin, 11);
     doc.setFont("helvetica", "normal"); doc.setFontSize(8);
     doc.text(context.company || "RELATÓRIO TÉCNICO", width - margin, 11, { align: "right" });
     doc.setTextColor(palette.ink);

@@ -3,7 +3,7 @@ import { getDashboardData } from "./_lib/dashboard-data";
 import { Dashboard } from "./_components/dashboard";
 
 export const metadata: Metadata = {
-  title: "Dashboard | InstruPro 2.0",
+  title: "Dashboard | CalibSys",
   description: "Visão gerencial dos instrumentos e vencimentos de calibração.",
 };
 
