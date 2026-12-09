@@ -1,0 +1,71 @@
+import { z } from "zod";
+import { formatDateLabel, type Instrument } from "@/types/calibration";
+import type { CalibrationRecord } from "@/app/_actions/calibration-actions";
+
+const snapshotSchema = z.object({
+  tag: z.string(),
+  description: z.string(),
+  range_min: z.number(),
+  range_max: z.number(),
+  unit: z.string(),
+  tolerance: z.number(),
+  frequency_months: z.number(),
+});
+
+function getSnapshot(value: unknown) {
+  const parsed = snapshotSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+export function CalibrationHistory({
+  calibrations,
+  instruments,
+}: {
+  calibrations: CalibrationRecord[];
+  instruments: Instrument[];
+}) {
+  const tags = new Map(instruments.map((instrument) => [instrument.id, instrument.tag]));
+
+  return (
+    <section className="dashboard-table-section">
+      <div className="dashboard-panel-head">
+        <h2>Histórico de calibrações <span className="dashboard-count">{calibrations.length} registros</span></h2>
+      </div>
+      <div className="dashboard-table-frame">
+        <div className="dashboard-table-scroll">
+          <table className="dashboard-table">
+            <thead><tr><th>Certificado</th><th>Instrumento</th><th>Data</th><th>Executante</th><th>Erro máximo (% span)</th><th>Resultado</th></tr></thead>
+            <tbody>
+              {calibrations.map((calibration) => {
+                const snapshot = getSnapshot(calibration.snapshot);
+                const approved = calibration.result === "Aprovado";
+                return (
+                  <tr key={calibration.id}>
+                    <td>
+                      <details>
+                        <summary className="cursor-pointer font-mono text-xs text-primary">{calibration.certificate_number}</summary>
+                        <div className="min-w-[240px] py-2 text-xs text-muted-foreground">
+                          <p>Faixa registrada: {snapshot ? `${snapshot.range_min} a ${snapshot.range_max} ${snapshot.unit}` : "indisponível"}</p>
+                          <p>Tolerância registrada: {snapshot ? `${snapshot.tolerance}%` : "indisponível"}</p>
+                          <p>Instrumento à época: {snapshot ? `${snapshot.tag} · ${snapshot.description}` : "indisponível"}</p>
+                          <p>Pontos registrados: {Array.isArray(calibration.points) ? calibration.points.length : 0}</p>
+                        </div>
+                      </details>
+                    </td>
+                    <td>{snapshot?.tag ?? tags.get(calibration.instrument_id) ?? "—"}</td>
+                    <td>{formatDateLabel(calibration.execution_date)}</td>
+                    <td>{calibration.technician}</td>
+                    <td>{calibration.max_error.toFixed(3)}%</td>
+                    <td><span className={`dashboard-status ${approved ? "dashboard-status-success" : "dashboard-status-danger"}`}>{calibration.result}</span></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!calibrations.length && <div className="dashboard-empty">Nenhuma calibração registrada.</div>}
+        </div>
+        <div className="dashboard-table-foot"><span>Decisão calculada e persistida pelo trigger do banco</span><span>Registros imutáveis</span></div>
+      </div>
+    </section>
+  );
+}
