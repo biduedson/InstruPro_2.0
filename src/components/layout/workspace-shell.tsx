@@ -16,9 +16,10 @@ import { WorkspaceSidebar } from "@/components/layout/workspace-sidebar";
 type Props = {
   children: ReactNode;
   email: string;
+  roleLabel: string;
 };
 
-export function WorkspaceShell({ children, email }: Props) {
+export function WorkspaceShell({ children, email, roleLabel }: Props) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const closeMobileMenu = () => setMobileMenuOpen(false);
@@ -45,6 +46,7 @@ export function WorkspaceShell({ children, email }: Props) {
       <div className="min-h-svh">
         <WorkspaceHeader
           email={email}
+          roleLabel={roleLabel}
           onOpenMenu={() => setMobileMenuOpen(true)}
         />
         <div className="flex min-h-[calc(100svh-77px)] flex-col max-md:min-h-[calc(100svh-65px)]">

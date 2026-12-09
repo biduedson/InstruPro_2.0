@@ -18,6 +18,7 @@ import { getCurrentPageLabel } from "@/components/layout/workspace-navigation";
 
 type Props = {
   email: string;
+  roleLabel: string;
   onOpenMenu: () => void;
 };
 
@@ -36,7 +37,7 @@ function getServerThemeSnapshot(): boolean {
   return false;
 }
 
-export function WorkspaceHeader({ email, onOpenMenu }: Props) {
+export function WorkspaceHeader({ email, roleLabel, onOpenMenu }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -148,7 +149,7 @@ export function WorkspaceHeader({ email, onOpenMenu }: Props) {
               {accountName}
             </span>
             <span className="block text-[9px] font-normal text-muted-foreground">
-              Minha conta
+              {roleLabel}
             </span>
           </span>
           <ChevronDown className="size-[13px] max-md:hidden" aria-hidden="true" />

@@ -1,21 +1,24 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
-import { getAuthenticatedUser } from "@/lib/supabase/auth";
+import { getUserProfile } from "@/lib/profile";
 
 type Props = {
   children: ReactNode;
 };
 
 export default async function WorkspaceLayout({ children }: Props) {
-  const user = await getAuthenticatedUser();
+  const profile = await getUserProfile();
 
-  if (!user) {
+  if (!profile) {
     redirect("/login");
   }
 
   return (
-    <WorkspaceShell email={user.email ?? "Usuário Google"}>
+    <WorkspaceShell
+      email={profile.email || "Usuário"}
+      roleLabel={profile.role === "admin" ? "Administrador" : "Usuário"}
+    >
       {children}
     </WorkspaceShell>
   );

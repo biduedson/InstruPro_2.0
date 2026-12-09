@@ -13,6 +13,7 @@ model Profile {
   jobTitle    String @default("") @map("job_title")
   company     String @default("")
   avatarUrl   String @default("") @map("avatar_url")
+  role        String @default("user")
 
   @@map("profiles")
 }
