@@ -1,0 +1,108 @@
+import "server-only";
+
+import { z } from "zod";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { Instrument } from "@/types/calibration";
+
+const instrumentRowSchema = z.object({
+  id: z.uuid(),
+  tag: z.string(),
+  description: z.string(),
+  manufacturer: z.string(),
+  model: z.string(),
+  serial_number: z.string(),
+  location: z.string(),
+  area: z.string(),
+  variable: z.string(),
+  range_min: z.number(),
+  range_max: z.number(),
+  unit: z.string(),
+  output_signal: z.string(),
+  tolerance: z.number(),
+  frequency_months: z.number().int(),
+  last_calibration: z.string().nullable(),
+  next_calibration: z.string().nullable(),
+  technician: z.string(),
+  last_result: z.string().nullable(),
+});
+
+const instrumentSelectColumns =
+  "id, tag, description, manufacturer, model, serial_number, location, area, variable, range_min, range_max, unit, output_signal, tolerance, frequency_months, last_calibration, next_calibration, technician, last_result";
+
+export type InstrumentFilters = {
+  search?: string;
+  variable?: string;
+};
+
+export type InstrumentsResult = {
+  instruments: Instrument[];
+  errorMessage: string | null;
+};
+
+export async function getInstruments(
+  filters: InstrumentFilters = {},
+): Promise<InstrumentsResult> {
+  const supabase = await createSupabaseServerClient();
+
+  let query = supabase
+    .from("instruments")
+    .select(instrumentSelectColumns)
+    .order("tag");
+
+  const search = filters.search?.trim();
+  if (search) {
+    const pattern = `%${search}%`;
+    query = query.or(
+      `tag.ilike.${pattern},description.ilike.${pattern},manufacturer.ilike.${pattern},serial_number.ilike.${pattern},location.ilike.${pattern},area.ilike.${pattern}`,
+    );
+  }
+
+  const variable = filters.variable?.trim();
+  if (variable && variable !== "Todas") {
+    query = query.eq("variable", variable);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    return { instruments: [], errorMessage: "Não foi possível carregar os instrumentos." };
+  }
+
+  const parsed = z.array(instrumentRowSchema).safeParse(data);
+  if (!parsed.success) {
+    return { instruments: [], errorMessage: "Os dados de instrumentos recebidos do banco estão inválidos." };
+  }
+
+  const instruments: Instrument[] = parsed.data.map((row) => ({
+    ...row,
+    last_calibration: row.last_calibration?.slice(0, 10) ?? null,
+    next_calibration: row.next_calibration?.slice(0, 10) ?? null,
+  }));
+
+  return { instruments, errorMessage: null };
+}
+
+export async function getInstrumentById(id: string): Promise<Instrument | null> {
+  const supabase = await createSupabaseServerClient();
+
+  const { data, error } = await supabase
+    .from("instruments")
+    .select(instrumentSelectColumns)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error || !data) {
+    return null;
+  }
+
+  const parsed = instrumentRowSchema.safeParse(data);
+  if (!parsed.success) {
+    return null;
+  }
+
+  return {
+    ...parsed.data,
+    last_calibration: parsed.data.last_calibration?.slice(0, 10) ?? null,
+    next_calibration: parsed.data.next_calibration?.slice(0, 10) ?? null,
+  };
+}
