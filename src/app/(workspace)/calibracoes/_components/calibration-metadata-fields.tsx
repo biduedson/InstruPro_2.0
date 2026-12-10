@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dispatch, SetStateAction } from "react";
+import { ClipboardCheck } from "lucide-react";
 
 export type CalibrationMetadata = {
   execution_date: string;
@@ -39,7 +40,10 @@ export function CalibrationMetadataFields({ metadata, setMetadata, today }: Prop
   return (
     <section className="dashboard-panel">
       <div className="dashboard-panel-head">
-        <div><h2>Dados de execução e rastreabilidade</h2><p>Campos marcados com * são obrigatórios.</p></div>
+        <div>
+          <h2 className="flex items-center gap-2"><ClipboardCheck size={16} className="text-primary" aria-hidden="true" />Dados de execução e rastreabilidade</h2>
+          <p>Campos marcados com * são obrigatórios.</p>
+        </div>
       </div>
       <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((field) => (

@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { z } from "zod";
+import { FileCheck2, History } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { formatDateLabel, type Instrument } from "@/types/calibration";
 import type { CalibrationRecord } from "@/app/_actions/calibration-actions";
 
@@ -29,12 +32,12 @@ export function CalibrationHistory({
   return (
     <section className="dashboard-table-section">
       <div className="dashboard-panel-head">
-        <h2>Histórico de calibrações <span className="dashboard-count">{calibrations.length} registros</span></h2>
+        <h2 className="flex items-center gap-2"><History size={16} className="text-primary" aria-hidden="true" />Histórico de calibrações <span className="dashboard-count">{calibrations.length} registros</span></h2>
       </div>
       <div className="dashboard-table-frame">
         <div className="dashboard-table-scroll">
           <table className="dashboard-table">
-            <thead><tr><th>Certificado</th><th>Instrumento</th><th>Data</th><th>Executante</th><th>Erro máximo (% span)</th><th>Resultado</th></tr></thead>
+            <thead><tr><th>Certificado</th><th>Instrumento</th><th>Data</th><th>Executante</th><th>Erro máximo (% span)</th><th>Resultado</th><th><span className="sr-only">Certificado</span></th></tr></thead>
             <tbody>
               {calibrations.map((calibration) => {
                 const snapshot = getSnapshot(calibration.snapshot);
@@ -57,6 +60,18 @@ export function CalibrationHistory({
                     <td>{calibration.technician}</td>
                     <td>{calibration.max_error.toFixed(3)}%</td>
                     <td><span className={`dashboard-status ${approved ? "dashboard-status-success" : "dashboard-status-danger"}`}>{calibration.result}</span></td>
+                    <td>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Abrir certificado ${calibration.certificate_number}`}
+                        title="Abrir certificado"
+                        render={<Link href={`/certificados?id=${encodeURIComponent(calibration.id)}`} />}
+                      >
+                        <FileCheck2 size={15} aria-hidden="true" />
+                      </Button>
+                    </td>
                   </tr>
                 );
               })}

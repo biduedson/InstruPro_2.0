@@ -8,6 +8,12 @@ import { CalibrationHistory } from "./calibration-history";
 import { CalibrationMeasurements } from "./calibration-measurements";
 import { CalibrationMetadataFields, type CalibrationMetadata } from "./calibration-metadata-fields";
 import { CalibrationDecisionPanel } from "./calibration-decision-panel";
+import { ReportExportButton } from "@/components/shared/report-export-button";
+import type { ExportContext } from "@/app/(workspace)/relatorios/_lib/report-export";
+import type { ReportDefinition } from "@/app/(workspace)/relatorios/_lib/report-model";
+import { ArrowRight, CalendarDays, Gauge, Inbox, SlidersHorizontal, Target, Waves } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
   createCalibrationPoints,
   evaluateCalibrationPreview,
@@ -33,9 +39,19 @@ type Props = {
   today: string;
   initialTag: string;
   loadError: string | null;
+  calibrationReport: ReportDefinition;
+  exportContext: ExportContext;
 };
 
-export function CalibrationWorkspace({ instruments, calibrations, today, initialTag, loadError }: Props) {
+export function CalibrationWorkspace({
+  instruments,
+  calibrations,
+  today,
+  initialTag,
+  loadError,
+  calibrationReport,
+  exportContext,
+}: Props) {
   const router = useRouter();
   const initialInstrument = instruments.find((instrument) => instrument.tag === initialTag);
   const [instrumentId, setInstrumentId] = useState(initialInstrument?.id ?? "");
@@ -139,19 +155,78 @@ export function CalibrationWorkspace({ instruments, calibrations, today, initial
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
-        <div><p className="dashboard-eyebrow">CALIBSYS</p><h1>Calibrações</h1><p className="dashboard-subtitle">Registre medições rastreáveis e preserve o histórico técnico.</p></div>
+        <div>
+          <p className="dashboard-eyebrow">CALIBSYS</p>
+          <h1>Calibrações</h1>
+          <p className="dashboard-subtitle">Resultados rastreáveis, do primeiro ponto à decisão final.</p>
+        </div>
+        <div className="dashboard-heading-actions">
+          <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" />
+        </div>
       </div>
       {loadError && <div className="dashboard-empty" role="alert">{loadError}</div>}
-      <form onSubmit={submit} className="space-y-5">
+      <form onSubmit={submit} className="calibration-form-panel space-y-5">
+        <div className="calibration-section-head">
+          <h2>
+            <SlidersHorizontal size={16} className="text-primary" aria-hidden="true" />
+            Nova calibração
+          </h2>
+          <span className="calibration-step">01 / Identificação do instrumento</span>
+        </div>
+
         <section className="dashboard-panel">
-          <div className="dashboard-panel-head"><div><h2>Instrumento a calibrar</h2><p>O registro mantém um snapshot independente dos dados usados na decisão.</p></div></div>
-          <label htmlFor="calibration-instrument" className="sr-only">Selecione um instrumento</label>
-          <select id="calibration-instrument" value={instrumentId} onChange={(event) => selectInstrument(event.target.value)} required className="mt-4 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
+          <div className="dashboard-panel-head">
+            <div>
+              <h2 className="flex items-center gap-2">
+                <Gauge size={16} className="text-primary" aria-hidden="true" />
+                Instrumento a calibrar
+              </h2>
+              <p>O registro mantém um snapshot independente dos dados usados na decisão.</p>
+            </div>
+          </div>
+          <label htmlFor="calibration-instrument" className="calibration-field-label">Instrumento / TAG</label>
+          <select id="calibration-instrument" value={instrumentId} onChange={(event) => selectInstrument(event.target.value)} required className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
             <option value="">Selecione um instrumento</option>
             {instruments.map((item) => <option key={item.id} value={item.id}>{item.tag} · {item.description}</option>)}
           </select>
-          {instrument && <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4"><div><span className="text-muted-foreground">Faixa</span><p>{instrument.range_min} a {instrument.range_max} {instrument.unit}</p></div><div><span className="text-muted-foreground">Tolerância</span><p>± {instrument.tolerance}% do span</p></div><div><span className="text-muted-foreground">Sinal</span><p>{instrument.output_signal}</p></div><div><span className="text-muted-foreground">Frequência</span><p>{instrument.frequency_months} meses</p></div></div>}
-          {!instruments.length && <p className="mt-4 text-sm text-muted-foreground">Cadastre um instrumento antes de iniciar uma calibração.</p>}
+          {instrument && (
+            <div className="calibration-instrument-summary">
+              <div>
+                <h3 className="calibration-tag">{instrument.tag}</h3>
+                <p className="calibration-instrument-desc">{instrument.description} · {instrument.manufacturer} {instrument.model}</p>
+              </div>
+              <dl className="calibration-summary-meta">
+                <div>
+                  <dt><Waves size={11} aria-hidden="true" /> Faixa de medição</dt>
+                  <dd>{instrument.range_min} a {instrument.range_max} {instrument.unit}</dd>
+                </div>
+                <div>
+                  <dt><Target size={11} aria-hidden="true" /> Tolerância</dt>
+                  <dd>± {instrument.tolerance}% do span</dd>
+                </div>
+                <div>
+                  <dt><Gauge size={11} aria-hidden="true" /> Sinal de saída</dt>
+                  <dd>{instrument.output_signal}</dd>
+                </div>
+                <div>
+                  <dt><CalendarDays size={11} aria-hidden="true" /> Frequência</dt>
+                  <dd>{instrument.frequency_months} meses</dd>
+                </div>
+              </dl>
+            </div>
+          )}
+          {!instruments.length && (
+            <div className="dashboard-empty">
+              <Inbox size={35} className="mx-auto mb-3 text-primary" aria-hidden="true" />
+              <h3 className="text-base font-semibold text-foreground">Cadastre um instrumento primeiro</h3>
+              <p className="mt-2">O registro técnico será vinculado à TAG do instrumento.</p>
+              <div className="mt-4 flex justify-center">
+                <Button render={<Link href="/instrumentos" />}>
+                  Ir para instrumentos <ArrowRight aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          )}
         </section>
         {instrument && <>
           <CalibrationMetadataFields metadata={metadata} setMetadata={setMetadata} today={today} />
