@@ -1,3 +1,5 @@
+import { FileCheck2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Certificate } from "../_lib/certificate-data";
 import { formatDateLabel } from "@/types/calibration";
 
@@ -10,7 +12,7 @@ export function CertificateList({ certificates, onSelect }: Props) {
   return (
     <section className="dashboard-table-section">
       <div className="dashboard-panel-head">
-        <h2>Certificados disponíveis <span className="dashboard-count">{certificates.length} registros</span></h2>
+        <h2 className="flex items-center gap-2"><FileCheck2 size={16} className="text-primary" aria-hidden="true" />Certificados disponíveis <span className="dashboard-count">{certificates.length} registros</span></h2>
       </div>
       <div className="dashboard-table-frame">
         <div className="dashboard-table-scroll">
@@ -32,7 +34,11 @@ export function CertificateList({ certificates, onSelect }: Props) {
                     <td>{formatDateLabel(certificate.execution_date)}</td>
                     <td>{certificate.technician}</td>
                     <td><span className={`dashboard-status ${approved ? "dashboard-status-success" : "dashboard-status-danger"}`}>{certificate.result}</span></td>
-                    <td><button type="button" className="dashboard-inline-link" onClick={() => onSelect(certificate.id)}>Ver</button></td>
+                    <td>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => onSelect(certificate.id)}>
+                        <FileCheck2 aria-hidden="true" /> Visualizar
+                      </Button>
+                    </td>
                   </tr>
                 );
               })}

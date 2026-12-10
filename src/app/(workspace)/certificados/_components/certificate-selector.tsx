@@ -1,3 +1,4 @@
+import { FileCheck2 } from "lucide-react";
 import type { Certificate } from "../_lib/certificate-data";
 
 type Props = {
@@ -10,7 +11,7 @@ export function CertificateSelector({ certificates, selectedId, onSelect }: Prop
   return (
     <section className="dashboard-panel no-print">
       <div className="dashboard-panel-head">
-        <div><h2>Selecionar certificado</h2><p>{certificates.length} calibrações registradas.</p></div>
+        <div><h2 className="flex items-center gap-2"><FileCheck2 size={16} className="text-primary" aria-hidden="true" />Selecionar certificado</h2><p>{certificates.length} calibrações registradas.</p></div>
       </div>
       <select
         aria-label="Selecionar certificado"
