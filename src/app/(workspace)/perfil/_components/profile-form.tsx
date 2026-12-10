@@ -2,6 +2,7 @@
 
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Save, UserRound } from "lucide-react";
 import { saveProfile } from "@/app/_actions/profile-actions";
 import { Button } from "@/components/ui/button";
 
@@ -39,32 +40,37 @@ export function ProfileForm({ profile }: Props) {
   }
 
   return (
-    <section className="dashboard-panel">
-      <div className="dashboard-panel-head">
+    <section className="profile-panel">
+      <div className="profile-identity">
+        <div className="profile-avatar">
+          <UserRound size={20} aria-hidden="true" />
+        </div>
         <div>
-          <h2>Dados do perfil</h2>
-          <p>Identificação profissional e empresa.</p>
+          <strong>{profile?.display_name || "Meu perfil"}</strong>
+          {profile?.email && <p>{profile.email}</p>}
         </div>
       </div>
-      {profile?.email && <p className="pt-4 text-sm text-muted-foreground">Conta: {profile.email}</p>}
-      <form onSubmit={submit} className="space-y-4 pt-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <label htmlFor="profile-display-name" className="text-xs font-medium text-muted-foreground">Nome completo *</label>
-            <input id="profile-display-name" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring" />
+      <form onSubmit={submit} className="profile-form">
+        <div className="profile-fields">
+          <div className="profile-field profile-field-wide">
+            <label htmlFor="profile-display-name">Nome completo *</label>
+            <input id="profile-display-name" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
           </div>
-          <div className="space-y-1.5">
-            <label htmlFor="profile-job-title" className="text-xs font-medium text-muted-foreground">Cargo</label>
-            <input id="profile-job-title" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring" />
+          <div className="profile-field">
+            <label htmlFor="profile-job-title">Cargo</label>
+            <input id="profile-job-title" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} />
           </div>
-          <div className="space-y-1.5">
-            <label htmlFor="profile-company" className="text-xs font-medium text-muted-foreground">Empresa</label>
-            <input id="profile-company" value={company} onChange={(event) => setCompany(event.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring" />
+          <div className="profile-field">
+            <label htmlFor="profile-company">Empresa</label>
+            <input id="profile-company" value={company} onChange={(event) => setCompany(event.target.value)} />
           </div>
         </div>
-        {errorMessage && <p className="rounded-md border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">{errorMessage}</p>}
-        {successMessage && <p className="rounded-md border border-success/30 bg-success-soft p-3 text-sm text-success" role="status">{successMessage}</p>}
-        <Button type="submit" disabled={isSaving}>{isSaving ? "Salvando…" : "Salvar perfil"}</Button>
+        {errorMessage && <p className="profile-message profile-error" role="alert">{errorMessage}</p>}
+        {successMessage && <p className="profile-message profile-success" role="status">{successMessage}</p>}
+        <Button type="submit" disabled={isSaving} className="profile-save-button">
+          <Save aria-hidden="true" />
+          {isSaving ? "Salvando…" : "Salvar perfil"}
+        </Button>
       </form>
     </section>
   );
