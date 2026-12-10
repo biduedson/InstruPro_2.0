@@ -65,8 +65,7 @@ export function displayReportCell(value: ReportCell, column?: ReportColumn): str
     : value;
 }
 
-function statusSummary(instruments: Instrument[], today: string) {
-  return [
+function statusSummary(instruments: Instrument[], today: string) {  return [
     { label: "Instrumentos", value: instruments.length },
     { label: "Em dia", value: instruments.filter((item) => getCalibrationStatus(item, today) === "Em dia").length },
     { label: "A vencer", value: instruments.filter((item) => getCalibrationStatus(item, today) === "Próximo do vencimento").length },

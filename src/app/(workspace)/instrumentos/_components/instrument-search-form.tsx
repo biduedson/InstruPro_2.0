@@ -1,115 +1,98 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CALIBRATION_STATUSES } from "@/types/calibration";
 
-export type VariableOption = { value: string; label: string };
+const VARIABLES = ["Pressão", "Temperatura", "Vazão", "Nível"];
+
+type Props = {
+  initialQuery: string;
+  initialVariable: string;
+  initialStatus: string;
+  initialArea: string;
+  areas: string[];
+};
 
 export function InstrumentSearchForm({
   initialQuery,
   initialVariable,
-}: {
-  initialQuery: string;
-  initialVariable: string;
-}) {
+  initialStatus,
+  initialArea,
+  areas,
+}: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
   const [variable, setVariable] = useState(initialVariable);
+  const [status, setStatus] = useState(initialStatus);
+  const [area, setArea] = useState(initialArea);
 
-  const variables: VariableOption[] = [
-    { value: "Todas", label: "Todas as variáveis" },
-    { value: "Pressão", label: "Pressão" },
-    { value: "Temperatura", label: "Temperatura" },
-    { value: "Vazão", label: "Vazão" },
-    { value: "Nível", label: "Nível" },
-  ];
-
-  const currentVariable =
-    variables.find((item) => item.value === variable)?.value ?? "Todas";
-
-  function navigate(next: URLSearchParams) {
-    router.push(`/instrumentos?${next.toString()}`);
-  }
-
-  function setFilter(key: string, value: string) {
+  function navigate(values: { q: string; variable: string; status: string; area: string }) {
     const next = new URLSearchParams(searchParams);
-    if (value === "" || value === "Todas") {
-      next.delete(key);
-    } else {
-      next.set(key, value);
+    for (const [key, value] of Object.entries(values)) {
+      if (!value || value === "Todas" || value === "Todas as variáveis" || value === "Todas as situações" || value === "Todas as áreas") {
+        next.delete(key);
+      } else {
+        next.set(key, value);
+      }
     }
-    navigate(next);
+    const queryString = next.toString();
+    router.push(queryString ? `/instrumentos?${queryString}` : "/instrumentos");
   }
 
-  function submitSearch(event: React.SyntheticEvent<HTMLFormElement>) {
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFilter("q", query);
+    navigate({ q: query.trim(), variable, status, area });
+  }
+
+  function clearFilters() {
+    setQuery("");
+    setVariable("Todas");
+    setStatus("Todas");
+    setArea("Todas");
+    router.push("/instrumentos");
   }
 
   return (
     <section className="dashboard-panel">
       <div className="dashboard-panel-head">
-        <div>
-          <h2>Buscar e filtrar instrumentos</h2>
-        </div>
+        <div><h2>Buscar e filtrar instrumentos</h2></div>
       </div>
-      <form onSubmit={submitSearch} className="space-y-3 pt-4">
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div className="col-span-2 sm:col-span-3 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-[14px] text-muted-foreground" aria-hidden="true" />
+      <form onSubmit={submitSearch} className="instrument-filter-form pt-4">
+        <div className="instrument-filter-search">
+          <div className="relative min-w-0">
+            <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               id="instrument-search"
-              placeholder="Buscar por tag, descrição, fabricante, local ou área"
+              aria-label="Buscar instrumentos"
+              placeholder="Buscar por TAG, descrição, fabricante, local ou área..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-md border border-border bg-background focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+              className="w-full min-w-0 rounded-md border border-border bg-background py-2 pr-3 pl-9 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
-          <div className="flex max-sm:flex-col">
-            <Button
-              type="submit"
-              variant="outline"
-              size="sm"
-              className="w-full max-sm:w-auto shrink-0"
-            >
-              Buscar
-            </Button>
-          </div>
+          <Button type="submit" variant="outline">Buscar</Button>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label htmlFor="instrument-variable" className="text-xs font-medium text-muted-foreground">
-            Variável
-          </label>
-          <select
-            id="instrument-variable"
-            value={currentVariable}
-            onChange={(event) => setFilter("variable", event.target.value)}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {variables.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
+        <div className="instrument-filter-controls">
+          <label className="sr-only" htmlFor="instrument-variable">Variável</label>
+          <select id="instrument-variable" value={variable} onChange={(event) => { setVariable(event.target.value); navigate({ q: query.trim(), variable: event.target.value, status, area }); }} className="instrument-filter-select">
+            <option value="Todas">Todas as variáveis</option>
+            {VARIABLES.map((item) => <option key={item}>{item}</option>)}
           </select>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setQuery("");
-              setVariable("Todas");
-              const next = new URLSearchParams(searchParams);
-              next.delete("q");
-              next.delete("variable");
-              navigate(next);
-            }}
-          >
-            Limpar
-          </Button>
+          <label className="sr-only" htmlFor="instrument-status">Situação</label>
+          <select id="instrument-status" value={status} onChange={(event) => { setStatus(event.target.value); navigate({ q: query.trim(), variable, status: event.target.value, area }); }} className="instrument-filter-select">
+            <option value="Todas">Todas as situações</option>
+            {CALIBRATION_STATUSES.map((item) => <option key={item}>{item}</option>)}
+          </select>
+          <label className="sr-only" htmlFor="instrument-area">Área</label>
+          <select id="instrument-area" value={area} onChange={(event) => { setArea(event.target.value); navigate({ q: query.trim(), variable, status, area: event.target.value }); }} className="instrument-filter-select">
+            <option value="Todas">Todas as áreas</option>
+            {areas.map((item) => <option key={item}>{item}</option>)}
+          </select>
+          <Button type="button" variant="outline" onClick={clearFilters}>Limpar</Button>
         </div>
       </form>
     </section>

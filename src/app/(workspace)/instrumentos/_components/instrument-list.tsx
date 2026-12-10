@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight, Gauge, Pencil } from "lucide-react";
+import { ArrowUpRight, Gauge, Inbox, Pencil, SlidersHorizontal } from "lucide-react";
 import { formatDateLabel, getCalibrationStatus, type Instrument } from "@/types/calibration";
 import { Button } from "@/components/ui/button";
+import { InstrumentFormDialog } from "./instrument-form-dialog";
 import { DeleteInstrumentButton } from "./delete-instrument-button";
 
 const statusClasses = {
@@ -12,13 +13,23 @@ const statusClasses = {
   Reprovado: "dashboard-status-danger",
 } as const;
 
-export function InstrumentList({ instruments }: { instruments: Instrument[] }) {
+export function InstrumentList({
+  instruments,
+  planning = false,
+  totalCount,
+}: {
+  instruments: Instrument[];
+  planning?: boolean;
+  totalCount?: number;
+}) {
   return (
     <section className="dashboard-table-section">
       <div className="dashboard-panel-head">
         <h2>
-          Inventário de instrumentos <span className="dashboard-count">{instruments.length} registros</span>
+          {planning ? "Cronograma de instrumentos" : "Inventário de instrumentos"}{" "}
+          <span className="dashboard-count">{instruments.length} registros</span>
         </h2>
+        <SlidersHorizontal size={15} className="text-muted-foreground" aria-hidden="true" />
       </div>
       <div className="dashboard-table-frame">
         <div className="dashboard-table-scroll">
@@ -80,13 +91,16 @@ export function InstrumentList({ instruments }: { instruments: Instrument[] }) {
             </tbody>
           </table>
           {!instruments.length && (
-            <div className="dashboard-empty">
-              Nenhum instrumento encontrado. Ajuste a busca ou cadastre um novo.
+            <div className="instrument-empty-state">
+              <Inbox className="instrument-empty-icon" size={35} strokeWidth={1.8} aria-hidden="true" />
+              <h3>{(totalCount ?? instruments.length) ? "Nenhum instrumento encontrado" : "Seu inventário começa aqui"}</h3>
+              <p>{(totalCount ?? instruments.length) ? "Ajuste a busca ou os filtros para ver resultados." : "Cadastre o primeiro instrumento para iniciar seu plano de calibração."}</p>
+              {!(totalCount ?? instruments.length) && <InstrumentFormDialog mode="create" label="Cadastrar instrumento" />}
             </div>
           )}
         </div>
         <div className="dashboard-table-foot">
-          <span>Instrumentos ordenados por tag</span>
+          <span>{planning ? "Instrumentos ordenados por vencimento" : "Instrumentos ordenados por tag"}</span>
           <span>{instruments.length} resultados</span>
         </div>
       </div>
