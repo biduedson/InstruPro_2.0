@@ -51,7 +51,17 @@ export default async function EditInstrumentPage({ params }: Props) {
           <p className="dashboard-subtitle">Atualize os dados mestres de {instrument.tag}.</p>
         </div>
       </div>
-      <InstrumentForm mode="edit" id={instrument.id} initial={initial} />
+      <section className="dashboard-panel">
+        <div className="dashboard-panel-head">
+          <div>
+            <h2>Dados do instrumento</h2>
+            <p>Campos obrigatórios marcados com *.</p>
+          </div>
+        </div>
+        <div className="pt-4">
+          <InstrumentForm mode="edit" id={instrument.id} initial={initial} />
+        </div>
+      </section>
     </div>
   );
 }
