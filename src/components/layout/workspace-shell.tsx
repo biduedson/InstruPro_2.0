@@ -43,14 +43,14 @@ export function WorkspaceShell({ children, email, roleLabel }: Props) {
         </SheetContent>
       </Sheet>
 
-      <div className="min-h-svh">
+      <div className="min-h-svh flex flex-col overflow-x-hidden">
         <WorkspaceHeader
           email={email}
           roleLabel={roleLabel}
           onOpenMenu={() => setMobileMenuOpen(true)}
         />
         <div className="flex min-h-[calc(100svh-77px)] flex-col max-md:min-h-[calc(100svh-65px)]">
-          <main className="flex-1 px-9 py-8 max-md:px-4 max-md:py-6">{children}</main>
+          <main className="flex-1 px-9 py-8 max-md:px-4 max-md:py-6 min-w-0 w-full overflow-x-hidden">{children}</main>
           <footer className="flex items-center justify-between gap-3 border-t border-border px-9 py-5 text-[11px] text-muted-foreground max-md:flex-col max-md:items-start max-md:px-4">
             <span>© 2026 CALIBSYS · Tecnologia, Precisão e Gestão.</span>
             <span>Workspace autenticado · Versão 2.0</span>
