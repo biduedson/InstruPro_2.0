@@ -1,69 +1,41 @@
 # AGENTS.md
 
-Regras para agentes de IA neste repositório. Em dúvida, **pergunte uma vez** antes de agir. Respostas curtas: sem recapitular, sem repetir código já escrito.
+Regras para agentes de IA neste repositório. Se houver dúvida, pergunte uma vez antes de agir. Responda em 2 a 3 linhas ao concluir, com decisões ou pontos de atenção, sem recapitular a tarefa nem repetir código.
 
-## Economia de tokens
+## Escopo e leitura
 
-- Não leia `node_modules/`, `.next/`, `dist/`, lockfiles nem arquivos gerados. Prefira `grep`/`glob` e leia só o trecho necessário (offset/limit).
-- Não releia arquivo que acabou de editar nem liste pastas grandes.
-- Next.js: leia só o guia da API que vai usar em `node_modules/next/dist/docs/`, nunca a pasta inteira.
-- Ao fim da tarefa rode lint e `tsc --noEmit`; build só se mexeu em config/rotas ou se pedido. Mostre só as linhas de erro.
-
-## Princípios
-
-- Menor mudança possível; não reformate, renomeie ou mova o que não é da tarefa. Sem código morto (`console.log`, comentado, import não usado).
-- Uma responsabilidade por arquivo, função e componente.
-- Sem dependência nova sem necessidade; use o gerenciador do lockfile existente (nunca misture npm, yarn, pnpm, bun).
-- Nunca commite segredos; variáveis novas entram no `.env.example`.
+- Faça a menor mudança possível. Preserve a formatação, os nomes e os caminhos fora do escopo. Mantenha uma responsabilidade por arquivo, função e componente. Remova `console.log`, código comentado e imports sem uso.
+- Adicione dependências só quando necessário e use o gerenciador do lockfile existente. Mantenha segredos fora do Git e declare novas variáveis em `.env.example`, sem valores secretos.
+- Prefira buscas por texto e padrão de arquivo e leia só o trecho necessário. Evite listar pastas grandes ou reler arquivos recém-editados. Pule `node_modules/`, `.next/`, `dist/`, lockfiles e arquivos gerados. Para trabalhar com uma API do Next.js, leia antes apenas o guia correspondente em `node_modules/next/dist/docs/` e siga os avisos de depreciação.
 
 ## Commits
 
-- `<tipo>(<escopo>): <verbo imperativo> <descrição>`, em **inglês**, até 72 caracteres, minúsculas, sem ponto final. Escopo = contexto (`instrumentos`, `auth`, `ui`, `deps`).
-- Tipos: feat, fix, refactor, perf, style, docs, test, build, ci, chore. Verbos: add, create, implement, fix, correct, update, remove, rename, move, extract, replace, simplify, optimize, configure, validate, handle.
-- **Um commit = uma mudança lógica**, que compila e passa em lint/typecheck. Nunca misture contextos. Ordem típica: deps/config → tipos/schemas → componentes → página → testes.
-- `git add <arquivos>`, nunca `git add .`. A nota do diário (abaixo) vai no mesmo commit.
-- Sem `push`, `--amend`, `rebase` ou `force push` sem pedido. Proibido: `wip`, `fix`, `ajustes`, `updates`, `misc`.
+- **Separe os commits por contexto. Cada commit deve conter uma única mudança lógica, compilar e passar no lint e na checagem de tipos.** Ordem típica de dependência: dependências e configuração → tipos e esquemas → componentes → página → testes.
+- Use `<tipo>(<escopo>): <verbo no imperativo> <descrição>`. O escopo identifica o contexto, como `instrumentos`, `auth`, `ui` ou `deps`. Escreva em inglês, em minúsculas, com até 72 caracteres e sem ponto final.
+- **Escolha um verbo no imperativo que descreva a ação real.** Use `add` para acrescentar, `fix` para corrigir, `remove` para remover ou `extract` para extrair. Exemplos: `fix(auth): validate expired sessions` e `refactor(ui): extract instrument filters`. Mensagens vagas como `wip`, `fix`, `ajustes`, `updates` e `misc` são proibidas.
+- Use os tipos `feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `build`, `ci` e `chore`. Inclua a entrada do diário no commit correspondente e adicione os arquivos explicitamente com `git add <arquivos>`, sem usar `git add .`. Push, amend, rebase e force push exigem pedido explícito.
 
 ## TypeScript
 
-- `strict: true` sempre. **Sem `any`** (use tipos, genéricos ou `unknown` com narrowing); evite `as` e `!`.
-- Tipos explícitos em funções exportadas, props e retornos públicos; inferência no resto.
-- Uniões literais e `as const` em vez de `enum`; estados como uniões discriminadas; `import type` para tipos.
-- **Valide dados externos** (formulários, APIs, query params, env) com **Zod** e derive o tipo com `z.infer`.
-- Nomes: `PascalCase` (tipos, componentes), `camelCase` (variáveis, funções), `UPPER_SNAKE_CASE` (constantes globais), `kebab-case` (arquivos).
-- Alias `@/`; **named exports** (`export default` só onde o Next exige); sem *barrel files* em pastas grandes.
+- Use `strict: true`, sem `any`. Prefira tipos, genéricos ou `unknown` com refinamento de tipo e evite `as` e `!`. Declare tipos em funções exportadas, props e retornos públicos. Use inferência no restante.
+- Prefira uniões literais e `as const` a `enum`. Modele estados com uniões discriminadas e use `import type` para tipos. Valide formulários, APIs, parâmetros de URL e variáveis de ambiente com Zod e derive os tipos com `z.infer`.
+- Use `PascalCase` em tipos e componentes, `camelCase` em variáveis e funções, `UPPER_SNAKE_CASE` em constantes globais e `kebab-case` em arquivos. Use o alias `@/` e exports nomeados. Reserve `export default` para exigências do Next.js e não use arquivos de reexportação em pastas grandes.
 
-## Next.js (App Router)
+## Next.js e estrutura
 
-- Só `app/`; **Server Components por padrão**. `'use client'` apenas com estado, efeitos, eventos ou APIs do navegador, o mais baixo possível na árvore.
-- Dados no servidor (Server Components, Route Handlers, Server Actions), não com `useEffect`.
-- Server Actions: valide com Zod, verifique autenticação/autorização, trate erros.
-- Segredos só no servidor; só `NEXT_PUBLIC_*` vai ao navegador.
-- Por rota, quando fizer sentido: `loading.tsx`, `error.tsx`, `not-found.tsx`, `metadata`. Use `next/image`, `next/link`, `next/font`.
-- Acessibilidade: HTML semântico, `label`, `alt`, foco visível. Estado: comece com `useState`/URL; global só se necessário.
+- Use apenas o App Router (`app/`) e Server Components por padrão. Coloque `'use client'` o mais baixo possível, apenas onde houver estado, efeitos, eventos ou APIs do navegador.
+- Busque dados em Server Components, Route Handlers ou Server Actions, sem usar `useEffect` para isso. Em Server Actions, valide entradas com Zod, verifique autenticação e autorização e trate erros. Mantenha segredos no servidor e exponha ao navegador apenas variáveis `NEXT_PUBLIC_*`.
+- Use `loading.tsx`, `error.tsx`, `not-found.tsx` e `metadata` quando fizer sentido. Use `next/image`, `next/link` e `next/font`. Priorize HTML semântico, `label`, `alt` e foco visível. Comece com `useState` ou estado na URL e use estado global só quando necessário.
+- Procure componentes existentes antes de criar. Use um componente por arquivo, até cerca de 150 linhas, com props tipadas (`type Props`). Coloque componentes locais em `_components/` na rota e use `_hooks/`, `_actions/`, `_types/` e `_lib/` da mesma forma. Não crie `misc/`, `helpers/` ou `utils/` nas rotas.
+- Coloque componentes de uso geral em `src/components/` (`ui/`, `layout/`). Ao passar a usar um componente local em dois ou mais contextos, mova-o para lá em um commit separado de `refactor`.
+- Siga os avisos de atualização do Next.js em `next dev` ou `next build` e respeite pedidos do usuário para manter a versão atual.
 
-## Estrutura
+## Diário e conclusão
 
-Cada componente fica **perto de quem o usa**:
-
-- Uso geral: `src/components/` (`ui/`, `layout/`).
-- Específico de uma página: `_components/` dentro da rota (o `_` tira do roteamento). Idem `_hooks/`, `_actions/`, `_types/`, `_lib/`. Ex.: `app/instrumentos/_components/instrument-table.tsx`.
-- Usado em 2+ contextos? Mova para `src/components/` (commit `refactor` separado).
-- Um componente por arquivo, até ~150 linhas, props tipadas (`type Props`). Procure se já existe antes de criar. Sem pastas `misc/`, `helpers/`, `utils/` dentro de rotas.
-
-## Diário de construção
-
-Arquivo `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md` (raiz), para o dono conseguir recriar o app do zero. Para gastar pouco:
-
-- **Só acrescente no fim** do arquivo; nunca releia nem reescreva o arquivo inteiro.
-- **Uma entrada curta por tarefa** (até ~12 linhas), em português simples: `### N — título`, **Por quê** (1 linha), **Comandos** (bloco, com a pasta), **Arquivos** (caminhos), **Config/env** (sem segredos), **Verificar** (1 linha), **Problema → solução** (erro exato, só se houve), **Commit**.
-- **Não copie código** que já está no git: cite caminho e commit. Inclua trecho só para config ou comando não óbvio (até ~15 linhas).
-- Mudou uma decisão? Nova entrada "Mudança: substitui #N"; não apague a antiga.
-- Se eu pedir "gerar tutorial completo", compile a partir das entradas e do histórico do git.
-
-## Antes de concluir
-
-1. Lint e `tsc --noEmit`; corrija o que quebrou. 2. Diff só com o que foi pedido, sem sobras. 3. Entrada no diário. 4. Commits por contexto. 5. Resumo de 2 a 3 linhas com decisões ou pontos de atenção.
+- Acrescente ao fim de `INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md` uma entrada por tarefa, em português simples, com até cerca de 12 linhas. Use `### N — título`, **Por quê** (uma linha), **Comandos** (bloco com a pasta), **Arquivos** (caminhos), **Config/env** (sem segredos), **Verificar** (uma linha), **Problema → solução** (erro exato, se houve) e **Commit**.
+- Preserve as entradas anteriores e evite reler o arquivo inteiro. Cite caminhos e commits em vez de copiar código versionado. Inclua trechos de até cerca de 15 linhas só para configurações ou comandos pouco óbvios. Se mudar uma decisão, acrescente uma entrada com `Mudança: substitui #N`. Quando for pedido um tutorial completo, use o diário e o histórico do Git.
+- Divida a implementação em entregas pequenas e verificáveis. Em cada entrega, rode os testes dos fluxos afetados. Faça a homologação completa de ponta a ponta quando as mudanças estiverem integradas, antes de uma liberação ou quando a tarefa exigir essa cobertura.
+- Antes de concluir, rode lint e `tsc --noEmit`, corrija as falhas introduzidas e mostre só as linhas de erro dos comandos. Rode build apenas se mexeu em configuração ou rotas, ou se for pedido. Confira o diff, a entrada do diário e a divisão dos commits por contexto.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
