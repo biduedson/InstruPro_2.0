@@ -35,6 +35,7 @@ yarn-error.log*
 !.env.example
 /INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md
 /PLANO_PARTES_DA_APLICACAO.md
+/PLANO_IMPLEMENTACAO_INSTRUPRO_4.0.md
 
 # editor
 /.vscode/
