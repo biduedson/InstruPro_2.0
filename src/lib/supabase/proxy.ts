@@ -52,15 +52,22 @@ export async function updateSupabaseSession(
   );
   const { data, error } = await supabase.auth.getUser();
 
-  if (error && !isAuthSessionMissingError(error)) {
+  if (
+    error &&
+    !isAuthSessionMissingError(error) &&
+    error.code !== "refresh_token_not_found"
+  ) {
     throw error;
   }
 
-  if (!data.user) {
+  if (error || !data.user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
-    return NextResponse.redirect(loginUrl);
+    const redirect = NextResponse.redirect(loginUrl);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
   }
 
   return response;
