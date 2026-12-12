@@ -10,7 +10,7 @@ export function InstrumentTransferForm({ instrumentId, scopes }: Props) {
       <summary className="cursor-pointer font-semibold">Transferir para uma unidade</summary>
       <p className="text-sm text-muted-foreground">
         O cadastro e o histórico do instrumento passarão a ser visíveis para os membros da unidade escolhida.
-        Instrumentos com calibrações ou rascunhos vinculados aguardam a transferência desses registros.
+        Calibrações concluídas mantêm os certificados e as referências registradas na emissão.
       </p>
       <RecordForm idPrefix="instrument-transfer" fields={[]} submitLabel="Confirmar transferência"
         action={transferInstrument.bind(null, instrumentId)}>
@@ -22,6 +22,10 @@ export function InstrumentTransferForm({ instrumentId, scopes }: Props) {
             {scopes.map((scope) => <option key={scope.id} value={scope.id}>{scope.company} · {scope.name}</option>)}
           </select>
         </div>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="include_calibration_records" className="mt-0.5 size-4 accent-primary" />
+          Incluir calibrações e rascunhos. Os membros da unidade poderão consultar os certificados. Apenas o autor poderá retomar os rascunhos manuais.
+        </label>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="confirmed" required className="mt-0.5 size-4 accent-primary" />
           Confirmo que o cadastro e o histórico ficarão disponíveis na unidade de destino.

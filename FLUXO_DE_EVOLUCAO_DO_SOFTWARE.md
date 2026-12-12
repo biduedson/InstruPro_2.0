@@ -267,6 +267,13 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - O rascunho pode ser retomado pelo autor enquanto ele tiver permissão de escrita. Os membros ativos da unidade podem consultar o histórico e abrir o certificado concluído.
 - O fluxo por unidade usa leituras manuais e campos de texto para padrão, rastreabilidade e procedimento. As integrações de leitura, os anexos de referência e os documentos versionados permanecem no escopo pessoal. As calibrações e rascunhos preexistentes seguem na conta de origem.
 
+## Etapa 8, item 1 — Transferência com calibrações e rascunhos manuais
+
+- Na ficha de um instrumento pessoal, expanda **Transferir para uma unidade**, escolha o destino e marque **Incluir calibrações e rascunhos** quando houver histórico. Só uma conta com permissão de escrita na origem e no destino pode confirmar.
+- A operação transfere o cadastro, o histórico e as calibrações concluídas em uma transação. Autoria, número do certificado, medições, decisão e referências registradas na emissão são preservados. O catálogo de padrões, procedimentos e PDFs originais fica na origem.
+- O autor pode retomar seu rascunho manual na unidade enquanto tiver permissão de escrita. Um rascunho em aberto com referência pessoal, revisão de procedimento, lote importado ou leitura automática bloqueia a operação. Conclua a calibração no inventário pessoal para liberar a transferência.
+- O histórico fica visível a membros ativos do destino. O banco rejeita TAG duplicada, gravações com a versão anterior do rascunho e tentativas fora do escopo permitido.
+
 ## Próximo bloco
 
-Preparar a transferência conjunta do acervo pessoal com calibrações e rascunhos, incluindo o tratamento de documentos de referência vinculados. A homologação física da Etapa 7 continua pendente.
+Definir como retomar na unidade rascunhos que ainda dependem de documentos pessoais, importações ou Device Bridge. A homologação física da Etapa 7 continua pendente.
