@@ -3,6 +3,10 @@
 Base do sistema de gestão de instrumentos e calibrações, construída com
 Next.js, TypeScript, Tailwind CSS e Supabase local.
 
+## Recuperação do projeto
+
+Consulte o [plano master](docs/PLANO_MASTER.md), o [status](docs/STATUS_IMPLEMENTACAO.md) e a [configuração do ambiente](docs/CONFIGURACAO_AMBIENTE.md). Se houver um banco histórico nesta máquina, preserve o disco do Docker e confira o [plano de recuperação](docs/PLANO_RECUPERACAO.md) antes de iniciar o Compose.
+
 ## Requisitos
 
 - Node.js 20.9 ou superior e npm.
@@ -61,23 +65,7 @@ aqui.
 
 ### Login Google
 
-Edite somente o `.env` local e configure:
-
-- `GOOGLE_AUTH_ENABLED="true"`
-- `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`
-- `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`
-
-No Google Cloud Console, cadastre
-`http://localhost:8000/auth/v1/callback` como URI de redirecionamento autorizado.
-O Supabase redireciona a sessão de volta para
-`http://localhost:3000/auth/callback`. Reinicie os serviços após alterar as
-credenciais:
-
-```powershell
-docker compose --env-file .env up --detach --force-recreate auth
-```
-
-Nunca compartilhe nem versione o `.env`.
+O serviço Auth aceita configuração de OAuth. A interface recuperada usa login por e-mail e senha. A ativação do Google depende de uma ação de login OAuth, da rota `/auth/callback` e de credenciais do Google Cloud. Consulte a [configuração de ambiente](docs/CONFIGURACAO_AMBIENTE.md).
 
 ## Desenvolvimento sem Docker
 

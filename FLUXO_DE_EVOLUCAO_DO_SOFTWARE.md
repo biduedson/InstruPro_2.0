@@ -1,0 +1,272 @@
+# Fluxo de evolução do InstruPro
+
+Este diário resume as entregas realizadas. O plano geral `PLANO_IMPLEMENTACAO_INSTRUPRO_4.0.md` detalha as próximas etapas.
+
+## Etapa 0 — Linha de base
+
+- Conferimos o build da aplicação, lint, checagem de tipos e validação do esquema Prisma.
+- Em um PostgreSQL descartável, registramos três calibrações fictícias, verificamos a separação entre contas, a imutabilidade das calibrações e restauramos o backup em outra base de teste.
+- Reproduzimos a falha que motivou a correção: uma aprovação retroativa podia substituir a situação de uma reprovação mais recente.
+
+## Etapa 1 — Primeira entrega
+
+| Mudança | Como funciona agora |
+| --- | --- |
+| Data operacional | Dashboard, instrumentos, planejamento, relatórios e calibração usam o dia de `America/Sao_Paulo`. A ação de gravação e o banco validam a data de execução com esse mesmo fuso. |
+| Decisão metrológica | A prévia, o certificado e o relatório usam uma função que segue a ordem de cálculo do PostgreSQL para somar erro absoluto e incerteza, ambos em percentual da faixa. O banco continua gravando a decisão. |
+| Histórico retroativo | Uma execução anterior à mais recente entra no histórico sem substituir a situação e os vencimentos do instrumento. No mesmo dia, continua valendo a última gravação, conforme a regra anterior. |
+
+A migração foi testada na base de restauração, com registros fictícios já existentes. A aplicação das novas regras a um ambiente de uso depende de aplicar a migração pelo fluxo do projeto. A correção vale para lançamentos novos e preserva as situações e os históricos já gravados. Eventuais divergências antigas precisam de conferência antes de qualquer atualização.
+
+## Como verificar
+
+Em `E:\InstruPro_2.0`:
+
+```powershell
+npm.cmd run lint -- --quiet
+npx.cmd --no-install tsc --noEmit
+npm.cmd run db:validate
+npm.cmd run build
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/operational-date.test.mjs scripts/calibration-rules.test.mjs
+.\scripts\verify-calibration-baseline.ps1
+```
+
+O último comando usa Docker e a imagem `postgres:16`, sem expor portas. Ele reproduz o caso original, testa o backup e a restauração e confere o comportamento após a migração.
+
+## Homologação no navegador
+
+Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e entramos no Chrome com uma conta fictícia. Para reproduzir o teste, cadastre um instrumento de 0 a 100 bar, com tolerância de 1%, e informe incerteza de 0,5 bar nos cinco pontos de cada direção.
+
+1. Registre uma execução quatro dias atrás com erro de 0,5 bar, outra ontem com erro de 1 bar e, por último, uma execução retroativa de dois dias atrás com erro de 0,5 bar.
+2. Confira as decisões na prévia e após salvar. A aprovação retroativa deve aparecer no histórico, e o instrumento deve continuar reprovado, com a data da aprovação original.
+3. Abra o certificado e exporte **Calibrações realizadas** em PDF e Excel. Os dois arquivos baixados continham os números dos três certificados.
+
+## Cadastro de instrumentos
+
+- Cadastro e edição agora aceitam resolução na unidade do instrumento, criticidade, responsável pelo instrumento e estado operacional. Os campos são opcionais e podem ser limpos.
+- A ficha mostra os quatro campos. A listagem separa **Estado operacional** de **Calibração**. Exemplo: um instrumento pode estar bloqueado para uso e continuar em dia na calibração.
+- A migração adiciona as colunas sem preencher valores em cadastros antigos ou reescrever certificados. Os testes conferiram gravação, limpeza, validação e isolamento por proprietário em PostgreSQL descartável.
+
+## Fechamento da Etapa 1
+
+- O cadastro reúne TAG, KKS opcional, planta e área/setor. A ficha mostra os eventos de cadastro, movimentação, troca de identificação do equipamento, mudança de faixa ou estado e manutenção. O banco registra data, conta responsável e valores anteriores e novos, quando aplicável.
+- O histórico é gravado junto com a mudança e fica disponível ao proprietário. Eventos de instrumentos excluídos ficam retidos no banco. O usuário continua podendo editar o perfil, mas a atribuição de papéis fica reservada à administração do banco.
+- A operação usa o fuso de São Paulo. Registros retroativos entram no histórico e não substituem execução mais recente. No mesmo dia, vale a sequência de gravação. Uma reprovação não apaga a última data aprovada.
+- A leitura atual é manual. Referência, indicação, erro bruto e incerteza expandida usam a unidade do instrumento. O percentual da faixa é calculado separadamente para erro absoluto e incerteza. `max_error` guarda o maior valor combinado na fase decisória, sem arredondar antes da comparação com a tolerância percentual. As Left tem prioridade quando existe.
+- O formulário sugere unidades por grandeza e sinais de saída, com suporte às unidades já usadas. O sinal de 4–20 mA é registrado em mA e exibido como evidência complementar no fluxo atual. Conversões automáticas e eventual regra de aceite elétrico dependem de aprovação da metrologia.
+
+**Validação:** testes TypeScript e PostgreSQL cobriram datas, tolerância, pontos extras, rejeição retroativa, empate no mesmo dia, histórico e permissões. Na homologação em Chrome, com seis migrações aplicadas no banco isolado, editamos o cadastro, conferimos os valores anteriores e novos, registramos manutenção e verificamos que os três certificados mantiveram a faixa histórica e apareceram no PDF e no Excel.
+
+## Etapa 2 — Cadastro de padrões de referência
+
+- A área **Padrões de referência** permite cadastrar e editar identificação, fabricante, modelo, série, grandeza, faixa, resolução, incerteza, localização e estado.
+- A ficha registra revisões de certificado com emissor, datas, faixa certificada, incerteza, escopo, resultados, rastreabilidade e link HTTPS opcional. Cada revisão fica preservada e acessível ao proprietário.
+- Testes de aplicação e banco conferiram datas, valores numéricos, revisões independentes, bloqueio de duplicatas e isolamento por proprietário. No Chrome, cadastrei um padrão, registrei duas revisões e alterei o estado para Suspenso. A migração rodou apenas em bancos de teste.
+
+## Etapa 2 — Revisão do padrão na calibração
+
+- O formulário apresenta revisões compatíveis com a data de execução, a grandeza, a unidade e toda a faixa do instrumento. Quando cadastrada, a revisão exige que o padrão esteja ativo e que a sua faixa também cubra o instrumento.
+- O banco valida novamente e salva a identificação, a faixa, a incerteza, a vigência e a rastreabilidade da revisão junto da calibração. A ficha do certificado consulta esses valores históricos.
+- O fluxo atual vincula uma revisão para toda a calibração e preserva o registro em texto livre, sem validação de vigência ou cobertura para referências digitadas.
+- Os testes em PostgreSQL descartável confirmaram as datas-limite, rejeições de unidade e faixa incompatíveis, padrão suspenso e preservação do histórico após editar o cadastro. No Chrome, selecionei e salvei uma revisão na data do vencimento e conferi sua exibição no certificado gerado.
+
+## Etapa 2 — Exceções e invalidação de revisões
+
+- Administradores podem autorizar o uso de uma revisão vencida da própria conta, com justificativa obrigatória. A calibração guarda o motivo, a conta e o horário da autorização. Emissão futura, revisão invalidada, padrão inativo e incompatibilidade de grandeza, unidade ou faixa continuam bloqueados.
+- Na ficha do padrão, um administrador pode invalidar uma revisão com motivo registrado. A ficha mostra data, autoria e calibrações vinculadas, com links para os certificados. A invalidação bloqueia novas utilizações e conserva os registros históricos.
+- A migração e as regras de autorização foram verificadas em um PostgreSQL descartável com dados fictícios. No Chrome, registrei uma exceção para uma revisão vencida, invalidei a revisão e conferi a calibração afetada e a remoção do seletor.
+
+## Etapa 2 — Anexos dos certificados de referência
+
+- A ficha do padrão permite anexar um PDF de até 5 MB a cada revisão, inclusive revisões já cadastradas. O anexo fica ligado àquela revisão e pode ser baixado pela conta proprietária.
+- O upload valida tamanho e cabeçalho do arquivo. O banco mantém os bytes originais e impede substituir ou remover o anexo por operações comuns. Os links externos HTTPS continuam disponíveis.
+- Testes em PostgreSQL descartável confirmaram persistência, rejeição de arquivos fora dos limites, imutabilidade e isolamento entre contas. No Chrome, enviei um PDF fictício e conferi que o download devolveu os mesmos bytes do original.
+
+## Etapa 2 — Tratativas das calibrações afetadas
+
+- Ao invalidar uma revisão, cada calibração vinculada aparece com análise pendente. Na ficha do padrão, o proprietário registra o responsável, a tratativa e um link HTTPS opcional para a evidência.
+- O administrador pode concluir a análise como **Sem impacto**, **Recalibração necessária** ou **Retirada do certificado necessária**. A decisão registra a ação indicada. A calibração original e seu certificado são preservados.
+- As tratativas guardam histórico, data e autoria. O banco impede alterações diretas, evita duplicar reenvios idênticos e mantém a decisão final fechada. No Chrome, registrei uma análise com evidência e concluí como Recalibração necessária. A ficha manteve as duas entradas e o resultado original.
+
+## Etapa 3 — Procedimentos versionados
+
+- A área **Procedimentos** permite cadastrar código e título, depois definir grandeza, unidade, faixa, método, critério de aceitação e responsável técnico no rascunho.
+- Um administrador pode aprovar e publicar o rascunho salvo quando todos os campos técnicos estão completos. A publicação registra conta e horário e preserva a revisão. A próxima revisão começa com uma cópia da versão anterior.
+- Os testes em PostgreSQL descartável verificaram permissões, registros separados por conta, rejeição de dados incompletos, proteção contra edição desatualizada e preservação de revisões publicadas. No Chrome, publiquei duas revisões e conferi que cada uma manteve seu método e o registro da aprovação.
+
+## Etapa 3 — Configuração das medições por revisão
+
+- O rascunho permite escolher pontos em percentual da faixa, sentidos ascendente e descendente, repetições e fases As Found/As Left. A ficha publicada mostra a combinação e o total de leituras.
+- A validação exige pontos distintos de 0 a 100%, pelo menos um sentido e uma fase, e repetições inteiras. O total de até 100 leituras usa o limite da calibração atual. O rascunho seguinte herda a configuração. Publicações anteriores à mudança mantêm os dados históricos. No Chrome, publiquei um plano de 12 leituras e alterei a repetição na próxima revisão. A primeira manteve sua configuração.
+- Na integração do item 4, a revisão publicada vai determinar os pontos e as combinações exigidas. Cada leitura será identificada por ponto, sentido, fase e repetição. O banco usará a faixa da execução para converter os percentuais e preservará o caminho atual para calibrações sem revisão vinculada.
+
+## Etapa 3 — Cálculos de referência e orçamento de incerteza
+
+- No rascunho do procedimento, é possível registrar a unidade de entrada, a origem ou distribuição, a magnitude e a sensibilidade de cada componente. As opções incluem incerteza padrão, semilargura retangular ou triangular e incerteza expandida de certificado com fator de origem.
+- O formulário apresenta uma prévia. O banco recalcula e armazena o resultado na revisão. Para componentes independentes, a incerteza combinada é a raiz da soma dos quadrados das contribuições, e a expandida é o produto pelo fator de abrangência. [JCGM 100:2008, seções 4 a 6](https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf)
+- Os casos de referência usam indicação menos referência para o erro, o sinal oposto para a correção, diferença absoluta das médias dos sentidos para histerese, desvio-padrão amostral para repetibilidade e maior desvio da reta dos extremos para linearidade. Essas duas últimas medidas exigem amostras suficientes.
+- Neste bloco, os cálculos servem de referência e o orçamento fica no procedimento. A regra de decisão usada pelas calibrações existentes continua a mesma. A metrologia precisa confirmar o modelo e os componentes aplicáveis à execução. No Chrome, confirmei dois orçamentos publicados com valores diferentes. O PostgreSQL preservou os dois.
+
+## Etapa 3 — Execução com revisão publicada
+
+- Em **Calibrações**, selecione uma revisão publicada com plano compatível com a grandeza, a unidade e a faixa do instrumento. O formulário monta as leituras por ponto, sentido, fase e repetição. O cadastro também aceita tensão, corrente e resistência elétrica. O registro manual segue disponível.
+- O banco confere a grade e guarda a revisão executada, o plano, o orçamento, o padrão e seu certificado quando vinculados, as condições ambientais e o resultado definitivo. A decisão usa a incerteza informada na execução e a tolerância do instrumento. Com As Left, essa fase define o resultado.
+- O histórico, o certificado e o relatório usam os dados gravados na execução. No Chrome, registrei seis leituras em um instrumento de corrente e conferi a primeira revisão no certificado depois de publicar a segunda. Os procedimentos de uso real precisam de validação pela metrologia.
+
+## Etapa 3 — Rascunhos e conclusão de calibrações
+
+- Em **Calibrações**, use **Salvar rascunho** com dados parciais e **Retomar rascunho** para continuar. Cada salvamento verifica a versão, para evitar que outra aba sobrescreva trabalho mais recente.
+- A digitação manual segue disponível. Em **Importar leituras capturadas**, cole o JSON na unidade do instrumento, revise os pontos e confirme as indicações. O certificado e o relatório mostram a fonte e a hora da captura. A incerteza expandida continua informada na execução.
+- **Concluir calibração** valida as leituras, grava o resultado, atualiza o instrumento conforme as regras do banco e fecha o rascunho na mesma transação. Se a validação falhar, a última versão salva do rascunho é preservada. Reenviar a mesma conclusão retorna o mesmo registro. O fluxo foi verificado no Chrome com um rascunho que combinou leitura importada e digitação manual.
+
+## Etapa 4 — Contrato das leituras do Device Bridge
+
+- O contrato TypeScript/Zod identifica a leitura, o dispositivo, a sessão e a versão do adaptador. Cada leitura informa a grandeza, o papel de referência ou indicação, o protocolo, o transporte, a qualidade e os valores e unidades originais e normalizados. O vínculo com o rascunho inclui fase, sentido, ponto e repetição quando houver destino. Leituras inválidas podem registrar a falha com valor normalizado nulo.
+- O horário de recepção vem do sistema. O horário do dispositivo é informado separadamente e pode ser nulo. Quando a política autorizar a retenção, o contrato carrega os bytes originais em Base64 e exige uma data de expiração. O prazo e a rotina de descarte dependem da política de retenção definida no plano.
+- Os testes verificam o vínculo com a grade, as duas unidades, os horários, os estados de qualidade e a integridade dos bytes. A calibração continua sendo a fonte da decisão metrológica.
+
+## Etapa 4 — Adaptadores, sessão e normalização
+
+- Os adaptadores são registrados por identificação e versão. A sessão abre, fecha e reconecta o transporte. Cada reconexão abre uma nova sessão, e uma falha no fechamento pode ser tratada antes de abrir outra conexão.
+- O adaptador de simulador interpreta mensagens JSON. A sessão guarda a medida original e converte para a unidade do instrumento quando há uma regra compatível. Conversões que exigem dados do processo, como vazão mássica para volumétrica ou percentual de nível para comprimento, ficam sem valor normalizado. As conversões de pressão e temperatura seguem as referências do NIST. [Fatores de conversão](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9) · [Temperatura](https://www.nist.gov/pml/owm/si-units-temperature)
+- No teste com transporte em memória, uma indicação compatível chegou até a revisão da calibração. A revisão confere o vínculo e a grade, e devolve uma indicação candidata à confirmação. A decisão permanece no fluxo de calibração.
+
+## Etapa 4 — Tela de dispositivos
+
+- Em **Dispositivos**, cadastre ou selecione um simulador de pressão, temperatura ou corrente. Escolha o papel de referência ou indicação e use os controles para testar a conexão, ler, desconectar ou reconectar.
+- A tela mostra a fonte, os valores original e normalizado, o horário do dispositivo, a última comunicação, a estabilidade e a qualidade. O simulador reproduz leituras normais, instáveis, atrasadas, quadros inválidos e perda de conexão.
+- Os perfis e os últimos 100 eventos de conexão, falha, descarte ou reconexão ficam no navegador, separados por conta. No Chrome, conferi a persistência após recarregar a página, a separação entre contas, a remoção de um simulador e a tela em largura de celular. Os testes da tela usam leituras sintéticas.
+
+## Etapa 4 — Revisão de leituras para calibração
+
+- Em **Dispositivos**, capture uma indicação do simulador, selecione um rascunho de homologação e clique em **Revisar última leitura**. O servidor confere a conta e sugere o ponto sem indicação mais próximo. **Usar esta leitura** grava somente a indicação e a origem no ponto proposto. **Rejeitar leitura** guarda o motivo.
+- O banco recalcula a conversão do simulador e verifica papel, grandeza, unidade, faixa, resolução e horários. Na homologação, a janela de recebimento é de 30 segundos, o atraso permitido do relógio do dispositivo é de 15 segundos e a tolerância para horário adiantado é de 5 segundos. Com resolução cadastrada, os incrementos são conferidos a partir do início da faixa.
+- O histórico fica no banco por conta. Reenvios recuperam a revisão original e incrementam o contador. Quadros instáveis, atrasados, inválidos, fora da faixa ou congelados ficam registrados com o motivo do bloqueio. Mudanças posteriores no rascunho exigem uma nova captura.
+
+## Etapa 4 — Homologação do simulador até o certificado
+
+- No Chrome, executei uma revisão publicada com duas repetições no ponto de 25% da faixa de 0 a 5 bar. O simulador forneceu 125 kPa por leitura, convertidos para 1,25 bar. Confirmei uma indicação antes da perda de conexão e outra após reconectar.
+- Testei reenvio, atraso, instabilidade, quadro inválido e rejeição com motivo. O reenvio foi contado uma vez e as demais ocorrências ficaram registradas sem preencher o ponto. Após informar U de 0,01 bar por leitura, a decisão persistida foi **Aprovado**, com índice máximo de avaliação de 0,2% da faixa. O certificado exibiu a revisão e a origem das duas indicações.
+- O ensaio usou uma conta sintética e um banco descartável. A suíte SQL agora também cobre o fechamento da calibração com origem simulada e o bloqueio de novas leituras depois da conclusão.
+
+## Etapa 5 — Matriz inicial do equipamento físico
+
+- **Computador observado** — Windows 11 24H2, build 26100. A enumeração local exibiu a porta padrão COM1 com `msports.inf`, versão `10.0.26100.1150`. A associação dessa porta ao equipamento de bancada está pendente. [Versões do Windows 11](https://learn.microsoft.com/windows/release-health/windows11-release-information)
+- **Equipamento a identificar** — Fabricante, modelo, revisão do manual de comunicação e versão de firmware instalada na unidade de bancada. O modelo e o firmware definem quais instruções do manual se aplicam.
+- **Compatibilidade a verificar** — Interface física e cabo ou conversor, sistema operacional na bancada, driver compatível e sua versão, protocolo e parâmetros, escala e unidade. Para USB serial, primeiro confira se o Windows reconhece o conjunto. Use um driver oficial específico se a documentação ou o teste mostrar que ele é necessário. [Driver serial USB do Windows](https://learn.microsoft.com/pt-br/windows-hardware/drivers/usbcon/usb-driver-installation-based-on-compatible-ids)
+
+## Etapa 5 — Catálogo de referência
+
+- O catálogo reúne 33 candidatos documentados em várias grandezas. Como ainda não há equipamento físico disponível, CPG2500, Promag W 400 e Keysight 34461A ficam como referências iniciais para simular leitura serial, Modbus e SCPI por rede. [Catálogo do Device Bridge](CATALOGO_DE_EQUIPAMENTOS_DEVICE_BRIDGE.md)
+
+## Etapa 5 — Catálogo na aplicação e bancada CPG2500
+
+- **Dispositivos → Catálogo de equipamentos** mostra os 33 modelos da lista documentada e permite buscar por nome, grandeza ou protocolo. Cada entrada mantém seus links oficiais e o status físico pendente.
+- A tela **Bancada CPG2500** usa o conjunto Mensor e a saída com pressão e unidade. Web Serial foi escolhido para o primeiro diagnóstico por permitir selecionar a porta no navegador. O adaptador envia só a consulta de leitura e apresenta a indicação original e convertida em bar. A simulação usa o mesmo decodificador. [Manual oficial, operação remota](https://www.wika.com/media/Operating-instructions/Operating-instructions/Calibration/Digital-pressure-gauges/oi_cpg2500_en_um.pdf#page=52) · [Web Serial](https://developer.chrome.com/docs/capabilities/serial/)
+- O perfil do CPG2500 inclui configuração, cabo e campos de firmware e driver a confirmar. No Chrome, conferi os 33 resultados, a busca e a leitura de 125 kPa convertida em 1,25 bar. Uma porta emulada confirmou que a bancada envia apenas a consulta de leitura. O ensaio com a unidade física fica pendente. [Ficha e catálogo](CATALOGO_DE_EQUIPAMENTOS_DEVICE_BRIDGE.md)
+
+## Etapa 5 — Ensaios simulados do CPG2500
+
+- Em **Bancada CPG2500**, selecione um cenário e use **Simular leitura**. Com a sessão aberta, **Ler pressão** permite alternar entre respostas fragmentadas, pressão zero, pressão negativa, atraso, quadro inválido, ausência de resposta e perda de conexão. A bancada mostra a origem e o tempo da leitura.
+- O simulador usa o mesmo transporte e decodificador da porta serial. Os testes confirmam a recuperação com **Reconectar** e o descarte da resposta de uma sessão encerrada. No Chrome, confirmei a recuperação e, após um timeout, usei **Continuar com entrada manual** para salvar um rascunho de calibração.
+- A ficha inclui o roteiro para comparar a indicação com o visor, confirmar cabo, driver, escala e unidade e registrar o aceite do técnico. O ensaio físico do item 4 fica pendente. [Roteiro de bancada](CATALOGO_DE_EQUIPAMENTOS_DEVICE_BRIDGE.md#roteiro-de-aceite-físico-do-cpg2500)
+
+## Etapa 5 — Bancada Modbus do Promag W 400
+
+- Em **Dispositivos → Catálogo de equipamentos → Bancada Promag W 400**, escolha o cenário e clique em **Simular leitura**. A leitura normal mostra 125 L/min e 7,5 m³/h. No Chrome, conferi a leitura normal, vazão zero e reversa, CRC inválido, exceção, NaN, unidade não suportada, ausência de resposta e uma nova leitura válida após a falha.
+- O simulador consulta os registros de unidade e vazão volumétrica por Modbus RTU e aplica a ordem de bytes de fábrica. As leituras ficam no painel de diagnóstico. A ficha registra a configuração simulada e o que conferir no equipamento físico. [Ficha Promag W 400](CATALOGO_DE_EQUIPAMENTOS_DEVICE_BRIDGE.md#ficha-inicial-de-comunicação-do-promag-w-400)
+
+## Etapa 5 — Bancada SCPI do Keysight 34461A
+
+- Em **Dispositivos → Catálogo de equipamentos → Bancada Keysight 34461A**, escolha um cenário e use **Simular leitura**. A leitura normal mostra 0,125 V e 125 mV. No Chrome, conferi os sete cenários, incluindo sobrecarga, resposta incompleta e uma nova leitura válida após timeout.
+- Cada simulação abre uma sessão de diagnóstico com uma amostra de tensão contínua. O decodificador interpreta uma resposta textual da consulta READ? e a leitura fica no painel. [Ficha Keysight 34461A](CATALOGO_DE_EQUIPAMENTOS_DEVICE_BRIDGE.md#ficha-inicial-de-comunicação-do-keysight-34461a)
+
+## Etapa 6 — Prévia de importação de instrumentos
+
+- Em **Instrumentos → Importar instrumentos**, abra um CSV UTF-8 ou Excel (.xlsx) de até 2 MB, com cabeçalhos na primeira linha e até 500 registros e 64 colunas por aba. No Excel, selecione a aba. Confira as sugestões de mapeamento e clique em **Validar arquivo**.
+- A prévia aplica as regras do cadastro, sinaliza a linha de origem, tags repetidas ou cadastradas, células inválidas e campos obrigatórios ausentes. Aceita datas no Excel e nas formas DD/MM/AAAA e AAAA-MM-DD, além de decimais com vírgula ou ponto sem separador de milhar. Formate como texto as tags com zeros à esquerda. Use valores em lugar de fórmulas nas colunas mapeadas.
+- A planilha é lida no navegador. A página consulta as tags da conta para detectar duplicidades e apresenta os dados e as pendências sem gravar instrumentos. No Chrome, conferi o ajuste manual do mapeamento CSV, a escolha de aba do Excel e a ausência de novas gravações.
+
+## Etapa 6 — Confirmação do lote de inventário
+
+- Depois de **Validar arquivo**, clique em **Confirmar lote** para cadastrar as linhas aptas. O servidor revalida os dados, e o banco verifica se alguma tag passou a existir depois da prévia. As linhas rejeitadas ficam no comprovante, e o cadastro anterior da tag é preservado.
+- O banco grava os instrumentos aceitos e o comprovante na mesma transação. **Abrir comprovante do lote** mostra o resultado por linha na conta que confirmou a importação. Se a comunicação falhar, repita **Confirmar lote** na mesma tela para recuperar o resultado. No Chrome, confirmei um lote misto, reabri o comprovante e verifiquei que dois reenvios simultâneos registraram o novo instrumento uma única vez.
+
+## Etapa 6 — Prévia de medições em CSV e Excel
+
+- Em **Calibrações**, salve ou retome um rascunho. Na seção de medidas, abra **Prévia de medições em CSV ou Excel**, selecione o arquivo e confira o mapeamento das colunas. Use a unidade do instrumento. Para horários sem fuso, confira o deslocamento selecionado. O padrão é UTC−03:00.
+- A prévia usa fase, sentido e referência na grade manual. Em uma revisão publicada, usa fase, sentido, ponto e repetição, e compara a referência quando informada. O painel indica erros por linha, destinos repetidos, pontos já preenchidos e unidades divergentes. No Chrome, conferi a prévia dos dois formatos e confirmei que as leituras e a versão do rascunho foram preservadas.
+
+## Etapa 6 — Confirmação de medições no rascunho
+
+- Depois de validar o arquivo, clique em **Confirmar medições**. Salve primeiro eventuais edições no formulário. O banco confirma a versão do rascunho, a unidade e os destinos das indicações. A prévia indica as linhas que ficarão de fora. Pontos já preenchidos são preservados.
+- As indicações aceitas e o registro do lote são gravados na mesma transação. Cada indicação guarda a origem com arquivo, linha e hora de captura. Um reenvio do mesmo lote recupera o resultado registrado. Uma versão alterada em outra sessão exige reabrir e validar novamente. No Chrome, confirmei a origem após reabrir o rascunho e verifiquei que dois reenvios simultâneos aplicaram a leitura uma única vez.
+
+## Etapa 6 — Preparação do piloto BLE
+
+- O WIKA PEW-1000 entrou no catálogo como candidato para testar leitura industrial por BLE. O protocolo do fabricante identifica o valor e a unidade por GATT. O mapa de leitura direta do CPG1500 segue pendente.
+- O roteiro registra os atributos de pressão, a diferença entre as edições do manual sobre a ordem dos bytes, a avaliação do Chrome no Windows e os casos de simulação. A ordem de bytes do equipamento físico precisa ser verificada com a WIKA ou em bancada. [Preparação BLE](PREPARACAO_BLE_DEVICE_BRIDGE.md)
+
+## Etapa 6 — Bancada BLE simulada do PEW-1000
+
+- Em **Dispositivos → Catálogo de equipamentos**, busque **PEW-1000** e abra **Bancada PEW-1000**. Escolha a ordem dos bytes, clique em **Simular conexão** e depois em **Ler pressão**. Big-endian e little-endian mostram 1,25 bar no cenário normal. O painel exibe a unidade original e a conversão para bar.
+- A bancada reproduz falhas de seleção, pareamento e descoberta GATT, respostas inválidas e perda de conexão. No Chrome, conferi o acesso pelo catálogo, as duas ordens de bytes, a conversão de MPa para bar e uma nova leitura após **Reconectar**. As leituras ficam no diagnóstico. A conexão física e a ordem de bytes da unidade real continuam pendentes. [Preparação BLE](PREPARACAO_BLE_DEVICE_BRIDGE.md)
+
+## Etapa 7 — Modelos e consultas de referência
+
+- O **Vaisala Indigo520 com BARO-1** entrou no catálogo como referência para pressão barométrica por Modbus TCP. O roteiro registra variante, endereço do registrador, unidade, ordem das palavras e respostas esperadas.
+- A referência para HART é o **Rosemount 3051 de 4–20 mA**, com **Viator USB** como modem candidato. O roteiro registra a identificação e a consulta da variável primária. A combinação de equipamento, modem e driver ainda precisa de validação física. [Preparação Modbus TCP e HART](PREPARACAO_MODBUS_TCP_HART_DEVICE_BRIDGE.md)
+
+## Etapa 7 — Bancada Modbus TCP simulada do Indigo520
+
+- Em **Dispositivos → Catálogo de equipamentos**, busque **Indigo520** e abra **Bancada Indigo520**. Clique em **Simular conexão** e **Ler pressão**. A leitura normal exibe 1.013,25 hPa e 101,325 kPa.
+- O simulador reúne respostas em partes e confere a transação, o protocolo, a unidade Modbus e o comprimento. Também reproduz exceção, medida indisponível, timeout e perda da conexão. Use **Reconectar** para repetir a leitura após uma interrupção. No Chrome, conferi a navegação pelo catálogo, as duas unidades, a resposta em partes e uma leitura válida após timeout. [Perfil do Indigo520](PREPARACAO_MODBUS_TCP_HART_DEVICE_BRIDGE.md#modbus-tcp--vaisala-indigo520-com-baro-1)
+
+## Interface — Botões e ícones
+
+- As ações usam o componente Button com altura padrão de 40 px, variante compacta para tabelas e ícones Lucide acompanhados dos rótulos. O padrão abrange os módulos operacionais, exportações e login.
+
+## Etapa 7 — Bancada HART simulada do Rosemount 3051
+
+- Em **Dispositivos → Catálogo de equipamentos**, busque **Rosemount 3051** e abra a bancada. O comando 1 simulado lê a pressão primária, com 125 kPa ou 1,25 bar no exemplo. A tela permite testar respostas inválidas, pressão fora dos limites e reconexão após timeout. [Preparação Modbus TCP e HART](PREPARACAO_MODBUS_TCP_HART_DEVICE_BRIDGE.md)
+
+## Etapa 8, item 1 — Papéis e permissões por conta
+
+- **Administrador** e **Técnico** executam as operações atuais nos dados da própria conta. Os perfis legados de usuário mantêm o acesso de Técnico. Publicar procedimentos, autorizar exceções e invalidar revisões continuam restritos ao Administrador.
+- **Revisor, Aprovador, Auditor e Leitura** consultam os dados e anexos da própria conta. A aplicação informa o modo de consulta e o servidor e o banco bloqueiam operações de escrita nesses módulos. Todos podem editar os dados pessoais do perfil. A atribuição de papéis é feita pela administração do banco.
+- A RLS mantém os registros e PDFs isolados pelo proprietário. A matriz de compartilhamento por organização/unidade e a associação das contas aos escopos dependem de aprovação. Os fluxos de revisão e aprovação independentes entram no item 2.
+
+## Etapa 8, item 1 — Proposta de acesso por empresa e unidade
+
+- A proposta é vincular cada conta a unidades por convite administrativo, com papel por vínculo. Um técnico trabalha nos instrumentos e calibrações das unidades atribuídas. Revisor, Aprovador, Auditor e Leitura consultam dados dessas unidades. Os atos de revisão e aprovação entram no item 2.
+- A empresa reúne suas unidades. O administrador de uma unidade gerencia o acesso àquela unidade. A administração da empresa pode gerenciar suas unidades, com acesso definido à parte da administração global do sistema.
+- Instrumentos e calibrações ficam vinculados à unidade de trabalho. PDFs e outros anexos seguem o acesso ao registro de origem. Padrões e procedimentos começam restritos à unidade. Cadastro da empresa, planta e área já existentes continuam como dados descritivos. A autorização usa vínculos e identificadores confirmados.
+- O acervo atual fica na conta do dono até que a unidade de destino seja confirmada. A transferência preserva autoria, versões e snapshots, verifica TAGs e códigos repetidos e leva os registros relacionados juntos. Rascunhos e importações em andamento entram após conferência.
+- Depois da aprovação, implementar os vínculos, validar o escopo no servidor e no banco e testar com duas empresas e duas unidades na mesma empresa. O teste deve conferir listagens, abertura por link direto, gravações, PDFs, retirada de acesso e preservação do histórico.
+
+## Etapa 8, item 1 — Cadastro de empresas, unidades e convites
+
+- A regra por unidade foi aprovada. Em **Empresas e unidades**, a administração do sistema pode cadastrar uma empresa com a primeira unidade. Quem criou a empresa pode adicionar outras unidades e convidar administradores locais.
+- O administrador precisa do ID de conta exibido na mesma tela do convidado. O convite aparece para essa conta aceitar com o papel escolhido. O administrador de uma unidade pode convidar usuários operacionais e de consulta para a própria unidade. A revogação retira o acesso ao cadastro da unidade.
+- As políticas de acesso do cadastro isolam empresas, unidades e convites. Os dados operacionais seguem com propriedade individual até a migração por unidade.
+
+## Etapa 8, item 1 — Inventário por unidade
+
+- Em **Instrumentos**, selecione o inventário pessoal ou uma unidade cujo convite foi aceito. Administradores e técnicos da unidade podem cadastrar, editar, excluir e registrar manutenção. Perfis de consulta podem abrir o inventário e o histórico. A exportação de inventário usa a unidade selecionada.
+- A TAG é única em cada inventário. O histórico guarda o autor da mudança, mesmo quando a edição é feita por outro membro. O banco bloqueia gravações fora do papel e consultas após a revogação.
+- Instrumentos existentes continuam pessoais. Importações, Dashboard, Planejamento, Calibrações e relatórios gerais seguem no escopo pessoal nesta entrega.
+
+## Etapa 8, item 1 — Transferência do instrumento pessoal
+
+- Abra a ficha de um instrumento pessoal, expanda **Transferir para uma unidade**, escolha o destino e confirme. A operação exige permissão de escrita no inventário pessoal e na unidade escolhida. O cadastro, o histórico e a autoria são preservados, e a transferência fica registrada como evento.
+- O banco bloqueia TAG repetida no destino e instrumentos com calibrações ou rascunhos. A operação é atômica. Os registros relacionados ficam no escopo pessoal enquanto aguardam a migração conjunta.
+
+## Etapa 8, item 1 — Calibrações por unidade
+
+- Em **Calibrações**, escolha a unidade. Administradores e técnicos podem criar um rascunho e concluir a calibração de um instrumento daquela unidade. O banco registra o escopo e a conta executante, conserva a faixa e as medições usadas na decisão e rejeita formulários de um escopo antigo.
+- O rascunho pode ser retomado pelo autor enquanto ele tiver permissão de escrita. Os membros ativos da unidade podem consultar o histórico e abrir o certificado concluído.
+- O fluxo por unidade usa leituras manuais e campos de texto para padrão, rastreabilidade e procedimento. As integrações de leitura, os anexos de referência e os documentos versionados permanecem no escopo pessoal. As calibrações e rascunhos preexistentes seguem na conta de origem.
+
+## Próximo bloco
+
+Preparar a transferência conjunta do acervo pessoal com calibrações e rascunhos, incluindo o tratamento de documentos de referência vinculados. A homologação física da Etapa 7 continua pendente.
