@@ -15,12 +15,18 @@ const statusClasses = {
 
 export function InstrumentList({
   instruments,
+  today,
   planning = false,
   totalCount,
+  canEdit = true,
+  workspaceUnitId,
 }: {
   instruments: Instrument[];
+  today: string;
   planning?: boolean;
   totalCount?: number;
+  canEdit?: boolean;
+  workspaceUnitId?: string;
 }) {
   return (
     <section className="dashboard-table-section">
@@ -39,6 +45,7 @@ export function InstrumentList({
                 <th>Instrumento</th>
                 <th>Variável / faixa</th>
                 <th>Localização</th>
+                <th>Estado operacional</th>
                 <th>Calibração</th>
                 <th>Próximo vencimento</th>
                 <th><span className="sr-only">Ações</span></th>
@@ -46,7 +53,7 @@ export function InstrumentList({
             </thead>
             <tbody>
               {instruments.map((instrument) => {
-                const status = getCalibrationStatus(instrument, new Date().toISOString().slice(0, 10));
+                const status = getCalibrationStatus(instrument, today);
                 return (
                   <tr key={instrument.id}>
                     <td>
@@ -63,6 +70,7 @@ export function InstrumentList({
                       {instrument.location || "—"}
                       <div className="dashboard-instrument-desc">{instrument.area}</div>
                     </td>
+                    <td>{instrument.operational_status ?? "Não informado"}</td>
                     <td>
                       <span className={`dashboard-status ${statusClasses[status]}`}>{status}</span>
                       {instrument.last_result && <div className="dashboard-instrument-desc">{instrument.last_result}</div>}
@@ -76,13 +84,17 @@ export function InstrumentList({
                           size="icon-sm"
                           aria-label={`Ver instrumento ${instrument.tag}`}
                         ><ArrowUpRight size={14} aria-hidden="true" /></Button>
-                        <Button
-                          render={<Link href={`/instrumentos/${instrument.id}/editar`} />}
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Editar instrumento ${instrument.tag}`}
-                        ><Pencil size={14} aria-hidden="true" /></Button>
-                        <DeleteInstrumentButton id={instrument.id} tag={instrument.tag} />
+                        {canEdit && (
+                          <>
+                            <Button
+                              render={<Link href={`/instrumentos/${instrument.id}/editar`} />}
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label={`Editar instrumento ${instrument.tag}`}
+                            ><Pencil size={14} aria-hidden="true" /></Button>
+                            <DeleteInstrumentButton id={instrument.id} tag={instrument.tag} />
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -93,9 +105,9 @@ export function InstrumentList({
           {!instruments.length && (
             <div className="instrument-empty-state">
               <Inbox className="instrument-empty-icon" size={35} strokeWidth={1.8} aria-hidden="true" />
-              <h3>{(totalCount ?? instruments.length) ? "Nenhum instrumento encontrado" : "Seu inventário começa aqui"}</h3>
-              <p>{(totalCount ?? instruments.length) ? "Ajuste a busca ou os filtros para ver resultados." : "Cadastre o primeiro instrumento para iniciar seu plano de calibração."}</p>
-              {!(totalCount ?? instruments.length) && <InstrumentFormDialog mode="create" label="Cadastrar instrumento" />}
+              <h3>{(totalCount ?? instruments.length) ? "Nenhum instrumento encontrado" : "Inventário vazio"}</h3>
+              <p>{(totalCount ?? instruments.length) ? "Ajuste a busca ou os filtros para ver resultados." : canEdit ? "Cadastre o primeiro instrumento deste inventário." : "Nenhum instrumento cadastrado neste inventário."}</p>
+              {canEdit && !(totalCount ?? instruments.length) && <InstrumentFormDialog mode="create" label="Cadastrar instrumento" workspaceUnitId={workspaceUnitId} />}
             </div>
           )}
         </div>

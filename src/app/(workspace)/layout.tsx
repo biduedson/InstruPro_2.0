@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
-import { getUserProfile } from "@/lib/profile";
+import { getUserProfile, isWorkspaceReadOnly, ROLE_LABELS } from "@/lib/profile";
 
 type Props = {
   children: ReactNode;
@@ -17,7 +17,8 @@ export default async function WorkspaceLayout({ children }: Props) {
   return (
     <WorkspaceShell
       email={profile.email || "Usuário"}
-      roleLabel={profile.role === "admin" ? "Administrador" : "Usuário"}
+      roleLabel={ROLE_LABELS[profile.role]}
+      readOnly={isWorkspaceReadOnly(profile.role)}
     >
       {children}
     </WorkspaceShell>

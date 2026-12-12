@@ -4,8 +4,18 @@ import { z } from "zod";
 import type { User } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const USER_ROLES = ["admin", "user"] as const;
-export type UserRole = (typeof USER_ROLES)[number];
+const USER_ROLES = ["admin", "user", "technician", "reviewer", "approver", "auditor", "viewer"] as const;
+type UserRole = (typeof USER_ROLES)[number];
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  admin: "Administrador",
+  user: "Técnico",
+  technician: "Técnico",
+  reviewer: "Revisor",
+  approver: "Aprovador",
+  auditor: "Auditor",
+  viewer: "Leitura",
+};
 
 const profileSchema = z.object({
   display_name: z.string(),
@@ -17,6 +27,10 @@ const profileSchema = z.object({
 export type AuthenticatedProfile = z.infer<typeof profileSchema> & {
   email: string;
 };
+
+export function isWorkspaceReadOnly(role: UserRole): boolean {
+  return role !== "admin" && role !== "user" && role !== "technician";
+}
 
 /**
  * Devolve o perfil do usuário autenticado. Se ainda não existir linha em

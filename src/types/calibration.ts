@@ -3,9 +3,26 @@ export const CALIBRATION_VARIABLES = [
   "Temperatura",
   "Vazão",
   "Nível",
+  "Tensão elétrica",
+  "Corrente elétrica",
+  "Resistência elétrica",
 ] as const;
 
+export const CALIBRATION_PHASES = ["As Found", "As Left"] as const;
+export const CALIBRATION_CYCLES = ["Ascendente", "Descendente"] as const;
+
 export type CalibrationVariable = (typeof CALIBRATION_VARIABLES)[number];
+
+export const INSTRUMENT_CRITICALITIES = ["Baixa", "Média", "Alta"] as const;
+
+export const INSTRUMENT_OPERATIONAL_STATUSES = [
+  "Em serviço",
+  "Reserva",
+  "Manutenção",
+  "Bloqueado",
+  "Fora de uso",
+  "Aguardando calibração",
+] as const;
 
 export type Instrument = {
   id: string;
@@ -27,6 +44,12 @@ export type Instrument = {
   last_calibration: string | null;
   next_calibration: string | null;
   technician: string;
+  kks: string | null;
+  plant: string | null;
+  resolution: number | null;
+  criticality: (typeof INSTRUMENT_CRITICALITIES)[number] | null;
+  responsible: string | null;
+  operational_status: (typeof INSTRUMENT_OPERATIONAL_STATUSES)[number] | null;
   last_result: string | null;
 };
 
@@ -74,6 +97,16 @@ export function getCalibrationStatus(
   }
 
   return days <= 30 ? "Próximo do vencimento" : "Em dia";
+}
+
+/** Applies the same order of operations as the database decision. */
+export function getGuardedErrorPercent(
+  point: { reference: number; indicated: number; uncertainty: number },
+  span: number,
+): number {
+  const error = Math.abs(point.indicated - point.reference) / span * 100;
+  const uncertainty = point.uncertainty / span * 100;
+  return error + uncertainty;
 }
 
 /** Formata datas ISO (YYYY-MM-DD) no padrão brasileiro sem deslocar o dia. */

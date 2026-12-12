@@ -31,7 +31,27 @@ export function CertificateDocument({ certificate }: Props) {
         <div><dt className="text-muted-foreground">Cliente</dt><dd>{certificate.client}</dd></div>
         <div><dt className="text-muted-foreground">Padrão utilizado</dt><dd>{certificate.standard}</dd></div>
         <div><dt className="text-muted-foreground">Rastreabilidade</dt><dd>{certificate.traceability}</dd></div>
+        {certificate.reference_snapshot && (
+          <div>
+            <dt className="text-muted-foreground">Certificado do padrão na execução</dt>
+            <dd>{formatDateLabel(certificate.reference_snapshot.issued_on)} a {formatDateLabel(certificate.reference_snapshot.valid_until)}</dd>
+            <dd>{certificate.reference_snapshot.range_min} a {certificate.reference_snapshot.range_max} {certificate.reference_snapshot.unit}
+              {" · "}U: {certificate.reference_snapshot.uncertainty} {certificate.reference_snapshot.unit}</dd>
+          </div>
+        )}
+        {certificate.reference_snapshot?.exception && (
+          <div className="sm:col-span-3">
+            <dt className="text-muted-foreground">Exceção autorizada por validade</dt>
+            <dd className="whitespace-pre-wrap break-words">{certificate.reference_snapshot.exception.reason}</dd>
+          </div>
+        )}
         <div className="sm:col-span-3"><dt className="text-muted-foreground">Procedimento</dt><dd>{certificate.procedure}</dd></div>
+        {certificate.procedure_snapshot && (
+          <>
+            <div className="sm:col-span-3"><dt className="text-muted-foreground">Método da revisão</dt><dd className="whitespace-pre-wrap break-words">{certificate.procedure_snapshot.method}</dd></div>
+            <div className="sm:col-span-3"><dt className="text-muted-foreground">Critério registrado na revisão</dt><dd className="whitespace-pre-wrap break-words">{certificate.procedure_snapshot.acceptance_criteria}</dd></div>
+          </>
+        )}
       </dl>
 
       <dl className="grid grid-cols-2 gap-3 border-y border-border py-4 text-sm sm:grid-cols-4">

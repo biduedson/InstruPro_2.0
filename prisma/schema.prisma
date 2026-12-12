@@ -8,12 +8,15 @@ datasource db {
 }
 
 model Profile {
-  id          String @id @db.Uuid
-  displayName String @default("") @map("display_name")
-  jobTitle    String @default("") @map("job_title")
-  company     String @default("")
-  avatarUrl   String @default("") @map("avatar_url")
-  role        String @default("user")
+  id              String                  @id @db.Uuid
+  displayName     String                  @default("") @map("display_name")
+  jobTitle        String                  @default("") @map("job_title")
+  company         String                  @default("")
+  avatarUrl       String                  @default("") @map("avatar_url")
+  role            String                  @default("user")
+  organizations   WorkspaceOrganization[]
+  unitMemberships WorkspaceUnitMember[]   @relation("UnitMember")
+  unitInvitations WorkspaceUnitMember[]   @relation("UnitInviter")
 
   @@map("profiles")
 }
@@ -38,14 +41,56 @@ model Instrument {
   lastCalibration DateTime?     @map("last_calibration") @db.Date
   nextCalibration DateTime?     @map("next_calibration") @db.Date
   technician      String        @default("")
+  resolution      Float?
+  criticality     String?
+  responsible     String?
+  operationalStatus String?     @map("operational_status")
+  kks             String?
+  plant           String?
+  events          InstrumentEvent[]
+  workspaceUnitId String?       @map("workspace_unit_id") @db.Uuid
+  workspaceUnit   WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   lastResult      String?       @map("last_result")
   createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   calibrations    Calibration[]
 
-  @@unique([userId, tag], map: "instruments_user_id_tag_key")
+  executionDrafts CalibrationExecutionDraft[]
+
+  // TAG uniqueness is enforced by partial indexes for personal and unit inventories.
   @@unique([id, userId], map: "instruments_id_user_id_key")
   @@index([userId], map: "instruments_user")
   @@map("instruments")
+}
+
+model InventoryImportBatch {
+  userId      String   @map("user_id") @db.Uuid
+  id          String   @db.Uuid
+  payloadHash Bytes    @map("payload_hash")
+  results     Json     @default("[]")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([userId, id])
+  @@map("inventory_import_batches")
+}
+
+model InstrumentEvent {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  instrumentId String?    @map("instrument_id") @db.Uuid
+  ownerId      String      @map("owner_id") @db.Uuid
+  actorId      String?     @map("actor_id") @db.Uuid
+  actorName    String?     @map("actor_name")
+  instrumentTag String    @map("instrument_tag")
+  kind         String
+  changes      Json       @default("[]") @db.JsonB
+  note         String?
+  occurredAt   DateTime   @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  instrument   Instrument? @relation(fields: [instrumentId], references: [id], onDelete: SetNull, map: "instrument_events_instrument_id_fkey")
+
+  workspaceUnitId String?       @map("workspace_unit_id") @db.Uuid
+  workspaceUnit   WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([ownerId, instrumentId, occurredAt(sort: Desc)], map: "instrument_events_owner_instrument_date")
+  @@map("instrument_events")
 }
 
 model Calibration {
@@ -64,12 +109,265 @@ model Calibration {
   humidity           String     @default("")
   observations       String     @default("")
   snapshot           Json       @db.JsonB
+  procedureRevisionId String?    @map("procedure_revision_id") @db.Uuid
+  procedureSnapshot   Json?      @map("procedure_snapshot") @db.JsonB
+  referenceCertificateId String? @map("reference_certificate_id") @db.Uuid
+  referenceSnapshot  Json?      @map("reference_snapshot") @db.JsonB
+  referenceExceptionReason String? @map("reference_exception_reason")
   points             Json       @db.JsonB
   result             String     @default("Reprovado")
   maxError           Float      @default(0) @map("max_error")
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  instrument         Instrument @relation(fields: [instrumentId, userId], references: [id, userId], onDelete: Restrict, map: "calibrations_instrument_id_user_id_fkey")
+  workspaceUnitId    String?    @map("workspace_unit_id") @db.Uuid
+  workspaceUnit      WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument         Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict, map: "calibrations_instrument_id_fkey")
 
+  referenceCertificate ReferenceStandardCertificate? @relation(fields: [referenceCertificateId], references: [id], onDelete: Restrict, map: "calibrations_reference_certificate_fkey")
+
+  procedureRevision CalibrationProcedureRevision? @relation(fields: [procedureRevisionId], references: [id], onDelete: Restrict, map: "calibrations_procedure_revision_fkey")
+
+  impactEvents ReferenceImpactEvent[]
+
+  executionDraft CalibrationExecutionDraft?
+
+  @@index([procedureRevisionId], map: "calibrations_procedure_revision")
+  @@index([referenceCertificateId], map: "calibrations_reference_certificate")
   @@index([instrumentId, userId], map: "calibrations_instrument")
+  @@index([instrumentId, userId, executionDate(sort: Desc)], map: "calibrations_instrument_execution_date")
+  @@index([workspaceUnitId, executionDate(sort: Desc)], map: "calibrations_unit_execution_date")
+  @@index([instrumentId, executionDate(sort: Desc)], map: "calibrations_instrument_date")
   @@map("calibrations")
+}
+
+model CalibrationExecutionDraft {
+  id            String   @id @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  instrumentId  String   @map("instrument_id") @db.Uuid
+  payload       Json     @db.JsonB
+  version       Int      @default(1)
+  updatedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(6)
+  calibrationId String?  @unique(map: "calibration_execution_drafts_calibration_id_key") @map("calibration_id") @db.Uuid
+
+  workspaceUnitId String?   @map("workspace_unit_id") @db.Uuid
+  workspaceUnit   WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument  Instrument  @relation(fields: [instrumentId], references: [id], onDelete: Cascade, map: "execution_drafts_instrument_fkey")
+  calibration Calibration? @relation(fields: [calibrationId], references: [id], onDelete: Restrict, map: "execution_drafts_calibration_fkey")
+
+  measurementImports MeasurementImportBatch[]
+
+  @@index([userId, updatedAt(sort: Desc)], map: "execution_drafts_owner_updated")
+  @@index([instrumentId, userId], map: "execution_drafts_instrument_owner")
+  @@index([workspaceUnitId, userId, updatedAt(sort: Desc)], map: "execution_drafts_unit_owner_updated")
+  @@map("calibration_execution_drafts")
+}
+
+model MeasurementImportBatch {
+  draftId        String   @map("draft_id") @db.Uuid
+  id             String   @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  payloadHash    Bytes    @map("payload_hash")
+  fileName       String   @map("file_name")
+  sheetName      String?  @map("sheet_name")
+  appliedVersion Int      @map("applied_version")
+  rows           Json     @db.JsonB
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  draft          CalibrationExecutionDraft @relation(fields: [draftId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([draftId, id])
+  @@map("measurement_import_batches")
+}
+
+model DeviceReadingReview {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  executionId    String    @map("execution_id") @db.Uuid
+  draftVersion   Int       @map("draft_version")
+  deviceId       String    @map("device_id")
+  sessionId      String    @map("session_id")
+  readingId      String    @map("reading_id")
+  deviceAt       DateTime? @map("device_at") @db.Timestamptz(6)
+  receivedAt     DateTime  @default(dbgenerated("clock_timestamp()")) @map("received_at") @db.Timestamptz(6)
+  reading        Json      @db.JsonB
+  replayCount    Int       @default(0) @map("replay_count")
+  pointPosition  Int?      @map("point_position")
+  suggestedPoint Json?     @map("suggested_point") @db.JsonB
+  status         String
+  reason         String?
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(6)
+
+  @@unique([userId, deviceId, sessionId, readingId], map: "device_reading_reviews_capture_key")
+  @@index([userId, receivedAt(sort: Desc)], map: "device_reading_reviews_owner_recent")
+  @@index([userId, deviceId, sessionId, deviceAt], map: "device_reading_reviews_source_clock")
+  @@map("device_reading_reviews")
+}
+
+model ReferenceStandard {
+  id           String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String                         @default(dbgenerated("auth.uid()")) @map("user_id") @db.Uuid
+  code         String
+  description  String
+  manufacturer String                         @default("")
+  model        String                         @default("")
+  serialNumber String                         @default("") @map("serial_number")
+  quantity     String
+  unit         String
+  rangeMin     Float                          @map("range_min")
+  rangeMax     Float                          @map("range_max")
+  resolution   Float?
+  uncertainty  Float?
+  location     String                         @default("")
+  status       String                         @default("Ativo")
+  certificates ReferenceStandardCertificate[]
+
+  @@unique([userId, code], map: "reference_standards_owner_code_key")
+  @@unique([id, userId], map: "reference_standards_id_owner_key")
+  @@map("reference_standards")
+}
+
+model ReferenceStandardCertificate {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  standardId        String            @map("standard_id") @db.Uuid
+  userId            String            @default(dbgenerated("auth.uid()")) @map("user_id") @db.Uuid
+  issuer            String
+  certificateNumber String            @map("certificate_number")
+  revision          Int               @default(1)
+  issuedOn          DateTime          @map("issued_on") @db.Date
+  validUntil        DateTime          @map("valid_until") @db.Date
+  quantity          String
+  unit              String
+  rangeMin          Float             @map("range_min")
+  rangeMax          Float             @map("range_max")
+  uncertainty       Float
+  scope             String
+  results           String            @default("")
+  traceability      String
+  documentUrl       String?           @map("document_url")
+  standard          ReferenceStandard @relation(fields: [standardId, userId], references: [id, userId], onDelete: Restrict, map: "reference_certificates_standard_owner_fkey")
+
+  calibrations      Calibration[]
+  invalidation      ReferenceCertificateInvalidation?
+  pdf               ReferenceCertificatePdf?
+
+  @@unique([id, userId], map: "reference_certificates_id_owner_key")
+  @@unique([standardId, issuer, certificateNumber, revision], map: "reference_certificates_revision_key")
+  @@map("reference_standard_certificates")
+}
+
+model ReferenceCertificateInvalidation {
+  certificateId String   @id @map("certificate_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  invalidatedBy String   @map("invalidated_by") @db.Uuid
+  invalidatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("invalidated_at") @db.Timestamptz(6)
+  reason        String
+  certificate   ReferenceStandardCertificate @relation(fields: [certificateId], references: [id], onDelete: Restrict, map: "reference_invalidations_certificate_fkey")
+
+  impactEvents ReferenceImpactEvent[]
+
+  @@map("reference_certificate_invalidations")
+}
+
+model ReferenceCertificatePdf {
+  certificateId String @id @map("certificate_id") @db.Uuid
+  userId        String @default(dbgenerated("auth.uid()")) @map("user_id") @db.Uuid
+  content       Bytes  @db.ByteA
+  certificate   ReferenceStandardCertificate @relation(fields: [certificateId, userId], references: [id, userId], onDelete: Restrict, map: "reference_certificate_pdfs_certificate_owner_fkey")
+
+  @@unique([certificateId, userId], map: "reference_pdfs_certificate_owner_key")
+  @@map("reference_certificate_pdfs")
+}
+
+model ReferenceImpactEvent {
+  id            BigInt   @id @default(autoincrement())
+  calibrationId String  @map("calibration_id") @db.Uuid
+  certificateId String  @map("certificate_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  recordedBy    String   @map("recorded_by") @db.Uuid
+  recordedAt    DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(6)
+  outcome       String
+  responsible   String
+  notes         String
+  evidenceUrl   String?  @map("evidence_url")
+  calibration   Calibration @relation(fields: [calibrationId], references: [id], onDelete: Restrict, map: "reference_impact_events_calibration_fkey")
+  invalidation  ReferenceCertificateInvalidation @relation(fields: [certificateId], references: [certificateId], onDelete: Restrict, map: "reference_impact_events_invalidation_fkey")
+
+  @@index([calibrationId, id(sort: Desc)], map: "reference_impact_events_calibration_history")
+  @@map("reference_impact_events")
+}
+
+model CalibrationProcedure {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String @map("user_id") @db.Uuid
+  code      String
+  revisions CalibrationProcedureRevision[]
+
+  @@unique([userId, code], map: "calibration_procedures_owner_code_key")
+  @@unique([id, userId], map: "calibration_procedures_id_owner_key")
+  @@map("calibration_procedures")
+}
+
+model CalibrationProcedureRevision {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  procedureId        String   @map("procedure_id") @db.Uuid
+  userId             String   @map("user_id") @db.Uuid
+  revision           Int
+  title              String
+  quantity           String?
+  unit               String   @default("")
+  rangeMin           Float?   @map("range_min")
+  rangeMax           Float?   @map("range_max")
+  method             String   @default("")
+  acceptanceCriteria String   @default("") @map("acceptance_criteria")
+  measurementPlan    Json?    @default(dbgenerated("default_procedure_measurement_plan()")) @map("measurement_plan") @db.JsonB
+  uncertaintyBudget Json?    @map("uncertainty_budget") @db.JsonB
+  responsible        String   @default("")
+  createdBy          String   @map("created_by") @db.Uuid
+  updatedAt          DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(6)
+  publishedAt        DateTime? @map("published_at") @db.Timestamptz(6)
+  publishedBy        String?   @map("published_by") @db.Uuid
+  procedure          CalibrationProcedure @relation(fields: [procedureId, userId], references: [id, userId], onDelete: Restrict, map: "calibration_procedure_revisions_owner_fkey")
+
+  calibrations       Calibration[]
+
+  @@unique([procedureId, revision], map: "calibration_procedure_revision_key")
+  @@map("calibration_procedure_revisions")
+}
+
+model WorkspaceOrganization {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  createdBy String @map("created_by") @db.Uuid
+  owner     Profile @relation(fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  units     WorkspaceUnit[]
+
+  @@map("workspace_organizations")
+}
+
+model WorkspaceUnit {
+  id             String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  name           String
+  organization   WorkspaceOrganization @relation(fields: [organizationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  members        WorkspaceUnitMember[]
+  instruments    Instrument[]
+  instrumentEvents InstrumentEvent[]
+  calibrations Calibration[]
+  executionDrafts CalibrationExecutionDraft[]
+
+  @@unique([organizationId, name])
+  @@map("workspace_units")
+}
+
+model WorkspaceUnitMember {
+  unitId     String @map("unit_id") @db.Uuid
+  accountId  String @map("account_id") @db.Uuid
+  role       String
+  invitedBy  String @map("invited_by") @db.Uuid
+  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz
+  unit       WorkspaceUnit @relation(fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  account    Profile @relation("UnitMember", fields: [accountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  inviter    Profile @relation("UnitInviter", fields: [invitedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([unitId, accountId])
+  @@index([accountId, unitId], map: "workspace_unit_members_account_idx")
+  @@map("workspace_unit_members")
 }

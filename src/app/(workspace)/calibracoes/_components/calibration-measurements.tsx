@@ -1,7 +1,11 @@
 "use client";
 
+import { ClipboardCheck, ArrowUp, ArrowDown, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { formatReadingOrigin } from "../_lib/calibration-reading-origin";
 import type { CalibrationDraftPoint } from "../_lib/calibration-schema";
+import { formatProcedurePoints, type MeasurementPlan } from "../../procedimentos/_lib/measurement-plan";
 import type { Instrument } from "@/types/calibration";
 
 const phases = ["As Found", "As Left"] as const;
@@ -10,6 +14,7 @@ const cycles = ["Ascendente", "Descendente"] as const;
 type Props = {
   instrument: Instrument;
   points: CalibrationDraftPoint[];
+  plan?: MeasurementPlan;
   phase: CalibrationDraftPoint["phase"];
   cycle: CalibrationDraftPoint["cycle"];
   onPhaseChange: (phase: CalibrationDraftPoint["phase"]) => void;
@@ -22,6 +27,7 @@ type Props = {
 export function CalibrationMeasurements({
   instrument,
   points,
+  plan,
   phase,
   cycle,
   onPhaseChange,
@@ -42,19 +48,21 @@ export function CalibrationMeasurements({
     <section className="space-y-4">
       <div className="dashboard-panel-head">
         <div><h2>Medições e avaliação</h2><p>Informe indicação e incerteza expandida para cada ponto.</p></div>
-        <button type="button" className="dashboard-inline-link" onClick={onAddPhase}>Adicionar fase As Left</button>
+        {!plan && <Button type="button" variant="outline" size="sm" onClick={onAddPhase}><Plus aria-hidden="true" /> Adicionar fase As Left</Button>}
       </div>
       <div className="flex flex-wrap gap-2">
-        {phases.filter((item) => item === "As Found" || points.some((point) => point.phase === item)).map((item) => (
-          <button key={item} type="button" aria-pressed={phase === item} onClick={() => onPhaseChange(item)} className={`rounded-md border px-3 py-2 text-xs ${phase === item ? "border-primary bg-accent text-primary" : "border-border"}`}>
+        {(plan?.phases ?? phases.filter((item) => item === "As Found" || points.some((point) => point.phase === item))).map((item) => (
+          <Button key={item} type="button" aria-pressed={phase === item} onClick={() => onPhaseChange(item)} size="sm" variant={phase === item ? "secondary" : "outline"}>
+            <ClipboardCheck aria-hidden="true" />
             {item === "As Found" ? "Antes do ajuste · As Found" : "Após ajuste · As Left"}
-          </button>
+          </Button>
         ))}
         <span className="mx-1 border-l border-border" aria-hidden="true" />
-        {cycles.map((item) => (
-          <button key={item} type="button" aria-pressed={cycle === item} onClick={() => onCycleChange(item)} className={`rounded-md border px-3 py-2 text-xs ${cycle === item ? "bg-secondary" : "border-border"}`}>
+        {(plan?.cycles ?? cycles).map((item) => (
+          <Button key={item} type="button" aria-pressed={cycle === item} onClick={() => onCycleChange(item)} size="sm" variant={cycle === item ? "secondary" : "outline"}>
+            {item === "Ascendente" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
             {item}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="dashboard-table-frame">
@@ -66,13 +74,20 @@ export function CalibrationMeasurements({
                 const span = instrument.range_max - instrument.range_min;
                 const error = point.indicated === null ? null : ((point.indicated - point.reference) / span) * 100;
                 const expectedSignal = 4 + ((point.reference - instrument.range_min) / span) * 16;
+                const percent = point.point_index === undefined ? undefined : plan?.points[point.point_index - 1];
+                const pointLabel = percent === undefined
+                  ? `${Math.round(((point.reference - instrument.range_min) / span) * 100)}%`
+                  : `${formatProcedurePoints([percent])}% · repetição ${point.repetition}`;
+                const readingLabel = `${phase} ${cycle} ${pointLabel}`;
                 return (
-                  <tr key={`${point.phase}-${point.cycle}-${point.reference}`}>
-                    <td>{Math.round(((point.reference - instrument.range_min) / span) * 100)}%</td>
+                  <tr key={readingLabel}>
+                    <td>{pointLabel}</td>
                     <td>{Number(point.reference.toFixed(6))}</td>
-                    <td><input aria-label={`Indicação ${phase} ${cycle} ${point.reference}`} type="number" step="any" required value={point.indicated ?? ""} onChange={(event) => onPointChange(index, "indicated", event.target.value)} className="w-28 rounded border border-border bg-background px-2 py-1.5 text-sm" /></td>
-                    <td><input aria-label={`Incerteza ${phase} ${cycle} ${point.reference}`} type="number" step="any" min="0" required value={point.uncertainty ?? ""} onChange={(event) => onPointChange(index, "uncertainty", event.target.value)} className="w-28 rounded border border-border bg-background px-2 py-1.5 text-sm" /></td>
-                    {instrument.output_signal === "4–20 mA" && <><td>{expectedSignal.toFixed(3)}</td><td><input aria-label={`Sinal ${phase} ${cycle} ${point.reference}`} type="number" step="any" value={point.signal ?? ""} onChange={(event) => onPointChange(index, "signal", event.target.value)} className="w-24 rounded border border-border bg-background px-2 py-1.5 text-sm" /></td></>}
+                    <td><input aria-label={`Indicação ${readingLabel}`} type="number" step="any" required value={point.indicated ?? ""} onChange={(event) => onPointChange(index, "indicated", event.target.value)} className="w-28 rounded border border-border bg-background px-2 py-1.5 text-sm" />
+                      {point.indication_origin && <small className="mt-1 block text-muted-foreground">{formatReadingOrigin(point.indication_origin)}</small>}
+                    </td>
+                    <td><input aria-label={`Incerteza ${readingLabel}`} type="number" step="any" min="0" required value={point.uncertainty ?? ""} onChange={(event) => onPointChange(index, "uncertainty", event.target.value)} className="w-28 rounded border border-border bg-background px-2 py-1.5 text-sm" /></td>
+                    {instrument.output_signal === "4–20 mA" && <><td>{expectedSignal.toFixed(3)}</td><td><input aria-label={`Sinal ${readingLabel}`} type="number" step="any" value={point.signal ?? ""} onChange={(event) => onPointChange(index, "signal", event.target.value)} className="w-24 rounded border border-border bg-background px-2 py-1.5 text-sm" /></td></>}
                     <td>{error === null ? "—" : error.toFixed(3)}</td>
                   </tr>
                 );
@@ -81,11 +96,11 @@ export function CalibrationMeasurements({
           </table>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      {!plan && <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="calibration-custom-point" className="text-xs text-muted-foreground">Ponto adicional (% da faixa)</label>
         <input id="calibration-custom-point" type="number" min="0" max="100" step="any" value={customPoint} onChange={(event) => setCustomPoint(event.target.value)} className="w-28 rounded-md border border-border bg-background px-3 py-2 text-sm" />
-        <button type="button" className="dashboard-inline-link" onClick={() => { if (customPoint !== "") { onAddPoint(Number(customPoint)); setCustomPoint(""); } }}>Adicionar ponto</button>
-      </div>
+        <Button type="button" variant="outline" size="sm" onClick={() => { if (customPoint !== "") { onAddPoint(Number(customPoint)); setCustomPoint(""); } }}><Plus aria-hidden="true" /> Adicionar ponto</Button>
+      </div>}
     </section>
   );
 }

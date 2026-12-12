@@ -1,12 +1,13 @@
 "use client";
 
+import { CALIBRATION_VARIABLES } from "@/types/calibration";
+
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CALIBRATION_STATUSES } from "@/types/calibration";
 
-const VARIABLES = ["Pressão", "Temperatura", "Vazão", "Nível"];
 
 type Props = {
   initialQuery: string;
@@ -53,7 +54,7 @@ export function InstrumentSearchForm({
     setVariable("Todas");
     setStatus("Todas");
     setArea("Todas");
-    router.push("/instrumentos");
+    navigate({ q: "", variable: "Todas", status: "Todas", area: "Todas" });
   }
 
   return (
@@ -74,13 +75,13 @@ export function InstrumentSearchForm({
               className="w-full min-w-0 rounded-md border border-border bg-background py-2 pr-3 pl-9 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
-          <Button type="submit" variant="outline">Buscar</Button>
+          <Button type="submit" variant="outline"><Search aria-hidden="true" /> Buscar</Button>
         </div>
         <div className="instrument-filter-controls">
           <label className="sr-only" htmlFor="instrument-variable">Variável</label>
           <select id="instrument-variable" value={variable} onChange={(event) => { setVariable(event.target.value); navigate({ q: query.trim(), variable: event.target.value, status, area }); }} className="instrument-filter-select">
             <option value="Todas">Todas as variáveis</option>
-            {VARIABLES.map((item) => <option key={item}>{item}</option>)}
+            {CALIBRATION_VARIABLES.map((item) => <option key={item}>{item}</option>)}
           </select>
           <label className="sr-only" htmlFor="instrument-status">Situação</label>
           <select id="instrument-status" value={status} onChange={(event) => { setStatus(event.target.value); navigate({ q: query.trim(), variable, status: event.target.value, area }); }} className="instrument-filter-select">
@@ -92,7 +93,7 @@ export function InstrumentSearchForm({
             <option value="Todas">Todas as áreas</option>
             {areas.map((item) => <option key={item}>{item}</option>)}
           </select>
-          <Button type="button" variant="outline" onClick={clearFilters}>Limpar</Button>
+          <Button type="button" variant="outline" onClick={clearFilters}><X aria-hidden="true" /> Limpar</Button>
         </div>
       </form>
     </section>

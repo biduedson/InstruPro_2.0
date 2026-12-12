@@ -1,15 +1,36 @@
 import { z } from "zod";
+import {
+  CALIBRATION_VARIABLES,
+  INSTRUMENT_CRITICALITIES,
+  INSTRUMENT_OPERATIONAL_STATUSES,
+} from "@/types/calibration";
 
-export const INSTRUMENT_VARIABLES = [
-  "Pressão",
-  "Temperatura",
-  "Vazão",
-  "Nível",
-] as const;
+export const INSTRUMENT_VARIABLES = CALIBRATION_VARIABLES;
+
+export const UNIT_SUGGESTIONS = {
+  "Pressão": ["Pa", "kPa", "MPa", "bar", "mbar", "psi"],
+  "Temperatura": ["°C", "°F", "K"],
+  "Vazão": ["m³/h", "L/min", "L/s", "kg/h"],
+  "Nível": ["mm", "cm", "m", "%"],
+  "Tensão elétrica": ["V", "mV", "µV", "kV"],
+  "Corrente elétrica": ["A", "mA", "µA"],
+  "Resistência elétrica": ["Ω", "mΩ", "kΩ", "MΩ"],
+} satisfies Record<(typeof INSTRUMENT_VARIABLES)[number], readonly string[]>;
+
+export const OUTPUT_SIGNAL_SUGGESTIONS = ["4–20 mA", "0–20 mA", "0–10 V", "1–5 V", "Digital", "Sem sinal"];
 
 export type InstrumentVariable = (typeof INSTRUMENT_VARIABLES)[number];
 
-export const instrumentInputSchema = z.object({
+export const instrumentRegistrySchema = z.object({
+  kks: z.string().trim().min(1).max(120).nullable(),
+  plant: z.string().trim().min(1).max(120).nullable(),
+  resolution: z.number().finite().positive("A resolução deve ser maior que zero.").nullable(),
+  criticality: z.enum(INSTRUMENT_CRITICALITIES).nullable(),
+  responsible: z.string().trim().min(1).max(120).nullable(),
+  operational_status: z.enum(INSTRUMENT_OPERATIONAL_STATUSES).nullable(),
+});
+
+export const instrumentInputSchema = instrumentRegistrySchema.partial().extend({
   tag: z.string().trim().min(1, "Informe a tag do instrumento."),
   description: z.string().trim().min(1, "Informe a descrição."),
   manufacturer: z.string().trim().default(""),

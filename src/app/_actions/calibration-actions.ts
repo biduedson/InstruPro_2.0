@@ -1,37 +1,49 @@
 "use server";
 
-import { z } from "zod";
+import { calibrationRecordColumns, persistedCalibrationSchema, type CalibrationRecord } from "@/app/(workspace)/calibracoes/_lib/calibration-record";
+
+export type { CalibrationRecord } from "@/app/(workspace)/calibracoes/_lib/calibration-record";
+import { getOperationalDate } from "@/lib/operational-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { calibrationInputSchema } from "@/app/(workspace)/calibracoes/_lib/calibration-schema";
-
-const persistedCalibrationSchema = z.object({
-  id: z.uuid(),
-  instrument_id: z.uuid(),
-  certificate_number: z.string(),
-  execution_date: z.string(),
-  technician: z.string(),
-  company: z.string(),
-  client: z.string(),
-  standard: z.string(),
-  traceability: z.string(),
-  procedure: z.string(),
-  ambient_temperature: z.string(),
-  humidity: z.string(),
-  observations: z.string(),
-  snapshot: z.unknown(),
-  points: z.unknown(),
-  result: z.string(),
-  max_error: z.number(),
-  created_at: z.string(),
-});
-
-export type CalibrationRecord = z.infer<typeof persistedCalibrationSchema>;
+import { getInstrumentOperator } from "@/app/(workspace)/instrumentos/_lib/instrument-access";
+import { z } from "zod";
+import { executionDraftIdentitySchema, executionDraftSchema, type ExecutionDraft } from "@/app/(workspace)/calibracoes/_lib/execution-draft";
+import { calibrationDraftPayloadSchema, calibrationInputSchema } from "@/app/(workspace)/calibracoes/_lib/calibration-schema";
 
 export type CalibrationActionResult =
   | { status: "success"; calibration: CalibrationRecord }
   | { status: "error"; message: string };
 
+type DraftActionResult =
+  | { status: "success"; draft: ExecutionDraft }
+  | { status: "error"; message: string };
+
 function friendlyError(message: string, code: string | undefined): string {
+  switch (message) {
+    case "execution_draft_auth_required": return "Sua sessão expirou. Entre novamente.";
+    case "execution_draft_invalid": return "O rascunho excede o limite de dados ou de leituras.";
+    case "execution_draft_incomplete": return "Preencha os dados da execução e todas as leituras antes de concluir.";
+    case "execution_draft_instrument_unavailable": return "O instrumento não está disponível nesta conta.";
+    case "execution_draft_unavailable": return "Este rascunho não está mais disponível.";
+    case "execution_draft_completed": return "Este rascunho já foi concluído. Consulte o histórico.";
+    case "execution_draft_scope_changed": return "O escopo do instrumento mudou. Abra o inventário correto antes de salvar.";
+    case "execution_draft_conflict": return "O rascunho mudou em outra sessão. Reabra a versão salva antes de continuar.";
+    case "reference_certificate_unavailable": return "A revisão do certificado não está disponível nesta conta.";
+    case "reference_certificate_invalidated": return "A revisão selecionada foi invalidada.";
+    case "reference_authorization_required": return "Somente um administrador pode autorizar a exceção.";
+    case "reference_reason_required": return "Justifique a exceção em 10 a 1.000 caracteres.";
+    case "reference_exception_not_applicable": return "A exceção só pode ser usada para um certificado vencido.";
+    case "reference_standard_inactive": return "O padrão precisa estar ativo.";
+    case "reference_certificate_outside_validity": return "O certificado não está vigente na data de execução.";
+    case "reference_certificate_incompatible_measurement": return "A grandeza e a unidade do certificado precisam corresponder às do instrumento.";
+    case "reference_certificate_outside_range": return "O padrão e o certificado precisam cobrir toda a faixa do instrumento.";
+    case "procedure_revision_unavailable": return "Selecione uma revisão publicada com plano de medições nesta conta.";
+    case "procedure_revision_incompatible": return "A revisão precisa corresponder à grandeza e à unidade e cobrir toda a faixa do instrumento.";
+    case "procedure_measurement_grid_mismatch": return "As leituras devem corresponder aos pontos, sentidos, fases e repetições da revisão.";
+    case "unit_calibration_requires_manual_documents": return "Informe o padrão, a rastreabilidade e o procedimento como texto nesta unidade.";
+    case "unit_calibration_requires_manual_readings": return "Nesta unidade, registre as leituras manualmente.";
+    case "reference_instrument_unavailable": return "O instrumento não está disponível nesta conta.";
+  }
   if (code === "23505") return "O certificado gerado já existe. Tente registrar novamente.";
   if (code === "23503") return "O instrumento não foi encontrado ou não pertence à sua conta.";
   if (message.includes("Dados de calibração inválidos")) return "Os dados de calibração não passaram pela validação do banco.";
@@ -43,7 +55,54 @@ function friendlyError(message: string, code: string | undefined): string {
   return "Não foi possível registrar a calibração. Revise os dados e tente novamente.";
 }
 
-export async function createCalibration(input: unknown): Promise<CalibrationActionResult> {
+async function getAuthenticatedClient() {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  return error || !data.user ? null : supabase;
+}
+
+export async function saveCalibrationDraft(identity: unknown, input: unknown): Promise<DraftActionResult> {
+  const draft = executionDraftIdentitySchema.safeParse(identity);
+  const parsed = calibrationDraftPayloadSchema.safeParse(input);
+  if (!draft.success || !parsed.success) {
+    return { status: "error", message: "Revise os dados do rascunho. São permitidas até 100 leituras." };
+  }
+
+  const operator = await getInstrumentOperator({ instrumentId: parsed.data.instrument_id });
+  if (operator.status === "denied") return { status: "error", message: operator.message };
+  const { supabase } = operator;
+  const { data, error } = await supabase.rpc("save_calibration_execution_draft", {
+    target_draft: draft.data.id,
+    expected_version: draft.data.version,
+    draft_payload: parsed.data,
+  }).single();
+  if (error) return { status: "error", message: friendlyError(error.message, error.code) };
+  const result = executionDraftSchema.safeParse(data);
+  return result.success
+    ? { status: "success", draft: result.data }
+    : { status: "error", message: "O rascunho salvo está inválido." };
+}
+
+export async function openCalibrationDraft(id: unknown): Promise<DraftActionResult> {
+  const parsed = z.uuid().safeParse(id);
+  if (!parsed.success) return { status: "error", message: "Rascunho inválido." };
+  const supabase = await getAuthenticatedClient();
+  if (!supabase) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+
+  const { data, error } = await supabase.from("calibration_execution_drafts")
+    .select("id, instrument_id, version, updated_at, payload")
+    .eq("id", parsed.data)
+    .is("calibration_id", null)
+    .maybeSingle();
+  const result = executionDraftSchema.safeParse(data);
+  return !error && result.success
+    ? { status: "success", draft: result.data }
+    : { status: "error", message: "Este rascunho não está mais disponível." };
+}
+
+export async function createCalibration(identity: unknown, input: unknown): Promise<CalibrationActionResult> {
+  const draft = executionDraftIdentitySchema.safeParse(identity);
+  if (!draft.success) return { status: "error", message: "Rascunho inválido." };
   const parsed = calibrationInputSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -52,31 +111,24 @@ export async function createCalibration(input: unknown): Promise<CalibrationActi
     };
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data: userData, error: authError } = await supabase.auth.getUser();
-  if (authError || !userData.user) {
-    return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if (parsed.data.execution_date > getOperationalDate()) {
+    return { status: "error", message: "A data de execução não pode estar no futuro." };
   }
 
-  const { data, error } = await supabase
-    .from("calibrations")
-    .insert({
-      instrument_id: parsed.data.instrument_id,
-      certificate_number: `IP-${parsed.data.execution_date.slice(0, 4)}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-      execution_date: parsed.data.execution_date,
-      technician: parsed.data.technician,
-      company: parsed.data.company,
-      client: parsed.data.client,
-      standard: parsed.data.standard,
-      traceability: parsed.data.traceability,
-      procedure: parsed.data.procedure,
-      ambient_temperature: parsed.data.ambient_temperature,
-      humidity: parsed.data.humidity,
-      observations: parsed.data.observations,
-      points: parsed.data.points,
-    })
-    .select("id, instrument_id, certificate_number, execution_date, technician, company, client, standard, traceability, procedure, ambient_temperature, humidity, observations, snapshot, points, result, max_error, created_at")
-    .single();
+  const operator = await getInstrumentOperator({ instrumentId: parsed.data.instrument_id });
+  if (operator.status === "denied") return { status: "error", message: operator.message };
+  const { supabase } = operator;
+
+  const { data: calibrationId, error: finalizeError } = await supabase.rpc("finalize_calibration_execution", {
+    target_draft: draft.data.id,
+    expected_version: draft.data.version,
+    draft_payload: parsed.data,
+  });
+  if (finalizeError) return { status: "error", message: friendlyError(finalizeError.message, finalizeError.code) };
+  const id = z.uuid().safeParse(calibrationId);
+  if (!id.success) return { status: "error", message: "O comprovante da calibração está inválido." };
+
+  const { data, error } = await supabase.from("calibrations").select(calibrationRecordColumns).eq("id", id.data).single();
 
   if (error) {
     return { status: "error", message: friendlyError(error.message, error.code) };

@@ -1,10 +1,14 @@
 import {
   BookOpen,
+  Building2,
   CalendarDays,
   ChartNoAxesCombined,
   FileCheck2,
+  ClipboardList,
   Gauge,
   LayoutDashboard,
+  Plug,
+  Ruler,
   Settings2,
   SlidersHorizontal,
   type LucideIcon,
@@ -20,13 +24,17 @@ type NavigationItem = {
 export const workspaceNavigation: NavigationItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/instrumentos", label: "Instrumentos", icon: Gauge },
+  { href: "/padroes", label: "Padrões de referência", icon: Ruler },
+  { href: "/procedimentos", label: "Procedimentos", icon: ClipboardList },
   { href: "/calibracoes", label: "Calibrações", icon: SlidersHorizontal },
+  { href: "/dispositivos", label: "Dispositivos", icon: Plug },
   { href: "/planejamento", label: "Planejamento", icon: CalendarDays },
   { href: "/certificados", label: "Certificados", icon: FileCheck2 },
   { href: "/relatorios", label: "Relatórios e histórico", icon: ChartNoAxesCombined },
 ];
 
 export const preferenceNavigation: NavigationItem[] = [
+  { href: "/unidades", label: "Empresas e unidades", icon: Building2 },
   { href: "/perfil", label: "Meu perfil", icon: Settings2 },
   { href: "/manual", label: "Manual técnico", icon: BookOpen },
 ];

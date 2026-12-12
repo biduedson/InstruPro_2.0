@@ -1,5 +1,7 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 export default function WorkspaceError({ error, reset }: { error: unknown; reset: () => void }) {
   return (
     <div className="dashboard-page">
@@ -8,9 +10,10 @@ export default function WorkspaceError({ error, reset }: { error: unknown; reset
         <p className="dashboard-subtitle">
           {error instanceof Error ? error.message : "Tente novamente."}
         </p>
-        <button onClick={reset} className="dashboard-inline-link">
+        <Button type="button" variant="outline" onClick={reset}>
+          <RotateCcw aria-hidden="true" />
           Recarregar página
-        </button>
+        </Button>
       </section>
     </div>
   );

@@ -1,5 +1,6 @@
+import { automaticReadingOriginSchema, formatReadingOrigin } from "../../calibracoes/_lib/calibration-reading-origin";
 import { z } from "zod";
-import { getCalibrationStatus, type Instrument } from "@/types/calibration";
+import { getCalibrationStatus, getGuardedErrorPercent, type Instrument } from "@/types/calibration";
 import type { CalibrationRecord } from "@/app/_actions/calibration-actions";
 
 export type ReportCell = string | number | null;
@@ -27,6 +28,8 @@ const pointSchema = z.object({
   phase: z.enum(["As Found", "As Left"]),
   cycle: z.enum(["Ascendente", "Descendente"]),
   signal: z.number().nullable(),
+  indication_origin: automaticReadingOriginSchema.optional().catch(undefined),
+  repetition: z.number().int().positive().optional(),
 });
 
 const snapshotSchema = z.object({
@@ -111,12 +114,13 @@ function calibrationSections(records: HistoricalCalibration[]): ReportSection[] 
     },
     {
       title: "Medições detalhadas",
-      columns: [...cols("Certificado", "Fase", "Ciclo", "Unidade"), numberCol("Referência"), numberCol("Indicação"), numberCol("Erro"), numberCol("Incerteza U"), numberCol("|erro| + U (% span)"), numberCol("Sinal (mA)")],
+      columns: [...cols("Certificado", "Fase", "Ciclo", "Unidade"), numberCol("Referência"), numberCol("Indicação"), numberCol("Erro"), numberCol("Incerteza U"), numberCol("|erro| + U (% span)"), numberCol("Sinal (mA)"), { label: "Origem da indicação", width: 36 }],
       rows: records.flatMap((record) => record.points.map((point) => {
         const span = record.snapshot.range_max - record.snapshot.range_min;
         const error = point.indicated - point.reference;
-        const guard = (Math.abs(error) + point.uncertainty) / span * 100;
-        return [record.certificate_number, point.phase, point.cycle, record.snapshot.unit, point.reference, point.indicated, error, point.uncertainty, guard, point.signal];
+        const guard = getGuardedErrorPercent(point, span);
+        const cycle = point.repetition === undefined ? point.cycle : `${point.cycle} · rep. ${point.repetition}`;
+        return [record.certificate_number, point.phase, cycle, record.snapshot.unit, point.reference, point.indicated, error, point.uncertainty, guard, point.signal, formatReadingOrigin(point.indication_origin)];
       })),
       note: "Erro e índice de avaliação calculados com a faixa histórica. U está na unidade de medição.",
     },

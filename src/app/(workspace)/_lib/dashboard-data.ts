@@ -1,30 +1,11 @@
+import { getOperationalDate } from "@/lib/operational-date";
 import "server-only";
 
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CalibrationSummary, Instrument } from "@/types/calibration";
 
-const instrumentSchema = z.object({
-  id: z.uuid(),
-  tag: z.string(),
-  description: z.string(),
-  manufacturer: z.string(),
-  model: z.string(),
-  serial_number: z.string(),
-  location: z.string(),
-  area: z.string(),
-  variable: z.enum(["Pressão", "Temperatura", "Vazão", "Nível"]),
-  range_min: z.number(),
-  range_max: z.number(),
-  unit: z.string(),
-  output_signal: z.string(),
-  tolerance: z.number(),
-  frequency_months: z.number().int(),
-  last_calibration: z.string().nullable(),
-  next_calibration: z.string().nullable(),
-  technician: z.string(),
-  last_result: z.string().nullable(),
-});
+import { instrumentRowSchema, instrumentSelectColumns } from "../instrumentos/_lib/instrument-data";
 
 const calibrationSchema = z.object({
   id: z.uuid(),
@@ -42,18 +23,18 @@ export type DashboardData = {
 
 export async function getDashboardData(): Promise<DashboardData> {
   const supabase = await createSupabaseServerClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getOperationalDate();
 
   const [instrumentsResult, calibrationsResult] = await Promise.all([
     supabase
       .from("instruments")
-      .select(
-        "id, tag, description, manufacturer, model, serial_number, location, area, variable, range_min, range_max, unit, output_signal, tolerance, frequency_months, last_calibration, next_calibration, technician, last_result",
-      )
+      .select(instrumentSelectColumns)
+      .is("workspace_unit_id", null)
       .order("tag"),
     supabase
       .from("calibrations")
       .select("id, instrument_id, execution_date, result")
+      .is("workspace_unit_id", null)
       .order("execution_date"),
   ]);
 
@@ -65,7 +46,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     throw new Error("Não foi possível carregar as calibrações do dashboard.");
   }
 
-  const parsedInstruments = z.array(instrumentSchema).safeParse(instrumentsResult.data);
+  const parsedInstruments = z.array(instrumentRowSchema).safeParse(instrumentsResult.data);
   const parsedCalibrations = z.array(calibrationSchema).safeParse(calibrationsResult.data);
 
   if (!parsedInstruments.success || !parsedCalibrations.success) {

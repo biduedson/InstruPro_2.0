@@ -1,4 +1,5 @@
-import { FileCheck2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, FileCheck2 } from "lucide-react";
 import type { Certificate } from "../_lib/certificate-data";
 
 type Props = {
@@ -25,9 +26,10 @@ export function CertificateSelector({ certificates, selectedId, onSelect }: Prop
         ))}
       </select>
       {certificates.some((c) => c.id === selectedId) && (
-        <button type="button" className="dashboard-inline-link mt-3" onClick={() => onSelect("")}>
+        <Button type="button" variant="outline" className="mt-3" onClick={() => onSelect("")}>
+          <ArrowLeft aria-hidden="true" />
           Ver todos os certificados
-        </button>
+        </Button>
       )}
     </section>
   );

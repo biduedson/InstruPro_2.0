@@ -1,3 +1,5 @@
+import { getGuardedErrorPercent } from "@/types/calibration";
+import { automaticReadingOriginSchema } from "../../calibracoes/_lib/calibration-reading-origin";
 import { z } from "zod";
 import type { CalibrationRecord } from "@/app/_actions/calibration-actions";
 
@@ -8,6 +10,9 @@ export const certificatePointSchema = z.object({
   phase: z.enum(["As Found", "As Left"]),
   cycle: z.enum(["Ascendente", "Descendente"]),
   signal: z.number().nullable(),
+  indication_origin: automaticReadingOriginSchema.optional().catch(undefined),
+  point_index: z.number().int().positive().optional(),
+  repetition: z.number().int().positive().optional(),
 });
 
 export const certificateSnapshotSchema = z.object({
@@ -32,35 +37,32 @@ export function parseCertificate(record: CalibrationRecord): Certificate | null 
   return snapshot.success && points.success ? { ...record, snapshot: snapshot.data, points: points.data } : null;
 }
 
-export type CurvePoint = { reference: number; ascending: number; descending: number };
+export type CurvePoint = { reference: number; ascending: number | null; descending: number | null };
 
 export function buildCurve(certificate: Certificate): { phase: CertificatePoint["phase"]; curve: CurvePoint[] } {
   const phase: CertificatePoint["phase"] = certificate.points.some((point) => point.phase === "As Left")
     ? "As Left"
     : "As Found";
   const span = certificate.snapshot.range_max - certificate.snapshot.range_min;
-  const percent = (point: CertificatePoint) =>
-    point.indicated === null ? 0 : ((point.indicated - point.reference) / span) * 100;
-  const ascending = certificate.points
-    .filter((point) => point.phase === phase && point.cycle === "Ascendente")
-    .sort((left, right) => left.reference - right.reference);
-  const curve: CurvePoint[] = ascending.map((point) => {
-    const descending = certificate.points.find(
-      (candidate) =>
-        candidate.phase === phase &&
-        candidate.cycle === "Descendente" &&
-        Math.abs(candidate.reference - point.reference) < 0.000001,
-    );
-    return {
-      reference: point.reference,
-      ascending: percent(point),
-      descending: descending ? percent(descending) : 0,
-    };
-  });
+  const readings = new Map<number, Record<CertificatePoint["cycle"], number[]>>();
+  for (const point of certificate.points) {
+    if (point.phase !== phase) continue;
+    const directions = readings.get(point.reference) ?? { Ascendente: [], Descendente: [] };
+    directions[point.cycle].push(((point.indicated - point.reference) / span) * 100);
+    readings.set(point.reference, directions);
+  }
+  function mean(values: number[]): number | null {
+    return values.length > 0 ? values.reduce((total, value) => total + value / values.length, 0) : null;
+  }
+  const curve = [...readings].sort(([left], [right]) => left - right).map(([reference, directions]) => ({
+    reference,
+    ascending: mean(directions.Ascendente),
+    descending: mean(directions.Descendente),
+  }));
   return { phase, curve };
 }
 
 export function guardPercent(point: CertificatePoint, snapshot: CertificateSnapshot): number {
   const span = snapshot.range_max - snapshot.range_min;
-  return ((Math.abs(point.indicated - point.reference) + point.uncertainty) / span) * 100;
+  return getGuardedErrorPercent(point, span);
 }

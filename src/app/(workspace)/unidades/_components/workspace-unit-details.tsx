@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { Gauge } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { RecordForm } from "@/components/shared/record-form";
+import { ROLE_LABELS } from "@/lib/profile";
+import { changeUnitDirectory } from "../_actions/unit-directory-actions";
+import { UNIT_ROLES, type WorkspaceUnit } from "../_lib/unit-directory-schema";
+
+type Props = { unit: WorkspaceUnit; accountId: string };
+
+export function WorkspaceUnitDetails({ unit, accountId }: Props) {
+  const owner = unit.workspace_organizations.created_by === accountId;
+  const membership = unit.workspace_unit_members.find((member) => member.account_id === accountId);
+  const manages = owner || (membership?.role === "admin" && membership.accepted_at !== null);
+
+  return (
+    <section className="dashboard-panel space-y-4" aria-labelledby="unit-details">
+      <div>
+        <h2 id="unit-details" className="text-base font-semibold">{unit.name}</h2>
+        <p className="text-sm text-muted-foreground">{unit.workspace_organizations.name}</p>
+      </div>
+      <p className="text-sm">{owner ? "Administração da empresa" : membership && ROLE_LABELS[membership.role]}</p>
+      {(owner || membership?.accepted_at) && (
+        <Button variant="outline" render={<Link href={"/instrumentos?unidade=" + unit.id} />}>
+          <Gauge aria-hidden="true" /> Abrir inventário da unidade
+        </Button>
+      )}
+      {membership?.accepted_at === null && (
+        <RecordForm idPrefix="accept-unit" fields={[]} submitLabel="Aceitar convite"
+          action={changeUnitDirectory.bind(null, { command: "accept", unitId: unit.id })} />
+      )}
+      {manages && (
+        <>
+          <div className="space-y-2">
+            <h3 className="font-semibold">Pessoas com vínculo</h3>
+            {unit.workspace_unit_members.length === 0 ? <p className="text-sm">Nenhum vínculo cadastrado.</p> : (
+              <ul className="divide-y divide-border">
+                {unit.workspace_unit_members.map((member) => (
+                  <li key={member.account_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{ROLE_LABELS[member.role]} · {member.accepted_at ? "Ativo" : "Convite pendente"}</p>
+                      <code className="break-all text-xs">{member.account_id}</code>
+                    </div>
+                    {(owner || member.role !== "admin") && (
+                      <RecordForm idPrefix={member.account_id} fields={[]} submitLabel={member.accepted_at ? "Remover acesso" : "Cancelar convite"}
+                        action={changeUnitDirectory.bind(null, { command: "revoke", unitId: unit.id, accountId: member.account_id })} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-semibold">Convidar para esta unidade</h3>
+            <RecordForm idPrefix="invite-unit" submitLabel="Criar convite"
+              action={changeUnitDirectory.bind(null, { command: "invite", unitId: unit.id })}
+              fields={[
+                { name: "account", label: "ID da conta convidada", maxLength: 36 },
+                { name: "role", label: "Papel na unidade", value: ROLE_LABELS.viewer, options: UNIT_ROLES.filter((role) => owner || role !== "admin").map((role) => ROLE_LABELS[role]).sort((a, b) => a.localeCompare(b, "pt-BR")) },
+              ]} />
+          </div>
+        </>
+      )}
+      {owner && (
+        <div className="space-y-2">
+          <h3 className="font-semibold">Adicionar unidade à empresa</h3>
+          <RecordForm idPrefix="add-unit" submitLabel="Criar unidade"
+            action={changeUnitDirectory.bind(null, { command: "createUnit", organizationId: unit.organization_id })}
+            fields={[{ name: "name", label: "Nome da unidade", maxLength: 120 }]} />
+        </div>
+      )}
+    </section>
+  );
+}

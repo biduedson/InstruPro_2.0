@@ -4,8 +4,11 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Instrument } from "@/types/calibration";
 
-const instrumentRowSchema = z.object({
+import { instrumentRegistrySchema } from "./instrument-schema";
+
+export const instrumentRowSchema = instrumentRegistrySchema.extend({
   id: z.uuid(),
+  workspace_unit_id: z.uuid().nullable(),
   tag: z.string(),
   description: z.string(),
   manufacturer: z.string(),
@@ -26,10 +29,11 @@ const instrumentRowSchema = z.object({
   last_result: z.string().nullable(),
 });
 
-const instrumentSelectColumns =
-  "id, tag, description, manufacturer, model, serial_number, location, area, variable, range_min, range_max, unit, output_signal, tolerance, frequency_months, last_calibration, next_calibration, technician, last_result";
+export const instrumentSelectColumns =
+  "id, workspace_unit_id, tag, description, manufacturer, model, serial_number, location, area, variable, range_min, range_max, unit, output_signal, tolerance, frequency_months, last_calibration, next_calibration, technician, last_result, resolution, criticality, responsible, operational_status, kks, plant";
 
 export type InstrumentFilters = {
+  workspaceUnitId?: string;
   search?: string;
   variable?: string;
 };
@@ -48,6 +52,10 @@ export async function getInstruments(
     .from("instruments")
     .select(instrumentSelectColumns)
     .order("tag");
+
+  query = filters.workspaceUnitId
+    ? query.eq("workspace_unit_id", filters.workspaceUnitId)
+    : query.is("workspace_unit_id", null);
 
   const search = filters.search?.trim();
   if (search) {
@@ -82,7 +90,8 @@ export async function getInstruments(
   return { instruments, errorMessage: null };
 }
 
-export async function getInstrumentById(id: string): Promise<Instrument | null> {
+export async function getInstrumentById(id: string): Promise<(Instrument & { workspace_unit_id: string | null }) | null> {
+  if (!z.uuid().safeParse(id).success) return null;
   const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase

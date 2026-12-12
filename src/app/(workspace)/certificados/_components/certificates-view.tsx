@@ -12,10 +12,11 @@ import { CertificateEmpty } from "./certificate-empty";
 type Props = {
   calibrations: CalibrationRecord[];
   selectedId: string;
+  workspaceUnitId?: string;
   errorMessage: string | null;
 };
 
-export function CertificatesView({ calibrations, selectedId, errorMessage }: Props) {
+export function CertificatesView({ calibrations, selectedId, workspaceUnitId, errorMessage }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get("id") ?? selectedId;
@@ -26,7 +27,10 @@ export function CertificatesView({ calibrations, selectedId, errorMessage }: Pro
   const certificate = certificates.find((item) => item.id === id);
 
   function select(nextId: string) {
-    router.push(nextId ? `/certificados?id=${encodeURIComponent(nextId)}` : "/certificados");
+    const query = new URLSearchParams();
+    if (nextId) query.set("id", nextId);
+    if (workspaceUnitId) query.set("unidade", workspaceUnitId);
+    router.push(query.size ? "/certificados?" + query.toString() : "/certificados");
   }
 
   return (
@@ -73,7 +77,7 @@ export function CertificatesView({ calibrations, selectedId, errorMessage }: Pro
       {!certificate && certificates.length > 0 && (
         <CertificateList certificates={certificates} onSelect={select} />
       )}
-      {!certificate && certificates.length === 0 && !errorMessage && <CertificateEmpty />}
+      {!certificate && certificates.length === 0 && !errorMessage && <CertificateEmpty workspaceUnitId={workspaceUnitId} />}
     </div>
   );
 }

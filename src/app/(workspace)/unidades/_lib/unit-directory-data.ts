@@ -1,0 +1,18 @@
+import "server-only";
+
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { unitDirectorySchema, type WorkspaceUnit } from "./unit-directory-schema";
+
+type Directory = { accountId: string; units: WorkspaceUnit[] | null };
+
+export async function getUnitDirectory(): Promise<Directory | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data: auth, error } = await supabase.auth.getUser();
+  if (error || !auth.user) return null;
+
+  const result = await supabase.from("workspace_units").select(
+    "id, name, organization_id, workspace_organizations(name, created_by), workspace_unit_members(account_id, role, accepted_at)",
+  ).order("name").order("account_id", { referencedTable: "workspace_unit_members" });
+  const units = unitDirectorySchema.safeParse(result.data);
+  return { accountId: auth.user.id, units: units.success ? units.data : null };
+}

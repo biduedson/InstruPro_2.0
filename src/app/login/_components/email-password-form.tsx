@@ -1,5 +1,7 @@
 "use client";
 
+import { LogIn, UserPlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -91,23 +93,28 @@ export function EmailPasswordForm({ onSwitchToSignUp }: Props) {
         </p>
       ) : null}
 
-      <button
+      <Button
         type="submit"
+        size="lg"
         disabled={isLoading}
         className="mt-1 w-full rounded-lg bg-gradient-to-b from-[#3a9df0] to-[#1e6fc4] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(46,143,224,0.8)] transition-all hover:from-[#48a6f5] hover:to-[#2479cf] focus-visible:ring-2 focus-visible:ring-[#4aa3e8]/60 focus-visible:outline-none disabled:opacity-60"
       >
+        <LogIn aria-hidden="true" />
         {isLoading ? "Entrando…" : "Entrar"}
-      </button>
+      </Button>
 
       <p className="pt-1 text-center text-xs text-white/40">
         Ainda não tem conta?{" "}
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           onClick={onSwitchToSignUp}
           className="text-sm font-medium text-[#5cb0f0] underline-offset-4 hover:underline"
         >
+          <UserPlus aria-hidden="true" />
           Criar conta
-        </button>
+        </Button>
       </p>
     </form>
   );

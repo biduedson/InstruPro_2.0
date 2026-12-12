@@ -1,11 +1,18 @@
+import { Building2, Upload, UserRound } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { z } from "zod";
 import { getCalibrationStatus, type CalibrationStatus } from "@/types/calibration";
-import { getUserProfile } from "@/lib/profile";
+import { getUserProfile, isWorkspaceReadOnly } from "@/lib/profile";
 import { getInstruments } from "./_lib/instrument-data";
 import { InstrumentList } from "./_components/instrument-list";
 import { InstrumentExportButton } from "./_components/instrument-export-button";
 import { InstrumentFormDialog } from "./_components/instrument-form-dialog";
 import { InstrumentSearchForm } from "./_components/instrument-search-form";
+import { getInstrumentScopes } from "./_lib/instrument-scopes";
 import { buildReportDefinitions } from "../relatorios/_lib/report-model";
 
 export const metadata: Metadata = {
@@ -14,6 +21,7 @@ export const metadata: Metadata = {
 };
 
 type SearchParams = {
+  unidade?: string;
   q?: string;
   variable?: string;
   status?: string;
@@ -26,11 +34,15 @@ type Props = {
 
 export default async function InstrumentosPage({ searchParams }: Props) {
   const params = await searchParams;
-  const [{ instruments, errorMessage }, profile] = await Promise.all([
-    getInstruments(),
-    getUserProfile(),
-  ]);
-  const today = new Date().toISOString().slice(0, 10);
+  const [scopes, profile] = await Promise.all([getInstrumentScopes(), getUserProfile()]);
+  const requested = z.uuid().safeParse(params.unidade);
+  const scope = requested.success ? scopes?.find(({ id }) => id === requested.data) : undefined;
+  if (params.unidade !== undefined && !scope && scopes) notFound();
+  const canEdit = scope?.canEdit ?? (params.unidade === undefined && !!profile && !isWorkspaceReadOnly(profile.role));
+  const { instruments, errorMessage } = params.unidade !== undefined && !scope
+    ? { instruments: [], errorMessage: "Não foi possível consultar o inventário da unidade." }
+    : await getInstruments({ workspaceUnitId: scope?.id });
+  const today = getOperationalDate();
   const query = params.q?.trim().toLocaleLowerCase("pt-BR") ?? "";
   const variable = params.variable ?? "Todas";
   const status = params.status ?? "Todas";
@@ -52,10 +64,10 @@ export default async function InstrumentosPage({ searchParams }: Props) {
   ].filter(Boolean).join(" · ") || "Todos os instrumentos";
   const inventoryReport = {
     ...buildReportDefinitions(filteredInstruments, [], today)[0],
-    filters: activeFilters,
+    filters: scope ? scope.name + " · " + activeFilters : activeFilters,
   };
   const exportContext = {
-    company: profile?.company || "CalibSys",
+    company: scope?.company || profile?.company || "CalibSys",
     author: profile?.display_name || profile?.email || "Workspace autenticado",
     referenceDate: today,
     generatedAt: new Date(),
@@ -67,17 +79,32 @@ export default async function InstrumentosPage({ searchParams }: Props) {
         <div>
           <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Instrumentos</h1>
-          <p className="dashboard-subtitle">
-            Cadastre e mantenha o inventário de instrumentos e suas faixas de medição.
-          </p>
+          <p className="dashboard-subtitle">{scope ? scope.company + " · " + scope.name : "Inventário pessoal"}</p>
         </div>
         <div className="dashboard-heading-actions instrument-heading-actions">
-          <InstrumentExportButton report={inventoryReport} context={exportContext} />
-          <InstrumentFormDialog mode="create" label="Novo instrumento" />
+          {canEdit && !scope && <Button variant="outline" render={<Link href="/instrumentos/importar" />}><Upload aria-hidden="true" /> Importar instrumentos</Button>}
+          {!errorMessage && <InstrumentExportButton report={inventoryReport} context={exportContext} />}
+          {canEdit && <InstrumentFormDialog key={scope?.id ?? "personal"} mode="create" label="Novo instrumento" workspaceUnitId={scope?.id} />}
         </div>
       </div>
 
+      {!!scopes?.length && (
+        <nav aria-label="Inventários disponíveis" className="flex flex-wrap gap-2">
+          <Button variant={scope ? "outline" : "secondary"} render={<Link href="/instrumentos" aria-current={scope ? undefined : "page"} />}>
+            <UserRound aria-hidden="true" /> Inventário pessoal
+          </Button>
+          {scopes.map((option) => (
+            <Button key={option.id} variant={scope?.id === option.id ? "secondary" : "outline"}
+              className="h-auto min-h-10 max-w-full whitespace-normal break-words text-left"
+              render={<Link href={"/instrumentos?unidade=" + option.id} aria-current={scope?.id === option.id ? "page" : undefined} />}>
+              <Building2 aria-hidden="true" /> {option.company} · {option.name}
+            </Button>
+          ))}
+        </nav>
+      )}
+      {scope && !canEdit && <p className="text-sm text-muted-foreground">Inventário da unidade disponível para consulta.</p>}
       <InstrumentSearchForm
+        key={scope?.id ?? "personal"}
         initialQuery={params.q ?? ""}
         initialVariable={variable}
         initialStatus={status}
@@ -90,7 +117,8 @@ export default async function InstrumentosPage({ searchParams }: Props) {
           {errorMessage}
         </div>
       ) : (
-        <InstrumentList instruments={filteredInstruments} />
+        <InstrumentList today={today} instruments={filteredInstruments} totalCount={instruments.length}
+          canEdit={canEdit} workspaceUnitId={scope?.id} />
       )}
     </div>
   );

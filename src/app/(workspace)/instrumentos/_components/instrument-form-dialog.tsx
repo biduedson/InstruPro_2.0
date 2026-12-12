@@ -16,6 +16,7 @@ import { InstrumentForm } from "./instrument-form";
 type Props = {
   mode: "create" | "edit";
   id?: string;
+  workspaceUnitId?: string;
   initial?: InstrumentInput;
   label?: string;
   variant?: "default" | "outline";
@@ -26,6 +27,7 @@ type Props = {
 export function InstrumentFormDialog({
   mode,
   id,
+  workspaceUnitId,
   initial,
   label,
   variant = "default",
@@ -58,6 +60,7 @@ export function InstrumentFormDialog({
           <InstrumentForm
             mode={mode}
             id={id}
+            workspaceUnitId={workspaceUnitId}
             initial={initial}
             onSuccess={() => setOpen(false)}
             onCancel={() => setOpen(false)}

@@ -11,7 +11,7 @@ const sections = [
     ordered: [
       "Acesse Instrumentos e preencha o formulário Novo instrumento.",
       "Informe TAG, descrição, área industrial, fabricante, modelo, série e localização.",
-      "Selecione Pressão, Temperatura, Vazão ou Nível. Defina a faixa mínima, a faixa máxima, a unidade e o sinal de saída.",
+      "Selecione a grandeza, incluindo tensão, corrente ou resistência para ensaios elétricos. Defina a faixa mínima, a faixa máxima, a unidade e o sinal de saída.",
       "Informe a tolerância em percentual da amplitude da faixa e a periodicidade em meses.",
       "Salve. A TAG é exclusiva dentro da sua conta.",
     ],

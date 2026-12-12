@@ -1,3 +1,4 @@
+import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
 import { Ban, CalendarDays, ChartNoAxesCombined, FileCheck2, Gauge, TriangleAlert } from "lucide-react";
 import { getInstruments } from "../instrumentos/_lib/instrument-data";
@@ -19,7 +20,7 @@ export default async function RelatoriosPage() {
     getCalibrationHistory(),
     getUserProfile(),
   ]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getOperationalDate();
   const context = {
     company: profile?.company || "CalibSys",
     author: profile?.display_name || profile?.email || "Workspace autenticado",

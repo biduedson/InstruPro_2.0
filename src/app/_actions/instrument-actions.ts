@@ -1,63 +1,35 @@
 "use server";
 
 import { z } from "zod";
-import {
-  emptyToNull,
-  instrumentInputSchema,
-} from "@/app/(workspace)/instrumentos/_lib/instrument-schema";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { instrumentInputSchema } from "@/app/(workspace)/instrumentos/_lib/instrument-schema";
+import { toInstrumentRow } from "@/app/(workspace)/instrumentos/_lib/instrument-row";
+import { getInstrumentOperator } from "@/app/(workspace)/instrumentos/_lib/instrument-access";
 
 export type ActionResult =
   | { status: "success"; message?: string }
   | { status: "error"; message: string };
 
+const createSchema = instrumentInputSchema.safeExtend({ workspaceUnitId: z.uuid().optional() });
 const updateSchema = instrumentInputSchema.safeExtend({ id: z.uuid() });
 
-async function getAuthenticatedClient() {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.getUser();
-  return error || !data.user ? null : supabase;
-}
-
-function toRow(input: z.infer<typeof instrumentInputSchema>) {
-  return {
-    tag: input.tag,
-    description: input.description,
-    manufacturer: input.manufacturer,
-    model: input.model,
-    serial_number: input.serial_number,
-    location: input.location,
-    area: input.area,
-    variable: input.variable,
-    range_min: input.range_min,
-    range_max: input.range_max,
-    unit: input.unit,
-    output_signal: input.output_signal,
-    tolerance: input.tolerance,
-    frequency_months: input.frequency_months,
-    technician: input.technician,
-    last_calibration: emptyToNull(input.last_calibration),
-    next_calibration: emptyToNull(input.next_calibration),
-  };
-}
-
 export async function createInstrument(input: unknown): Promise<ActionResult> {
-  const parsed = instrumentInputSchema.safeParse(input);
+  const parsed = createSchema.safeParse(input);
   if (!parsed.success) {
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
 
-  const supabase = await getAuthenticatedClient();
-  if (!supabase) {
-    return { status: "error", message: "Sua sessão expirou. Entre novamente." };
-  }
+  const workspaceUnitId = parsed.data.workspaceUnitId ?? null;
+  const operator = await getInstrumentOperator({ workspaceUnitId });
+  if (operator.status === "denied") return { status: "error", message: operator.message };
+  const { supabase } = operator;
 
   const { error } = await supabase
     .from("instruments")
-    .insert(toRow(parsed.data))
+    .insert({ ...toInstrumentRow(parsed.data), workspace_unit_id: workspaceUnitId })
     .select("id")
     .single();
 
+  if (error?.code === "23505") return { status: "error", message: "Esta TAG já existe no inventário selecionado." };
   if (error) {
     return { status: "error", message: "Não foi possível cadastrar o instrumento." };
   }
@@ -71,18 +43,18 @@ export async function updateInstrument(input: unknown): Promise<ActionResult> {
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
 
-  const supabase = await getAuthenticatedClient();
-  if (!supabase) {
-    return { status: "error", message: "Sua sessão expirou. Entre novamente." };
-  }
+  const operator = await getInstrumentOperator({ instrumentId: parsed.data.id });
+  if (operator.status === "denied") return { status: "error", message: operator.message };
+  const { supabase } = operator;
 
   const { data, error } = await supabase
     .from("instruments")
-    .update(toRow(parsed.data))
+    .update(toInstrumentRow(parsed.data))
     .eq("id", parsed.data.id)
     .select("id")
     .maybeSingle();
 
+  if (error?.code === "23505") return { status: "error", message: "Esta TAG já existe no inventário selecionado." };
   if (error) {
     return { status: "error", message: "Não foi possível atualizar o instrumento." };
   }
@@ -99,10 +71,9 @@ export async function deleteInstrument(input: unknown): Promise<ActionResult> {
     return { status: "error", message: "ID inválido." };
   }
 
-  const supabase = await getAuthenticatedClient();
-  if (!supabase) {
-    return { status: "error", message: "Sua sessão expirou. Entre novamente." };
-  }
+  const operator = await getInstrumentOperator({ instrumentId: parsed.data.id });
+  if (operator.status === "denied") return { status: "error", message: operator.message };
+  const { supabase } = operator;
 
   const { data, error } = await supabase
     .from("instruments")
@@ -119,4 +90,29 @@ export async function deleteInstrument(input: unknown): Promise<ActionResult> {
   }
 
   return { status: "success", message: "Instrumento excluído." };
+}
+
+const maintenanceSchema = z.object({
+  instrumentId: z.uuid(),
+  note: z.string().trim().min(1, "Descreva a manutenção.").max(1000, "Use até 1.000 caracteres."),
+});
+
+export async function recordInstrumentMaintenance(input: unknown): Promise<ActionResult> {
+  const parsed = maintenanceSchema.safeParse(input);
+  if (!parsed.success) {
+    return { status: "error", message: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+  }
+
+  const operator = await getInstrumentOperator({ instrumentId: parsed.data.instrumentId });
+  if (operator.status === "denied") return { status: "error", message: operator.message };
+  const { supabase } = operator;
+
+  const { error } = await supabase.rpc("record_instrument_maintenance", {
+    target_instrument: parsed.data.instrumentId,
+    maintenance_note: parsed.data.note,
+  });
+  if (error) {
+    return { status: "error", message: "Não foi possível registrar a manutenção." };
+  }
+  return { status: "success", message: "Manutenção registrada." };
 }

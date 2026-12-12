@@ -23,11 +23,15 @@ function getSnapshot(value: unknown) {
 export function CalibrationHistory({
   calibrations,
   instruments,
+  workspaceUnitId,
 }: {
   calibrations: CalibrationRecord[];
   instruments: Instrument[];
+  workspaceUnitId?: string;
 }) {
   const tags = new Map(instruments.map((instrument) => [instrument.id, instrument.tag]));
+
+  const certificateScope = workspaceUnitId ? "&unidade=" + encodeURIComponent(workspaceUnitId) : "";
 
   return (
     <section className="dashboard-table-section">
@@ -51,6 +55,7 @@ export function CalibrationHistory({
                           <p>Faixa registrada: {snapshot ? `${snapshot.range_min} a ${snapshot.range_max} ${snapshot.unit}` : "indisponível"}</p>
                           <p>Tolerância registrada: {snapshot ? `${snapshot.tolerance}%` : "indisponível"}</p>
                           <p>Instrumento à época: {snapshot ? `${snapshot.tag} · ${snapshot.description}` : "indisponível"}</p>
+                          {calibration.procedure_snapshot && <p>Revisão executada · {calibration.procedure}</p>}
                           <p>Pontos registrados: {Array.isArray(calibration.points) ? calibration.points.length : 0}</p>
                         </div>
                       </details>
@@ -67,7 +72,7 @@ export function CalibrationHistory({
                         size="icon-sm"
                         aria-label={`Abrir certificado ${calibration.certificate_number}`}
                         title="Abrir certificado"
-                        render={<Link href={`/certificados?id=${encodeURIComponent(calibration.id)}`} />}
+                        render={<Link href={`/certificados?id=${encodeURIComponent(calibration.id)}${certificateScope}`} />}
                       >
                         <FileCheck2 size={15} aria-hidden="true" />
                       </Button>

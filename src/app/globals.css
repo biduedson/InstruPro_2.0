@@ -1028,7 +1028,7 @@
 }
 
 .instrument-heading-actions {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .report-overview-grid {
@@ -1287,6 +1287,13 @@
 
   .instrument-heading-actions > * {
     min-width: 0;
+  }
+
+  .instrument-heading-actions > [data-slot="button"] {
+    height: auto;
+    min-height: 2.5rem;
+    white-space: normal;
+    text-align: center;
   }
 
   .instrument-heading-actions details > summary {

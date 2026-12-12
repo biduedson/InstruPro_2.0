@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { formatDateLabel } from "@/types/calibration";
+import { getOperationalDate } from "@/lib/operational-date";
+import { getUserProfile } from "@/lib/profile";
+import { ReferenceCertificatePdfForm } from "../_components/reference-certificate-pdf-form";
+import { ReferenceCertificateReview } from "../_components/reference-certificate-review";
+import { ReferenceCertificateForm } from "../_components/reference-certificate-form";
+import { ReferenceStandardForm } from "../_components/reference-standard-form";
+import { getReferenceCertificates, getReferenceStandard } from "../_lib/reference-standard-data";
+
+export const metadata: Metadata = { title: "Ficha do padrão | CalibSys" };
+
+type Props = { params: Promise<{ id: string }> };
+
+export default async function ReferenceStandardPage({ params }: Props) {
+  const { id } = await params;
+  const standard = await getReferenceStandard(id);
+  if (!standard) notFound();
+  const [certificates, profile] = await Promise.all([getReferenceCertificates(id), getUserProfile()]);
+  const today = getOperationalDate();
+
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-page-heading">
+        <div><h1>{standard.code}</h1><p className="dashboard-subtitle">{standard.description}</p></div>
+        <Link className="dashboard-inline-link" href="/padroes">Voltar aos padrões</Link>
+      </div>
+      <section className="dashboard-panel space-y-4">
+        <h2 className="font-semibold">Dados do padrão</h2>
+        <ReferenceStandardForm standard={standard} />
+      </section>
+      <section className="dashboard-panel space-y-4">
+        <h2 className="font-semibold">Revisões de certificados</h2>
+        {certificates === null && <p role="alert">Não foi possível consultar os certificados.</p>}
+        {certificates?.length === 0 && <p>Nenhum certificado registrado.</p>}
+        {!!certificates?.length && (
+          <ul className="space-y-3">
+            {certificates.map((certificate) => (
+              <li key={certificate.id} className="space-y-2 rounded-md border border-border p-3 text-sm">
+                <h3 className="font-semibold">{certificate.certificate_number} · Revisão {certificate.revision}</h3>
+                <p>{certificate.issuer} · {formatDateLabel(certificate.issued_on)} a {formatDateLabel(certificate.valid_until)}</p>
+                {!certificate.invalidation && <p>{today < certificate.issued_on ? "Emissão futura" : today > certificate.valid_until ? "Vencido" : "No período de validade"}</p>}
+                <p>{certificate.quantity} · {certificate.range_min} a {certificate.range_max} {certificate.unit} · Incerteza: {certificate.uncertainty} {certificate.unit}</p>
+                <p className="whitespace-pre-wrap break-words">Escopo: {certificate.scope}</p>
+                {certificate.results && <p className="whitespace-pre-wrap break-words">Resultados: {certificate.results}</p>}
+                <p className="whitespace-pre-wrap break-words">Rastreabilidade: {certificate.traceability}</p>
+                {certificate.document_url && (
+                  <a className="dashboard-inline-link" href={certificate.document_url} target="_blank" rel="noreferrer">
+                    Abrir link externo do certificado
+                  </a>
+                )}
+                {certificate.pdf ? (
+                  <a className="dashboard-inline-link block" href={`/padroes/certificados/${certificate.id}/pdf`}>Baixar PDF anexado</a>
+                ) : <ReferenceCertificatePdfForm certificateId={certificate.id} standardId={id} />}
+                <ReferenceCertificateReview certificate={certificate} standardId={id} isAdministrator={profile?.role === "admin"} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="dashboard-panel space-y-4">
+        <h2 className="font-semibold">Registrar certificado ou nova revisão</h2>
+        <ReferenceCertificateForm standard={standard} />
+      </section>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
 import { getInstruments } from "../instrumentos/_lib/instrument-data";
 import { getCalibrationStatus } from "@/types/calibration";
@@ -30,7 +31,7 @@ export default async function PlanejamentoPage({ searchParams }: Props) {
     getInstruments(),
     getUserProfile(),
   ]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getOperationalDate();
   const query = params.q?.trim().toLocaleLowerCase("pt-BR") ?? "";
   const variable = params.variable ?? "Todas";
   const status = params.status ?? "Todas";
@@ -89,7 +90,7 @@ export default async function PlanejamentoPage({ searchParams }: Props) {
       {errorMessage ? (
         <div className="dashboard-empty" role="alert">{errorMessage}</div>
       ) : (
-        <InstrumentList instruments={filtered} planning totalCount={instruments.length} />
+        <InstrumentList today={today} instruments={filtered} planning totalCount={instruments.length} />
       )}
     </div>
   );

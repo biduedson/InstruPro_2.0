@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { generateExcel, generatePdf, readExportPalette, type ExportContext } from "../../relatorios/_lib/report-export";
@@ -43,19 +44,19 @@ export function InstrumentExportButton({ report, context }: Props) {
     <div className="relative">
       <details ref={detailsRef} className="relative">
         <summary
-          className={`inline-flex h-8 w-full cursor-pointer list-none select-none items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted aria-disabled:opacity-50 [&::-webkit-details-marker]:hidden ${busy ? "pointer-events-none opacity-50" : ""}`}
+          className={buttonVariants({ variant: "outline", className: busy ? "pointer-events-none opacity-50" : "cursor-pointer [&::-webkit-details-marker]:hidden" })}
         >
           <Download className="size-4" aria-hidden="true" />
           {busy ? "Preparando…" : "Exportar"}
           <ChevronDown className="size-3" aria-hidden="true" />
         </summary>
         <div className="absolute right-0 z-20 mt-2 min-w-44 rounded-md border border-border bg-popover p-1 shadow-lg">
-          <button type="button" onClick={() => void prepare("pdf")} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm hover:bg-muted">
+          <Button type="button" onClick={() => void prepare("pdf")} variant="ghost" size="sm" className="w-full justify-start" disabled={busy !== null}>
             <FileText className="size-4" aria-hidden="true" /> PDF (.pdf)
-          </button>
-          <button type="button" onClick={() => void prepare("xlsx")} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm hover:bg-muted">
+          </Button>
+          <Button type="button" onClick={() => void prepare("xlsx")} variant="ghost" size="sm" className="w-full justify-start" disabled={busy !== null}>
             <FileSpreadsheet className="size-4" aria-hidden="true" /> Excel (.xlsx)
-          </button>
+          </Button>
         </div>
       </details>
       {prepared && (

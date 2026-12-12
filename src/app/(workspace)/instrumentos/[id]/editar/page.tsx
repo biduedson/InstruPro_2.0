@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InstrumentForm } from "../../_components/instrument-form";
+import { getInstrumentOperator } from "../../_lib/instrument-access";
 import { getInstrumentById } from "../../_lib/instrument-data";
 import type { InstrumentInput } from "../../_lib/instrument-schema";
 
@@ -22,6 +23,9 @@ export default async function EditInstrumentPage({ params }: Props) {
     notFound();
   }
 
+  const operator = await getInstrumentOperator({ workspaceUnitId: instrument.workspace_unit_id });
+  if (operator.status !== "allowed") notFound();
+
   const initial: InstrumentInput = {
     tag: instrument.tag,
     description: instrument.description,
@@ -38,6 +42,12 @@ export default async function EditInstrumentPage({ params }: Props) {
     tolerance: instrument.tolerance,
     frequency_months: instrument.frequency_months,
     technician: instrument.technician,
+    kks: instrument.kks,
+    plant: instrument.plant,
+    resolution: instrument.resolution,
+    criticality: instrument.criticality,
+    responsible: instrument.responsible,
+    operational_status: instrument.operational_status,
     last_calibration: instrument.last_calibration ?? "",
     next_calibration: instrument.next_calibration ?? "",
   };
@@ -59,7 +69,7 @@ export default async function EditInstrumentPage({ params }: Props) {
           </div>
         </div>
         <div className="pt-4">
-          <InstrumentForm mode="edit" id={instrument.id} initial={initial} />
+          <InstrumentForm mode="edit" id={instrument.id} workspaceUnitId={instrument.workspace_unit_id ?? undefined} initial={initial} />
         </div>
       </section>
     </div>

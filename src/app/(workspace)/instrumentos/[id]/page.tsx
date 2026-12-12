@@ -1,6 +1,12 @@
+import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getInstrumentOperator } from "../_lib/instrument-access";
+import { getInstrumentScopes } from "../_lib/instrument-scopes";
+import { InstrumentTransferForm } from "../_components/instrument-transfer-form";
 import { getInstrumentById } from "../_lib/instrument-data";
+import { getInstrumentEvents } from "../_lib/instrument-events";
+import { InstrumentEventList } from "../_components/instrument-event-list";
 import { formatDateLabel, getCalibrationStatus } from "@/types/calibration";
 
 type Props = {
@@ -20,9 +26,16 @@ export default async function InstrumentoDetailPage({ params }: Props) {
     notFound();
   }
 
+  const [events, operator] = await Promise.all([
+    getInstrumentEvents(instrument.id),
+    getInstrumentOperator({ workspaceUnitId: instrument.workspace_unit_id }),
+  ]);
+  const transferScopes = instrument.workspace_unit_id === null && operator.status === "allowed"
+    ? (await getInstrumentScopes())?.filter((scope) => scope.canEdit)
+    : undefined;
   const status = getCalibrationStatus(
     instrument,
-    new Date().toISOString().slice(0, 10),
+    getOperationalDate(),
   );
 
   return (
@@ -52,7 +65,9 @@ export default async function InstrumentoDetailPage({ params }: Props) {
           <div><dt>Modelo</dt><dd>{instrument.model || "—"}</dd></div>
           <div><dt>Número de série</dt><dd>{instrument.serial_number || "—"}</dd></div>
           <div><dt>Localização</dt><dd>{instrument.location || "—"}</dd></div>
-          <div><dt>Área</dt><dd>{instrument.area}</dd></div>
+          <div><dt>KKS</dt><dd>{instrument.kks ?? "—"}</dd></div>
+          <div><dt>Planta</dt><dd>{instrument.plant ?? "—"}</dd></div>
+          <div><dt>Área / setor</dt><dd>{instrument.area}</dd></div>
           <div><dt>Unidade</dt><dd>{instrument.unit}</dd></div>
           <div><dt>Faixa mínima</dt><dd>{instrument.range_min}</dd></div>
           <div><dt>Faixa máxima</dt><dd>{instrument.range_max}</dd></div>
@@ -60,11 +75,17 @@ export default async function InstrumentoDetailPage({ params }: Props) {
           <div><dt>Frequência</dt><dd>{instrument.frequency_months} meses</dd></div>
           <div><dt>Última calibração</dt><dd>{formatDateLabel(instrument.last_calibration)}</dd></div>
           <div><dt>Próxima calibração</dt><dd>{formatDateLabel(instrument.next_calibration)}</dd></div>
-          <div><dt>Técnico</dt><dd>{instrument.technician || "—"}</dd></div>
+          <div><dt>Técnico de calibração</dt><dd>{instrument.technician || "—"}</dd></div>
+          <div><dt>Responsável pelo instrumento</dt><dd>{instrument.responsible ?? "Não informado"}</dd></div>
+          <div><dt>Resolução</dt><dd>{instrument.resolution === null ? "Não informada" : `${instrument.resolution} ${instrument.unit}`}</dd></div>
+          <div><dt>Criticidade</dt><dd>{instrument.criticality ?? "Não informada"}</dd></div>
+          <div><dt>Estado operacional</dt><dd>{instrument.operational_status ?? "Não informado"}</dd></div>
           <div><dt>Sinal de saída</dt><dd>{instrument.output_signal || "—"}</dd></div>
           <div><dt>Último resultado</dt><dd>{instrument.last_result || "—"}</dd></div>
         </dl>
       </section>
+      {!!transferScopes?.length && <InstrumentTransferForm instrumentId={instrument.id} scopes={transferScopes} />}
+      <InstrumentEventList instrumentId={instrument.id} events={events} canEdit={operator.status === "allowed"} />
     </div>
   );
 }
