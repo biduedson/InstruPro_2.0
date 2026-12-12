@@ -14,6 +14,7 @@ export const executionDraftSummarySchema = executionDraftIdentitySchema.extend({
 
 export const executionDraftSchema = executionDraftSummarySchema.extend({
   payload: calibrationDraftPayloadSchema,
+  carried_personal_evidence: z.boolean().default(false),
 });
 
 export type ExecutionDraftIdentity = z.infer<typeof executionDraftIdentitySchema>;

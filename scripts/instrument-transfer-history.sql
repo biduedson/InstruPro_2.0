@@ -80,10 +80,10 @@ BEGIN
     IF SQLERRM <> 'instrument_transfer_has_calibration_records' THEN RAISE; END IF;
   END;
   BEGIN
-    PERFORM public.transfer_personal_instrument(blocked_instrument, target_unit, true);
-    RAISE EXCEPTION 'An open draft with personal evidence was transferred';
+    PERFORM public.transfer_personal_instrument(blocked_instrument, target_unit, false);
+    RAISE EXCEPTION 'An open draft with personal evidence was transferred without confirmation';
   EXCEPTION WHEN check_violation THEN
-    IF SQLERRM <> 'instrument_transfer_draft_requires_personal_evidence' THEN RAISE; END IF;
+    IF SQLERRM <> 'instrument_transfer_has_calibration_records' THEN RAISE; END IF;
   END;
   IF NOT EXISTS (SELECT FROM public.instruments WHERE id = blocked_instrument AND workspace_unit_id IS NULL)
     OR NOT EXISTS (SELECT FROM public.calibration_execution_drafts

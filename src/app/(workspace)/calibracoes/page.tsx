@@ -72,7 +72,7 @@ export default async function CalibracoesPage({ searchParams }: Props) {
         referenceChoices={referenceChoices}
         procedureChoices={procedureChoices}
         drafts={drafts}
-        canAuthorizeReferenceException={!scope && profile?.role === "admin"}
+        canAuthorizeReferenceException={profile?.role === "admin"}
         calibrations={historyResult.calibrations}
         today={today}
         initialTag={params.tag ?? ""}

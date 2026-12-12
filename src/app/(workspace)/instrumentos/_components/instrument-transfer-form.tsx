@@ -24,7 +24,7 @@ export function InstrumentTransferForm({ instrumentId, scopes }: Props) {
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="include_calibration_records" className="mt-0.5 size-4 accent-primary" />
-          Incluir calibrações e rascunhos. Os membros da unidade poderão consultar os certificados. Apenas o autor poderá retomar os rascunhos manuais.
+          Incluir calibrações e rascunhos. Os membros da unidade poderão consultar os certificados. Apenas o autor poderá retomar os rascunhos e usar as evidências já vinculadas.
         </label>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="confirmed" required className="mt-0.5 size-4 accent-primary" />

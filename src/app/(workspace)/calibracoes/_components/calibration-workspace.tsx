@@ -54,7 +54,7 @@ export function CalibrationWorkspace({
   const {
     instrumentId, points, phase, setPhase, cycle, setCycle, metadata, setMetadata,
     procedureId, referenceId, setReferenceId, exceptionReason, setExceptionReason,
-    instrument, compatibleProcedures, compatibleReferences, plan, exceptionRequired,
+    instrument, compatibleProcedures, compatibleReferences, plan, exceptionRequired, hasCarriedEvidence,
     draftIdentity, job, notice, errorMessage, saved, preview, canConfirmMeasurementFile, importMeasurementFile,
     selectInstrument, selectProcedure, changePoint, applyAutomaticReadings, addPhase, addPoint, saveDraft, openDraft, submit, reset,
   } = useCalibrationExecution({ instruments, workspaceUnitId, referenceChoices, procedureChoices, canAuthorizeReferenceException, today, initialTag });
@@ -74,7 +74,7 @@ export function CalibrationWorkspace({
       {loadError && <div className="dashboard-empty" role="alert">{loadError}</div>}
       {workspaceUnitId && (
         <p className="text-sm text-muted-foreground">
-          {canWrite ? "Execução manual. Rascunhos são visíveis apenas para quem os criou." : "Histórico da unidade disponível para consulta."}
+          {canWrite ? "Novas execuções usam leituras manuais. Rascunhos são visíveis apenas para quem os criou." : "Histórico da unidade disponível para consulta."}
         </p>
       )}
       {canWrite && (
@@ -103,7 +103,7 @@ export function CalibrationWorkspace({
                   </div>
                 </div>
                 <label htmlFor="calibration-instrument" className="calibration-field-label">Instrumento / TAG</label>
-                <select id="calibration-instrument" value={instrumentId} onChange={(event) => selectInstrument(event.target.value)} required className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
+                <select id="calibration-instrument" value={instrumentId} disabled={hasCarriedEvidence} onChange={(event) => selectInstrument(event.target.value)} required className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
                   <option value="">Selecione um instrumento</option>
                   {instruments.map((item) => <option key={item.id} value={item.id}>{item.tag} · {item.description}</option>)}
                 </select>
@@ -147,6 +147,11 @@ export function CalibrationWorkspace({
                 )}
               </section>
               {instrument && <>
+                {hasCarriedEvidence && (
+                  <p className="dashboard-panel text-sm text-muted-foreground">
+                    As referências e leituras já vinculadas vieram do inventário pessoal. Preencha os pontos restantes manualmente.
+                  </p>
+                )}
                 {exceptionRequired && (
                   <div className="dashboard-panel space-y-2">
                     <label htmlFor="calibration-reference-exception" className="block text-sm font-medium">

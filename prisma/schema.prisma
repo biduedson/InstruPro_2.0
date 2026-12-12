@@ -147,6 +147,7 @@ model CalibrationExecutionDraft {
   version       Int      @default(1)
   updatedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(6)
   calibrationId String?  @unique(map: "calibration_execution_drafts_calibration_id_key") @map("calibration_id") @db.Uuid
+  carriedPersonalEvidence Boolean @default(false) @map("carried_personal_evidence")
 
   workspaceUnitId String?   @map("workspace_unit_id") @db.Uuid
   workspaceUnit   WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)

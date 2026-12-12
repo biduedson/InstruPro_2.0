@@ -31,11 +31,8 @@ export async function transferInstrument(instrumentId: string, _state: RecordFor
     include_calibration_records: input.data.includeCalibrationRecords === "on",
   });
   if (error) {
-    switch (error.message) {
-      case "instrument_transfer_has_calibration_records":
-        return { status: "error", message: "Marque a opção de incluir calibrações e rascunhos para transferir este instrumento." };
-      case "instrument_transfer_draft_requires_personal_evidence":
-        return { status: "error", message: "Um rascunho depende de referência, procedimento ou leitura do inventário pessoal. Conclua a calibração no inventário pessoal antes de transferir." };
+    if (error.message === "instrument_transfer_has_calibration_records") {
+      return { status: "error", message: "Marque a opção de incluir calibrações e rascunhos para transferir este instrumento." };
     }
     switch (error.code) {
       case "23505":

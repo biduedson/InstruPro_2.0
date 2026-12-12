@@ -271,9 +271,15 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 
 - Na ficha de um instrumento pessoal, expanda **Transferir para uma unidade**, escolha o destino e marque **Incluir calibrações e rascunhos** quando houver histórico. Só uma conta com permissão de escrita na origem e no destino pode confirmar.
 - A operação transfere o cadastro, o histórico e as calibrações concluídas em uma transação. Autoria, número do certificado, medições, decisão e referências registradas na emissão são preservados. O catálogo de padrões, procedimentos e PDFs originais fica na origem.
-- O autor pode retomar seu rascunho manual na unidade enquanto tiver permissão de escrita. Um rascunho em aberto com referência pessoal, revisão de procedimento, lote importado ou leitura automática bloqueia a operação. Conclua a calibração no inventário pessoal para liberar a transferência.
+- O autor pode retomar seu rascunho manual na unidade enquanto tiver permissão de escrita. Na primeira versão dessa entrega, rascunhos com referências ou leituras do inventário pessoal ainda bloqueavam a transferência.
 - O histórico fica visível a membros ativos do destino. O banco rejeita TAG duplicada, gravações com a versão anterior do rascunho e tentativas fora do escopo permitido.
+
+## Etapa 8, item 1 — Retomada de rascunhos com evidências
+
+- Na unidade de destino, escolha **Calibrações → Retomar rascunho**. Somente o autor com permissão de escrita retoma a execução, com o certificado de referência, a revisão de procedimento e as indicações que já estavam vinculados.
+- O autor pode preencher manualmente as leituras que faltam e concluir na unidade. O certificado preserva as referências, medições e origens aplicadas. Padrões, procedimentos, lotes, revisões de leitura e arquivos originais continuam sob as permissões da origem.
+- O banco rejeita novos vínculos pessoais em rascunhos da unidade, reaproveitamento das evidências em outra execução e troca de valores importados com a origem antiga. A validade dos documentos continua sendo conferida na conclusão.
 
 ## Próximo bloco
 
-Definir como retomar na unidade rascunhos que ainda dependem de documentos pessoais, importações ou Device Bridge. A homologação física da Etapa 7 continua pendente.
+Seguir para a Etapa 8, item 2, com revisão e aprovação independentes, transições por papel e registro de auditoria. A homologação física da Etapa 7 continua pendente.

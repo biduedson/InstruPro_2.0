@@ -9,7 +9,7 @@ A versão do GitHub em `4373aad` continha a base Next.js, autenticação Supabas
 | Padrões e rastreabilidade | Cadastro, revisões, certificados PDF de referência, invalidação e impactos recuperados. |
 | Importação e exportação | Exportações existentes. Prévia e confirmação de lotes de instrumentos e medições recuperadas. |
 | Device Bridge | Contrato, adaptadores, tela, revisão de leituras e seis bancadas simuladas recuperados. Validação USB/Serial, BLE, Modbus e HART em equipamento real permanece pendente. |
-| Empresas, unidades e permissões | Papéis, convites, inventário, transferência de instrumento pessoal e execução manual por unidade recuperados. Transferência explícita de certificados históricos e rascunhos manuais implementada na Etapa 8. Rascunhos em aberto com dependências do inventário pessoal ainda exigem conclusão na origem. |
+| Empresas, unidades e permissões | Papéis, convites, inventário, transferência de instrumento pessoal e execução manual por unidade recuperados. Transferência explícita de certificados históricos e rascunhos implementada. O autor pode retomar na unidade os rascunhos com referências, procedimentos, importações e leituras já vinculados. O próximo bloco é revisão e aprovação independentes. |
 | Ordens de serviço, não conformidades, QR Code, integrações externas | Abrangência prevista no plano. A homologação da reconstrução deve confirmar o estágio de cada fluxo antes de retomar essas entregas. |
 | Banco local de desenvolvimento | Recriado vazio após a limpeza geral autorizada do Docker WSL 2. O banco anterior foi descartado. |
 
