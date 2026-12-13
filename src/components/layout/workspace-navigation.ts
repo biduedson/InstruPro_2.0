@@ -1,4 +1,6 @@
 import {
+  AlertTriangle,
+  Bell,
   BookOpen,
   Building2,
   CalendarDays,
@@ -7,10 +9,12 @@ import {
   ClipboardList,
   Gauge,
   LayoutDashboard,
+  ListChecks,
   Plug,
   Ruler,
   Settings2,
   SlidersHorizontal,
+  Webhook,
   type LucideIcon,
 } from "lucide-react";
 
@@ -29,12 +33,16 @@ export const workspaceNavigation: NavigationItem[] = [
   { href: "/calibracoes", label: "Calibrações", icon: SlidersHorizontal },
   { href: "/dispositivos", label: "Dispositivos", icon: Plug },
   { href: "/planejamento", label: "Planejamento", icon: CalendarDays },
+  { href: "/alertas", label: "Alertas", icon: Bell },
+  { href: "/ordens-servico", label: "Ordens de serviço", icon: ListChecks },
   { href: "/certificados", label: "Certificados", icon: FileCheck2 },
+  { href: "/nao-conformidades", label: "Não conformidades", icon: AlertTriangle },
   { href: "/relatorios", label: "Relatórios e histórico", icon: ChartNoAxesCombined },
 ];
 
 export const preferenceNavigation: NavigationItem[] = [
   { href: "/unidades", label: "Empresas e unidades", icon: Building2 },
+  { href: "/integracoes", label: "Integrações", icon: Webhook },
   { href: "/perfil", label: "Meu perfil", icon: Settings2 },
   { href: "/manual", label: "Manual técnico", icon: BookOpen },
 ];

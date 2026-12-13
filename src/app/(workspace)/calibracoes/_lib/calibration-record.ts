@@ -2,8 +2,10 @@ import { z } from "zod";
 import { procedureSnapshotSchema } from "./procedure-choice";
 import { referenceSnapshotSchema } from "./reference-snapshot";
 
+export const calibrationReviewStateSchema = z.enum(["released", "pending_review", "pending_approval", "rejected"]);
+
 export const calibrationRecordColumns =
-  "id, instrument_id, certificate_number, execution_date, technician, company, client, standard, traceability, procedure, procedure_revision_id, procedure_snapshot, ambient_temperature, humidity, observations, snapshot, reference_certificate_id, reference_snapshot, points, result, max_error, created_at";
+  "id, instrument_id, certificate_number, execution_date, technician, company, client, standard, traceability, procedure, procedure_revision_id, procedure_snapshot, ambient_temperature, humidity, observations, snapshot, reference_certificate_id, reference_snapshot, points, result, max_error, created_at, review_state";
 
 export const persistedCalibrationSchema = z.object({
   id: z.uuid(),
@@ -26,6 +28,7 @@ export const persistedCalibrationSchema = z.object({
   reference_snapshot: referenceSnapshotSchema.nullable(),
   points: z.unknown(),
   result: z.string(),
+  review_state: calibrationReviewStateSchema,
   max_error: z.number(),
   created_at: z.string(),
 });

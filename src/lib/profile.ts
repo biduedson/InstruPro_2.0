@@ -25,6 +25,7 @@ const profileSchema = z.object({
 });
 
 export type AuthenticatedProfile = z.infer<typeof profileSchema> & {
+  id: string;
   email: string;
 };
 
@@ -49,9 +50,10 @@ export async function getUserProfile(): Promise<AuthenticatedProfile | null> {
 
 async function ensureProfile(user: User): Promise<AuthenticatedProfile | null> {
   const supabase = await createSupabaseServerClient();
+  const columns = "display_name, company, job_title, role";
   const existing = await supabase
     .from("profiles")
-    .select("display_name, company, job_title, role")
+    .select(columns)
     .eq("id", user.id)
     .maybeSingle();
 
@@ -62,24 +64,27 @@ async function ensureProfile(user: User): Promise<AuthenticatedProfile | null> {
   const parsedExisting = profileSchema.safeParse(existing.data);
 
   if (parsedExisting.success) {
-    return { ...parsedExisting.data, email: user.email ?? "" };
+    return { ...parsedExisting.data, id: user.id, email: user.email ?? "" };
   }
 
   const insert = await supabase
     .from("profiles")
     .insert({ id: user.id })
-    .select("display_name, company, job_title, role")
+    .select(columns)
     .single();
 
-  if (insert.error) {
+  const saved = insert.error?.code === "23505"
+    ? await supabase.from("profiles").select(columns).eq("id", user.id).single()
+    : insert;
+  if (saved.error) {
     throw new Error("Não foi possível criar o perfil do usuário.");
   }
 
-  const parsedInsert = profileSchema.safeParse(insert.data);
+  const parsedInsert = profileSchema.safeParse(saved.data);
 
   if (!parsedInsert.success) {
     throw new Error("Perfil criado está inválido.");
   }
 
-  return { ...parsedInsert.data, email: user.email ?? "" };
+  return { ...parsedInsert.data, id: user.id, email: user.email ?? "" };
 }

@@ -56,6 +56,9 @@ export async function updateInstrument(input: unknown): Promise<ActionResult> {
 
   if (error?.code === "23505") return { status: "error", message: "Esta TAG já existe no inventário selecionado." };
   if (error) {
+    if (error.message === "instrument_has_open_nonconformity") {
+      return { status: "error", message: "O instrumento fica bloqueado enquanto houver não conformidade em aberto." };
+    }
     return { status: "error", message: "Não foi possível atualizar o instrumento." };
   }
   if (!data) {

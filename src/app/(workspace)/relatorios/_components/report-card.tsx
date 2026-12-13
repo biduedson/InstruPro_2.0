@@ -1,23 +1,27 @@
-import type { ComponentType, SVGProps } from "react";
-import type { ReportDefinition } from "../_lib/report-model";
-import type { ExportContext } from "../_lib/report-export";
 import { ReportExportButton } from "@/components/shared/report-export-button";
+import { displayReportCell, type ReportDefinition } from "../_lib/report-model";
+import type { ExportContext } from "../_lib/report-export";
 
-type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
+type Props = { report: ReportDefinition; context: ExportContext; unitId?: string };
 
-type Props = {
-  report: ReportDefinition;
-  context: ExportContext;
-  icon: Icon;
-};
-
-export function ReportCard({ report, context, icon: Icon }: Props) {
+export function ReportCard({ report, context, unitId }: Props) {
   return (
-    <article className="report-overview-card">
-      <Icon className="report-overview-icon" size={27} strokeWidth={1.8} aria-hidden="true" />
-      <h2>{report.title}</h2>
-      <p>{report.description}</p>
-      <ReportExportButton report={report} context={context} />
-    </article>
+    <section className="dashboard-panel space-y-4" aria-labelledby="report-summary">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="report-summary" className="text-lg font-semibold">{report.title}</h2>
+          <p className="text-sm text-muted-foreground">{report.description}</p>
+        </div>
+        <ReportExportButton key={JSON.stringify([report.filename, report.filters, context.generatedAt])}
+          report={report} context={context} workspaceUnitId={unitId} />
+      </div>
+      <p className="text-sm">{report.filters}</p>
+      <dl className="flex flex-wrap gap-3">
+        {report.summary.map((item) => <div key={item.label} className="rounded-md border border-border px-3 py-2">
+          <dt className="text-sm text-muted-foreground">{item.label}</dt>
+          <dd className="text-lg font-semibold">{displayReportCell(item.value)}</dd>
+        </div>)}
+      </dl>
+    </section>
   );
 }

@@ -25,7 +25,7 @@ export async function getReferenceStandard(id: string): Promise<ReferenceStandar
 
 export async function getReferenceCertificates(standardId: string): Promise<ReferenceCertificate[] | null> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("reference_standard_certificates").select(certificateColumns)
+  const { data, error } = await supabase.from("reference_standard_certificates").select(certificateColumns).eq("affected_calibrations.review_state", "released")
     .eq("standard_id", standardId).order("issued_on", { ascending: false }).order("revision", { ascending: false });
   if (error) return null;
   const parsed = z.array(certificateRowSchema).safeParse(data);

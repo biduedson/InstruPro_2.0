@@ -3,11 +3,17 @@
 import { calibrationRecordColumns, persistedCalibrationSchema, type CalibrationRecord } from "@/app/(workspace)/calibracoes/_lib/calibration-record";
 
 export type { CalibrationRecord } from "@/app/(workspace)/calibracoes/_lib/calibration-record";
+import { revalidatePath } from "next/cache";
 import { getOperationalDate } from "@/lib/operational-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getInstrumentOperator } from "@/app/(workspace)/instrumentos/_lib/instrument-access";
 import { z } from "zod";
+import { offlineDraftSchema, type OfflineSyncResult } from "@/app/(workspace)/calibracoes/_lib/offline-draft";
 import { executionDraftIdentitySchema, executionDraftSchema, type ExecutionDraft } from "@/app/(workspace)/calibracoes/_lib/execution-draft";
+import { getReferenceChoices } from "@/app/(workspace)/calibracoes/_lib/reference-choice-data";
+import { getProcedureChoices } from "@/app/(workspace)/calibracoes/_lib/procedure-choice-data";
+import type { ReferenceChoice } from "@/app/(workspace)/calibracoes/_lib/reference-choice";
+import type { ProcedureChoice } from "@/app/(workspace)/calibracoes/_lib/procedure-choice";
 import { calibrationDraftPayloadSchema, calibrationInputSchema } from "@/app/(workspace)/calibracoes/_lib/calibration-schema";
 
 export type CalibrationActionResult =
@@ -16,6 +22,13 @@ export type CalibrationActionResult =
 
 type DraftActionResult =
   | { status: "success"; draft: ExecutionDraft }
+  | { status: "error"; message: string };
+
+type OpenDraftActionResult =
+  | { status: "success"; draft: ExecutionDraft; carriedChoices: {
+    references: ReferenceChoice[] | null;
+    procedures: ProcedureChoice[] | null;
+  } | null }
   | { status: "error"; message: string };
 
 function friendlyError(message: string, code: string | undefined): string {
@@ -40,6 +53,7 @@ function friendlyError(message: string, code: string | undefined): string {
     case "procedure_revision_unavailable": return "Selecione uma revisão publicada com plano de medições nesta conta.";
     case "procedure_revision_incompatible": return "A revisão precisa corresponder à grandeza e à unidade e cobrir toda a faixa do instrumento.";
     case "procedure_measurement_grid_mismatch": return "As leituras devem corresponder aos pontos, sentidos, fases e repetições da revisão.";
+    case "unit_draft_personal_evidence_changed": return "Use os documentos e as leituras já vinculados a este rascunho. Para registrar outros dados, inicie uma nova calibração.";
     case "unit_calibration_requires_manual_documents": return "Informe o padrão, a rastreabilidade e o procedimento como texto nesta unidade.";
     case "unit_calibration_requires_manual_readings": return "Nesta unidade, registre as leituras manualmente.";
     case "reference_instrument_unavailable": return "O instrumento não está disponível nesta conta.";
@@ -83,21 +97,70 @@ export async function saveCalibrationDraft(identity: unknown, input: unknown): P
     : { status: "error", message: "O rascunho salvo está inválido." };
 }
 
-export async function openCalibrationDraft(id: unknown): Promise<DraftActionResult> {
+export async function syncOfflineCalibrationDraft(input: unknown): Promise<OfflineSyncResult> {
+  const parsed = offlineDraftSchema.safeParse(input);
+  if (!parsed.success) return { status: "review", message: "A cópia local do rascunho está inválida." };
+  const supabase = await getAuthenticatedClient();
+  if (!supabase) return { status: "session", message: "Entre novamente com a conta que salvou a cópia." };
+
+  const { accountId, operationId, identity, payload } = parsed.data;
+  const { data, error } = await supabase.rpc("sync_offline_calibration_draft", {
+    expected_actor: accountId,
+    operation_id: operationId,
+    target_draft: identity.id,
+    expected_version: identity.version,
+    draft_payload: payload,
+  });
+  if (!error) {
+    revalidatePath("/calibracoes");
+    return { status: "synced", version: z.number().int().positive().parse(data) };
+  }
+
+  switch (error.message) {
+    case "execution_draft_auth_required":
+      return { status: "session", message: "Entre novamente com a conta que salvou a cópia." };
+    case "execution_draft_instrument_unavailable":
+    case "execution_draft_scope_changed":
+    case "execution_draft_unavailable":
+      return { status: "access", message: friendlyError(error.message, error.code) };
+    case "offline_draft_requires_online_review":
+    case "offline_operation_mismatch":
+      return { status: "review", message: "Revise esta cópia e a versão do servidor antes de continuar." };
+  }
+  if (/^(execution_draft_|reference_|procedure_|unit_)/.test(error.message)) {
+    return { status: "review", message: friendlyError(error.message, error.code) };
+  }
+  return { status: "retry", message: "Sincronização indisponível. A cópia continua pendente." };
+}
+
+export async function openCalibrationDraft(id: unknown, workspaceUnit: unknown): Promise<OpenDraftActionResult> {
   const parsed = z.uuid().safeParse(id);
-  if (!parsed.success) return { status: "error", message: "Rascunho inválido." };
+  const scope = z.uuid().optional().safeParse(workspaceUnit);
+  if (!parsed.success || !scope.success) return { status: "error", message: "Rascunho inválido." };
   const supabase = await getAuthenticatedClient();
   if (!supabase) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
 
-  const { data, error } = await supabase.from("calibration_execution_drafts")
-    .select("id, instrument_id, version, updated_at, payload")
+  const request = supabase.from("calibration_execution_drafts")
+    .select("id, instrument_id, version, updated_at, payload, carried_personal_evidence")
     .eq("id", parsed.data)
-    .is("calibration_id", null)
-    .maybeSingle();
+    .is("calibration_id", null);
+  const { data, error } = await (scope.data
+    ? request.eq("workspace_unit_id", scope.data)
+    : request.is("workspace_unit_id", null)).maybeSingle();
   const result = executionDraftSchema.safeParse(data);
-  return !error && result.success
-    ? { status: "success", draft: result.data }
-    : { status: "error", message: "Este rascunho não está mais disponível." };
+  if (error || !result.success) {
+    return { status: "error", message: "Este rascunho não está mais disponível neste inventário." };
+  }
+
+  const draft = result.data;
+  if (!draft.carried_personal_evidence) return { status: "success", draft, carriedChoices: null };
+
+  const { reference_certificate_id, procedure_revision_id } = draft.payload;
+  const [references, procedures] = await Promise.all([
+    reference_certificate_id ? getReferenceChoices(reference_certificate_id) : [],
+    procedure_revision_id ? getProcedureChoices(procedure_revision_id) : [],
+  ]);
+  return { status: "success", draft, carriedChoices: { references, procedures } };
 }
 
 export async function createCalibration(identity: unknown, input: unknown): Promise<CalibrationActionResult> {
@@ -137,6 +200,13 @@ export async function createCalibration(identity: unknown, input: unknown): Prom
   const record = persistedCalibrationSchema.safeParse(data);
   if (!record.success) {
     return { status: "error", message: "O registro recebido do banco está inválido." };
+  }
+
+  if (record.data.review_state === "released") revalidatePath("/planejamento");
+
+  if (parsed.data.workspace_unit_id && record.data.review_state === "released" && record.data.result === "Reprovado") {
+    revalidatePath("/instrumentos");
+    revalidatePath("/nao-conformidades");
   }
 
   return {

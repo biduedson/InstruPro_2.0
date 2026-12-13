@@ -2,7 +2,7 @@ import "server-only";
 
 import { getUnitDirectory } from "../../unidades/_lib/unit-directory-data";
 
-export type InstrumentScope = { id: string; name: string; company: string; canEdit: boolean };
+export type InstrumentScope = { id: string; name: string; company: string; canEdit: boolean; canManage: boolean; reviewRole?: "reviewer" | "approver" };
 
 export async function getInstrumentScopes(): Promise<InstrumentScope[] | undefined> {
   const directory = await getUnitDirectory();
@@ -15,6 +15,8 @@ export async function getInstrumentScopes(): Promise<InstrumentScope[] | undefin
       id: unit.id,
       name: unit.name,
       company: unit.workspace_organizations.name,
+      reviewRole: membership?.role === "reviewer" || membership?.role === "approver" ? membership.role : undefined,
+      canManage: managesOrganization || membership?.role === "admin",
       canEdit: managesOrganization || membership?.role === "admin" || membership?.role === "technician",
     }] : [];
   });

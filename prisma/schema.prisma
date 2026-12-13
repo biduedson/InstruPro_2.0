@@ -18,6 +18,21 @@ model Profile {
   unitMemberships WorkspaceUnitMember[]   @relation("UnitMember")
   unitInvitations WorkspaceUnitMember[]   @relation("UnitInviter")
 
+  requestedWorkOrders WorkOrder[] @relation("WorkOrderRequester")
+  assignedWorkOrders WorkOrder[] @relation("WorkOrderExecutor")
+  workOrderEvents WorkOrderEvent[]
+  workOrderUploads WorkOrderAttachment[]
+
+  alertPolicies CalibrationAlertPolicy[]
+  alertDeliveries CalibrationAlertDelivery[]
+
+  signedCalibrationEditions CalibrationCertificateEdition[]
+
+  publishedCertificateLinks CalibrationCertificateVerificationLink[] @relation("PublishedCertificateVerification")
+  revokedCertificateLinks CalibrationCertificateVerificationLink[] @relation("RevokedCertificateVerification")
+
+  integrationCredentials IntegrationCredential[]
+
   @@map("profiles")
 }
 
@@ -59,6 +74,14 @@ model Instrument {
   // TAG uniqueness is enforced by partial indexes for personal and unit inventories.
   @@unique([id, userId], map: "instruments_id_user_id_key")
   @@index([userId], map: "instruments_user")
+  nonconformities InstrumentNonconformity[]
+
+  workOrders WorkOrder[]
+
+  alertDeliveries CalibrationAlertDelivery[]
+
+  @@index([workspaceUnitId, id], map: "instruments_integration_page")
+
   @@map("instruments")
 }
 
@@ -129,6 +152,11 @@ model Calibration {
   impactEvents ReferenceImpactEvent[]
 
   executionDraft CalibrationExecutionDraft?
+  reviewState String @default("released") @map("review_state")
+  reviewEvents CalibrationReviewEvent[]
+  originatingNonconformity InstrumentNonconformity? @relation("FailedCalibration")
+  subsequentNonconformities InstrumentNonconformity[] @relation("PreviousCalibration")
+  verifiedNonconformities InstrumentNonconformity[] @relation("VerificationCalibration")
 
   @@index([procedureRevisionId], map: "calibrations_procedure_revision")
   @@index([referenceCertificateId], map: "calibrations_reference_certificate")
@@ -136,6 +164,11 @@ model Calibration {
   @@index([instrumentId, userId, executionDate(sort: Desc)], map: "calibrations_instrument_execution_date")
   @@index([workspaceUnitId, executionDate(sort: Desc)], map: "calibrations_unit_execution_date")
   @@index([instrumentId, executionDate(sort: Desc)], map: "calibrations_instrument_date")
+  workOrders WorkOrder[]
+  workOrderEvents WorkOrderEvent[]
+
+  certificateEditions CalibrationCertificateEdition[]
+
   @@map("calibrations")
 }
 
@@ -147,6 +180,7 @@ model CalibrationExecutionDraft {
   version       Int      @default(1)
   updatedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(6)
   calibrationId String?  @unique(map: "calibration_execution_drafts_calibration_id_key") @map("calibration_id") @db.Uuid
+  carriedPersonalEvidence Boolean @default(false) @map("carried_personal_evidence")
 
   workspaceUnitId String?   @map("workspace_unit_id") @db.Uuid
   workspaceUnit   WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -352,8 +386,19 @@ model WorkspaceUnit {
   instrumentEvents InstrumentEvent[]
   calibrations Calibration[]
   executionDrafts CalibrationExecutionDraft[]
+  calibrationReviewRequired Boolean @default(false) @map("calibration_review_required")
+  auditEvents WorkspaceAuditEvent[]
+  blockFailedCalibration Boolean @default(false) @map("block_failed_calibration")
+  nonconformities InstrumentNonconformity[]
 
   @@unique([organizationId, name])
+  workOrders WorkOrder[]
+
+  alertPolicy CalibrationAlertPolicy?
+  alertDeliveries CalibrationAlertDelivery[]
+
+  integrationCredentials IntegrationCredential[]
+
   @@map("workspace_units")
 }
 
@@ -370,4 +415,267 @@ model WorkspaceUnitMember {
   @@id([unitId, accountId])
   @@index([accountId, unitId], map: "workspace_unit_members_account_idx")
   @@map("workspace_unit_members")
+}
+
+model CalibrationReviewEvent {
+  id            String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  calibrationId String @map("calibration_id") @db.Uuid
+  actorId       String @map("actor_id") @db.Uuid
+  actorName     String @map("actor_name")
+  action        String
+  fromState     String? @map("from_state")
+  toState       String @map("to_state")
+  reason        String
+  occurredAt    DateTime @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  calibration   Calibration @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([calibrationId, action])
+  @@map("calibration_review_events")
+}
+
+model WorkspaceAuditEvent {
+  id              BigInt @id @default(autoincrement())
+  workspaceUnitId String? @map("workspace_unit_id") @db.Uuid
+  actorId         String @map("actor_id") @db.Uuid
+  actorName       String @map("actor_name")
+  eventKind       String @map("event_kind")
+  entityId        String? @map("entity_id") @db.Uuid
+  beforeValues    Json? @map("before_values") @db.JsonB
+  afterValues     Json? @map("after_values") @db.JsonB
+  details         Json @default("{}") @db.JsonB
+  occurredAt      DateTime @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  workspaceUnit   WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workspaceUnitId, id(sort: Desc)], map: "workspace_audit_events_unit_recent")
+  @@map("workspace_audit_events")
+}
+
+model InstrumentNonconformity {
+  id                     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceUnitId        String @map("workspace_unit_id") @db.Uuid
+  instrumentId           String @map("instrument_id") @db.Uuid
+  calibrationId          String @unique @map("calibration_id") @db.Uuid
+  previousCalibrationId  String? @map("previous_calibration_id") @db.Uuid
+  instrumentTag          String @map("instrument_tag")
+  priorOperationalStatus String? @map("prior_operational_status")
+  impactFrom             DateTime? @map("impact_from") @db.Date
+  impactUntil            DateTime @map("impact_until") @db.Date
+  state                  String @default("open")
+  affectedProducts       String @default("") @map("affected_products")
+  affectedProcesses      String @default("") @map("affected_processes")
+  affectedArea           String @default("") @map("affected_area")
+  affectedResponsible    String @default("") @map("affected_responsible")
+  openedBy               String @map("opened_by") @db.Uuid
+  openedAt               DateTime @default(dbgenerated("clock_timestamp()")) @map("opened_at") @db.Timestamptz(6)
+  assessedBy             String? @map("assessed_by") @db.Uuid
+  assessedAt             DateTime? @map("assessed_at") @db.Timestamptz(6)
+  version                Int @default(1)
+  blockCycleId             String @map("block_cycle_id") @db.Uuid
+  blockRestoreStatus       String? @map("block_restore_status")
+  containment              String @default("")
+  rootCause                String @default("") @map("root_cause")
+  correctiveAction         String @default("") @map("corrective_action")
+  preventiveAction         String @default("") @map("preventive_action")
+  treatmentResponsible     String @default("") @map("treatment_responsible")
+  treatmentDueOn           DateTime? @map("treatment_due_on") @db.Date
+  treatmentCompletedOn     DateTime? @map("treatment_completed_on") @db.Date
+  treatmentEvidence        String @default("") @map("treatment_evidence")
+  evidenceUrl              String? @map("evidence_url")
+  treatedBy                String? @map("treated_by") @db.Uuid
+  treatedAt                DateTime? @map("treated_at") @db.Timestamptz(6)
+  verificationCalibrationId String? @map("verification_calibration_id") @db.Uuid
+  verificationNotes        String? @map("verification_notes")
+  verifiedBy               String? @map("verified_by") @db.Uuid
+  verifiedAt               DateTime? @map("verified_at") @db.Timestamptz(6)
+  verificationCalibration Calibration? @relation("VerificationCalibration", fields: [verificationCalibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  workspaceUnit          WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument             Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  calibration            Calibration @relation("FailedCalibration", fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  previousCalibration    Calibration? @relation("PreviousCalibration", fields: [previousCalibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workspaceUnitId, openedAt(sort: Desc)], map: "instrument_nonconformities_unit_recent")
+  @@map("instrument_nonconformities")
+}
+
+model WorkOrder {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number          BigInt      @unique @default(autoincrement())
+  workspaceUnitId String     @map("workspace_unit_id") @db.Uuid
+  instrumentId    String      @map("instrument_id") @db.Uuid
+  instrumentTag   String      @map("instrument_tag")
+  requesterId     String      @map("requester_id") @db.Uuid
+  requesterName   String      @map("requester_name")
+  executorId      String?     @map("executor_id") @db.Uuid
+  executorName    String?     @map("executor_name")
+  title           String
+  description     String
+  priority        String
+  dueOn           DateTime    @map("due_on") @db.Date
+  state           String      @default("open")
+  calibrationId   String?     @map("calibration_id") @db.Uuid
+  version         Int         @default(1)
+  createdAt       DateTime    @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  workspaceUnit   WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument      Instrument  @relation(fields: [instrumentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  requester       Profile     @relation("WorkOrderRequester", fields: [requesterId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  executor        Profile?    @relation("WorkOrderExecutor", fields: [executorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  calibration     Calibration? @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  events          WorkOrderEvent[]
+  attachments     WorkOrderAttachment[]
+
+  // An active calibration link is unique via a partial index.
+  @@index([workspaceUnitId, number(sort: Desc)], map: "work_orders_by_unit")
+  @@index([workspaceUnitId, id], map: "work_orders_integration_page")
+
+  @@map("work_orders")
+}
+
+model WorkOrderEvent {
+  id              BigInt    @id @default(autoincrement())
+  workOrderId     String    @map("work_order_id") @db.Uuid
+  actorId         String    @map("actor_id") @db.Uuid
+  actorName       String    @map("actor_name")
+  action          String
+  note            String    @default("")
+  calibrationId   String?   @map("calibration_id") @db.Uuid
+  occurredAt      DateTime  @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  workOrder       WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actor           Profile   @relation(fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  calibration     Calibration? @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workOrderId, id(sort: Desc)], map: "work_order_events_by_order")
+  @@map("work_order_events")
+}
+
+model WorkOrderAttachment {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workOrderId String    @map("work_order_id") @db.Uuid
+  uploadedBy  String    @map("uploaded_by") @db.Uuid
+  fileName    String    @map("file_name")
+  mimeType    String    @map("mime_type")
+  content     Bytes
+  sizeBytes   Int       @default(dbgenerated("octet_length(content)")) @map("size_bytes")
+  createdAt   DateTime  @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  uploader    Profile   @relation(fields: [uploadedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workOrderId, createdAt], map: "work_order_attachments_by_order")
+  @@map("work_order_attachments")
+}
+
+model CalibrationAlertPolicy {
+  workspaceUnitId String @id @map("workspace_unit_id") @db.Uuid
+  enabled         Boolean @default(false)
+  emailEnabled    Boolean @default(false) @map("email_enabled")
+  leadDays        Int @default(30) @map("lead_days")
+  repeatDays      Int @default(7) @map("repeat_days")
+  escalationDays  Int @default(7) @map("escalation_days")
+  recipients      String[] @default([]) @db.Uuid
+  escalations     String[] @default([]) @db.Uuid
+  version         Int @default(1)
+  updatedAt       DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String @map("updated_by") @db.Uuid
+  workspaceUnit   WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  editor          Profile @relation(fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("calibration_alert_policies")
+}
+
+model CalibrationAlertDelivery {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceUnitId String @map("workspace_unit_id") @db.Uuid
+  instrumentId    String? @map("instrument_id") @db.Uuid
+  instrumentTag   String @map("instrument_tag")
+  recipientId     String @map("recipient_id") @db.Uuid
+  recipientLabel  String @map("recipient_label")
+  channel         String
+  stage           String
+  dueOn           DateTime @map("due_on") @db.Date
+  alertOn         DateTime @map("alert_on") @db.Date
+  state           String
+  attempts        Int @default(0)
+  nextAttemptAt   DateTime @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  deliveredAt     DateTime? @map("delivered_at") @db.Timestamptz(6)
+  readAt          DateTime? @map("read_at") @db.Timestamptz(6)
+  claimToken      String? @map("claim_token") @db.Uuid
+  providerReceipt String? @map("provider_receipt")
+  failureCode     String? @map("failure_code")
+  workspaceUnit   WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument      Instrument? @relation(fields: [instrumentId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  recipient       Profile @relation(fields: [recipientId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  // The inbox and the queue use partial indexes.
+  @@unique([instrumentId, recipientId, channel, stage, dueOn, alertOn], map: "calibration_alert_delivery_unique")
+  @@index([workspaceUnitId, alertOn(sort: Desc), id], map: "calibration_alert_unit_history")
+  @@map("calibration_alert_deliveries")
+}
+
+model CalibrationCertificateEdition {
+  calibrationId String @map("calibration_id") @db.Uuid
+  revision      Int
+  signerId      String @map("signer_id") @db.Uuid
+  signedAt      DateTime @map("signed_at") @db.Timestamptz(6)
+  payload       String
+  fingerprint   String
+  calibration   Calibration @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  signer        Profile @relation(fields: [signerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([calibrationId, revision])
+  verificationLinks CalibrationCertificateVerificationLink[]
+
+  @@map("calibration_certificate_editions")
+}
+
+model CalibrationCertificateVerificationLink {
+  token         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  calibrationId String   @map("calibration_id") @db.Uuid
+  revision      Int
+  publishedBy   String    @map("published_by") @db.Uuid
+  publishedAt   DateTime  @default(dbgenerated("clock_timestamp()")) @map("published_at") @db.Timestamptz(6)
+  revokedBy     String?   @map("revoked_by") @db.Uuid
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+  edition       CalibrationCertificateEdition @relation(fields: [calibrationId, revision], references: [calibrationId, revision], onDelete: NoAction, onUpdate: NoAction, map: "certificate_verification_edition_fkey")
+  publisher     Profile @relation("PublishedCertificateVerification", fields: [publishedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revoker       Profile? @relation("RevokedCertificateVerification", fields: [revokedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  // A partial index permits only one active link per edition.
+  @@map("calibration_certificate_verification_links")
+}
+
+model IntegrationCredential {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unitId      String    @map("workspace_unit_id") @db.Uuid
+  label       String
+  tokenHash   Bytes     @unique @map("token_hash")
+  scopes      String[]
+  createdBy   String    @map("created_by") @db.Uuid
+  createdAt   DateTime  @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+  quotaWindow DateTime? @map("quota_window") @db.Timestamptz(6)
+  windowCount Int       @default(0) @map("window_count")
+  unit        WorkspaceUnit @relation(fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator     Profile @relation(fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  requests    IntegrationRequest[]
+
+  @@unique([id, unitId])
+  @@index([unitId, createdAt(sort: Desc)], map: "integration_credentials_unit")
+  @@map("integration_credentials")
+}
+
+model IntegrationRequest {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unitId          String   @map("workspace_unit_id") @db.Uuid
+  credentialId    String   @map("credential_id") @db.Uuid
+  resource        String
+  status          Int
+  recordsReturned Int      @default(0) @map("records_returned")
+  requestedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("requested_at") @db.Timestamptz(6)
+  credential      IntegrationCredential @relation(fields: [credentialId, unitId], references: [id, unitId], onDelete: NoAction, onUpdate: NoAction, map: "integration_requests_credential_fkey")
+
+  // Rate-limit lookups also use a partial index.
+  @@index([unitId, requestedAt(sort: Desc), id], map: "integration_requests_unit")
+  @@map("integration_requests")
 }

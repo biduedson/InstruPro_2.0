@@ -70,7 +70,9 @@ export function InstrumentList({
                       {instrument.location || "—"}
                       <div className="dashboard-instrument-desc">{instrument.area}</div>
                     </td>
-                    <td>{instrument.operational_status ?? "Não informado"}</td>
+                    <td>{instrument.operational_status === "Bloqueado"
+                      ? <span className="dashboard-status dashboard-status-danger">Bloqueado</span>
+                      : instrument.operational_status ?? "Não informado"}</td>
                     <td>
                       <span className={`dashboard-status ${statusClasses[status]}`}>{status}</span>
                       {instrument.last_result && <div className="dashboard-instrument-desc">{instrument.last_result}</div>}

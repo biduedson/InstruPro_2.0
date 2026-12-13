@@ -1,30 +1,35 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Printer } from "lucide-react";
+import type { ReactNode } from "react";
+import type { CertificateSignature } from "../_lib/certificate-edition";
+import Link from "next/link";
+import type { CertificateVerificationLink } from "../_lib/certificate-verification-link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { CalibrationRecord } from "@/app/_actions/calibration-actions";
-import { parseCertificate } from "../_lib/certificate-data";
+import { AuditedPrintButton } from "@/components/shared/audited-print-button";
+import type { Certificate } from "../_lib/certificate-data";
+import type { CertificateChoice } from "../_lib/certificate-access-data";
 import { CertificateList } from "./certificate-list";
 import { CertificateDocument } from "./certificate-document";
 import { CertificateEmpty } from "./certificate-empty";
 
 type Props = {
-  calibrations: CalibrationRecord[];
+  certificates: CertificateChoice[];
+  certificate: Certificate | null;
   selectedId: string;
   workspaceUnitId?: string;
   errorMessage: string | null;
+  signature: CertificateSignature | null;
+  scopeNavigation: ReactNode;
+  revisionControls: ReactNode;
+  verificationControls: ReactNode;
+  verificationLink: CertificateVerificationLink | null;
+  substituted: boolean;
 };
 
-export function CertificatesView({ calibrations, selectedId, workspaceUnitId, errorMessage }: Props) {
+export function CertificatesView({ certificates, certificate, selectedId, workspaceUnitId, errorMessage, signature, scopeNavigation, revisionControls, verificationControls, verificationLink, substituted }: Props) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const id = searchParams.get("id") ?? selectedId;
-  const certificates = calibrations.flatMap((record) => {
-    const parsed = parseCertificate(record);
-    return parsed ? [parsed] : [];
-  });
-  const certificate = certificates.find((item) => item.id === id);
 
   function select(nextId: string) {
     const query = new URLSearchParams();
@@ -41,20 +46,22 @@ export function CertificatesView({ calibrations, selectedId, workspaceUnitId, er
           <h1>Certificados de calibração</h1>
           <p className="dashboard-subtitle">Documentação técnica, rastreabilidade e resultados consolidados.</p>
         </div>
-        {certificate && (
-          <Button type="button" onClick={() => window.print()}>
-            <Printer aria-hidden="true" />
-            Exportar PDF
+        <div className="dashboard-heading-actions no-print">
+          <Button variant="outline" render={<Link href="/verificar-certificado" />}>
+            <ShieldCheck aria-hidden="true" /> Verificar certificado
           </Button>
-        )}
+          {certificate && <AuditedPrintButton label="Exportar PDF"
+            target={{ kind: "certificate", certificateId: certificate.id, unitId: workspaceUnitId, revision: signature?.revision }} />}
+        </div>
       </div>
 
+      {scopeNavigation}
       {errorMessage && <div className="dashboard-empty" role="alert">{errorMessage}</div>}
 
       <div className="filterbar no-print certificate-selector-row">
         <select
           aria-label="Selecionar certificado"
-          value={id}
+          value={selectedId}
           onChange={(event) => select(event.target.value)}
           className="certificate-select w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -73,7 +80,10 @@ export function CertificatesView({ calibrations, selectedId, workspaceUnitId, er
         )}
       </div>
 
-      {certificate && <CertificateDocument certificate={certificate} />}
+      {revisionControls}
+      {verificationControls}
+      {certificate && <CertificateDocument certificate={certificate} signature={signature}
+        verificationLink={verificationLink} substituted={substituted} />}
       {!certificate && certificates.length > 0 && (
         <CertificateList certificates={certificates} onSelect={select} />
       )}

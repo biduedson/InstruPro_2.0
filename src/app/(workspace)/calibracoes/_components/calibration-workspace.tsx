@@ -7,6 +7,8 @@ import type { ReferenceChoice } from "../_lib/reference-choice";
 import type { ExecutionDraftSummary } from "../_lib/execution-draft";
 import { useCalibrationExecution } from "../_hooks/use-calibration-execution";
 import { CalibrationAutomaticReadings } from "./calibration-automatic-readings";
+import { CalibrationOfflinePanel } from "./calibration-offline-panel";
+import { useNetworkAvailability } from "../_hooks/use-network-availability";
 import { CalibrationDraftList } from "./calibration-draft-list";
 import { CalibrationHistory } from "./calibration-history";
 import { CalibrationMeasurementFile } from "./calibration-measurement-file";
@@ -24,6 +26,7 @@ type Props = {
   instruments: Instrument[];
   workspaceUnitId?: string;
   canWrite: boolean;
+  accountId?: string;
   referenceChoices: ReferenceChoice[] | null;
   procedureChoices: ProcedureChoice[] | null;
   canAuthorizeReferenceException: boolean;
@@ -40,6 +43,7 @@ export function CalibrationWorkspace({
   instruments,
   workspaceUnitId,
   canWrite,
+  accountId,
   referenceChoices,
   procedureChoices,
   canAuthorizeReferenceException,
@@ -51,10 +55,12 @@ export function CalibrationWorkspace({
   calibrationReport,
   exportContext,
 }: Props) {
+  const online = useNetworkAvailability();
   const {
     instrumentId, points, phase, setPhase, cycle, setCycle, metadata, setMetadata,
     procedureId, referenceId, setReferenceId, exceptionReason, setExceptionReason,
-    instrument, compatibleProcedures, compatibleReferences, plan, exceptionRequired,
+    instrument, compatibleProcedures, compatibleReferences, plan, exceptionRequired, hasCarriedEvidence,
+    captureOfflineDraft, restoreOfflineDraft, acceptOfflineSync,
     draftIdentity, job, notice, errorMessage, saved, preview, canConfirmMeasurementFile, importMeasurementFile,
     selectInstrument, selectProcedure, changePoint, applyAutomaticReadings, addPhase, addPoint, saveDraft, openDraft, submit, reset,
   } = useCalibrationExecution({ instruments, workspaceUnitId, referenceChoices, procedureChoices, canAuthorizeReferenceException, today, initialTag });
@@ -68,18 +74,18 @@ export function CalibrationWorkspace({
           <p className="dashboard-subtitle">Resultados rastreáveis, do primeiro ponto à decisão final.</p>
         </div>
         <div className="dashboard-heading-actions">
-          <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" />
+          <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" workspaceUnitId={workspaceUnitId} />
         </div>
       </div>
       {loadError && <div className="dashboard-empty" role="alert">{loadError}</div>}
       {workspaceUnitId && (
         <p className="text-sm text-muted-foreground">
-          {canWrite ? "Execução manual. Rascunhos são visíveis apenas para quem os criou." : "Histórico da unidade disponível para consulta."}
+          {canWrite ? "Novas execuções usam leituras manuais. Rascunhos são visíveis apenas para quem os criou." : "Histórico da unidade disponível para consulta."}
         </p>
       )}
       {canWrite && (
         <>
-          <CalibrationDraftList drafts={drafts} instruments={instruments} activeId={draftIdentity?.id} busy={job !== null} onOpen={openDraft} />
+          <CalibrationDraftList drafts={drafts} instruments={instruments} activeId={draftIdentity?.id} busy={!online || job !== null} onOpen={openDraft} />
           {notice && <p className="text-sm text-success" role="status">{notice}</p>}
           {errorMessage && <p className="rounded-md border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">{errorMessage}</p>}
           <form onSubmit={submit} className="calibration-form-panel space-y-5">
@@ -103,7 +109,7 @@ export function CalibrationWorkspace({
                   </div>
                 </div>
                 <label htmlFor="calibration-instrument" className="calibration-field-label">Instrumento / TAG</label>
-                <select id="calibration-instrument" value={instrumentId} onChange={(event) => selectInstrument(event.target.value)} required className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
+                <select id="calibration-instrument" value={instrumentId} disabled={hasCarriedEvidence} onChange={(event) => selectInstrument(event.target.value)} required className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
                   <option value="">Selecione um instrumento</option>
                   {instruments.map((item) => <option key={item.id} value={item.id}>{item.tag} · {item.description}</option>)}
                 </select>
@@ -147,6 +153,11 @@ export function CalibrationWorkspace({
                 )}
               </section>
               {instrument && <>
+                {hasCarriedEvidence && (
+                  <p className="dashboard-panel text-sm text-muted-foreground">
+                    As referências e leituras já vinculadas vieram do inventário pessoal. Preencha os pontos restantes manualmente.
+                  </p>
+                )}
                 {exceptionRequired && (
                   <div className="dashboard-panel space-y-2">
                     <label htmlFor="calibration-reference-exception" className="block text-sm font-medium">
@@ -186,7 +197,7 @@ export function CalibrationWorkspace({
                   {!workspaceUnitId && draftIdentity?.version && !saved && (
                     <CalibrationMeasurementFile key={draftIdentity.id + ":" + instrumentId + ":" + procedureId}
                       points={points} unit={instrument.unit} draftId={draftIdentity.id} draftVersion={draftIdentity.version}
-                      canConfirm={canConfirmMeasurementFile} confirming={job === "import"} onConfirm={importMeasurementFile} />
+                      canConfirm={online && canConfirmMeasurementFile} confirming={job === "import"} onConfirm={importMeasurementFile} />
                   )}
                 </section>
               </>}
@@ -196,6 +207,7 @@ export function CalibrationWorkspace({
                 preview={preview}
                 tolerance={instrument.tolerance}
                 job={job}
+                online={online}
                 saved={saved}
                 onSaveDraft={saveDraft}
                 onReset={reset}
@@ -204,6 +216,18 @@ export function CalibrationWorkspace({
           </form>
         </>
       )}
+      {accountId && <CalibrationOfflinePanel
+        key={canWrite ? "operator" : "readonly"}
+        accountId={accountId}
+        workspaceUnitId={workspaceUnitId}
+        allowed={canWrite}
+        online={online}
+        canCapture={Boolean(instrument && !job && !saved && !hasCarriedEvidence)}
+        capture={captureOfflineDraft}
+        onRestore={restoreOfflineDraft}
+        onSynced={acceptOfflineSync}
+        labelInstrument={(id) => instruments.find((item) => item.id === id)?.tag ?? "Instrumento indisponível"}
+      />}
       <CalibrationHistory calibrations={calibrations} instruments={instruments} workspaceUnitId={workspaceUnitId} />
     </div>
   );

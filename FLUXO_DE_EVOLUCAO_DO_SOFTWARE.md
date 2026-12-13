@@ -267,6 +267,125 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - O rascunho pode ser retomado pelo autor enquanto ele tiver permissão de escrita. Os membros ativos da unidade podem consultar o histórico e abrir o certificado concluído.
 - O fluxo por unidade usa leituras manuais e campos de texto para padrão, rastreabilidade e procedimento. As integrações de leitura, os anexos de referência e os documentos versionados permanecem no escopo pessoal. As calibrações e rascunhos preexistentes seguem na conta de origem.
 
-## Próximo bloco
+## Etapa 8, item 1 — Transferência com calibrações e rascunhos manuais
 
-Preparar a transferência conjunta do acervo pessoal com calibrações e rascunhos, incluindo o tratamento de documentos de referência vinculados. A homologação física da Etapa 7 continua pendente.
+- Na ficha de um instrumento pessoal, expanda **Transferir para uma unidade**, escolha o destino e marque **Incluir calibrações e rascunhos** quando houver histórico. Só uma conta com permissão de escrita na origem e no destino pode confirmar.
+- A operação transfere o cadastro, o histórico e as calibrações concluídas em uma transação. Autoria, número do certificado, medições, decisão e referências registradas na emissão são preservados. O catálogo de padrões, procedimentos e PDFs originais fica na origem.
+- O autor pode retomar seu rascunho manual na unidade enquanto tiver permissão de escrita. Na primeira versão dessa entrega, rascunhos com referências ou leituras do inventário pessoal ainda bloqueavam a transferência.
+- O histórico fica visível a membros ativos do destino. O banco rejeita TAG duplicada, gravações com a versão anterior do rascunho e tentativas fora do escopo permitido.
+
+## Etapa 8, item 1 — Retomada de rascunhos com evidências
+
+- Na unidade de destino, escolha **Calibrações → Retomar rascunho**. Somente o autor com permissão de escrita retoma a execução, com o certificado de referência, a revisão de procedimento e as indicações que já estavam vinculados.
+- O autor pode preencher manualmente as leituras que faltam e concluir na unidade. O certificado preserva as referências, medições e origens aplicadas. Padrões, procedimentos, lotes, revisões de leitura e arquivos originais continuam sob as permissões da origem.
+- O banco rejeita novos vínculos pessoais em rascunhos da unidade, reaproveitamento das evidências em outra execução e troca de valores importados com a origem antiga. A validade dos documentos continua sendo conferida na conclusão.
+
+## Etapa 8, item 2 — Revisão, aprovação e trilha de decisões
+
+- Em **Unidades**, o administrador pode exigir revisão e aprovação nas novas calibrações. A opção começa desativada. Alterá-la vale para registros futuros.
+- Em **Calibrações**, selecione a unidade e abra **Revisão e aprovação**. O revisor confere os dados e as medições, registra a decisão e informa o motivo. O aprovador pode liberar o certificado ou rejeitar a calibração com justificativa.
+- Executor, revisor e aprovador devem ser contas distintas. As datas do instrumento e a emissão do certificado só são atualizadas quando o registro é liberado. A decisão metrológica calculada continua registrada separadamente da aprovação administrativa.
+- A trilha registra envio, revisão, aprovação ou rejeição com estado anterior e novo, identidade, horário e motivo. A trilha aceita apenas novos registros.
+
+## Etapa 8, item 2 — Auditoria de atividade
+
+- Em **Unidades → Auditoria**, consulte sua atividade pessoal. Proprietários, administradores da unidade e auditores com vínculo ativo podem consultar os eventos da unidade.
+- A trilha registra alterações na política de revisão, concessão e revogação de vínculos, mudanças críticas em instrumentos, invalidação de referência e publicação de procedimento. O registro conserva identidade, data e valores alterados, preservando o escopo no momento do evento.
+- Abertura de certificado pela interface, solicitação de impressão ou PDF de referência e preparação de relatórios em PDF ou Excel também geram eventos. A preparação é registrada antes que o arquivo fique disponível. O salvamento do arquivo no dispositivo depende do navegador.
+- A trilha aceita acréscimos. A retenção inicial é integral no banco e em seus backups, sem expurgo automático. Uma política de descarte futura precisa definir prazo e responsável antes de permitir exclusões.
+
+## Etapa 8, item 3 — Bloqueio e avaliação de impacto
+
+- Em **Unidades → Bloqueio por reprovação**, o administrador pode ativar a política. Ela começa desativada e vale para reprovações que entrarem no histórico liberado a partir da ativação.
+- Uma reprovação liberada abre uma não conformidade e muda o estado operacional do instrumento para **Bloqueado** na mesma transação. Consulte o estado no inventário, na ficha e nas exportações. O sistema mantém o instrumento disponível para diagnóstico, manutenção e nova calibração.
+- Em **Não conformidades**, selecione a unidade e registre produtos, processos, áreas e responsáveis afetados. A ocorrência preserva a data da reprovação e a última calibração válida anterior, se encontrada. Área e responsável são preenchidos inicialmente a partir do registro histórico.
+- Uma nova calibração aprovada ou a desativação da política não retiram um bloqueio em aberto. A política, a abertura e a avaliação ficam registradas na auditoria.
+
+## Etapa 8, item 4 — Tratamento e encerramento
+
+- Em **Não conformidades → Abertas → Tratamento e verificação de eficácia**, registre contenção, causa raiz, ações corretivas e preventivas, responsável, prazo e evidências. Informe a data ao concluir as ações.
+- Depois da avaliação de impacto e da conclusão do tratamento, um administrador da unidade registra a verificação de eficácia. A calibração liberada mais recente precisa estar aprovada, ser posterior à falha e ter sido executada na data de conclusão das ações ou depois. Uma reprovação posterior em revisão impede o encerramento.
+- O caso passa para **Encerradas**, com justificativa, certificado do reteste e evento de auditoria. O instrumento recupera o estado anterior quando o último caso é encerrado. Um bloqueio manual anterior continua vigente.
+
+## Etapa 8, item 4 — Análise de não conformidades
+
+- Em **Não conformidades → Análise**, selecione a unidade e o período. Veja reprovações e taxas por modelo, fabricante e área registrados na calibração liberada.
+- Reincidência indica duas ou mais ocorrências no mesmo instrumento no período, inclusive as encerradas. A deriva mostra a maior variação do erro médio por ponto e ciclo entre calibrações liberadas consecutivas e comparáveis, com links para os certificados.
+- A deriva usa o As Found atual e o As Left anterior quando disponível. A tela também pode comparar com a calibração imediatamente anterior ao início do período. O indicador serve para análise e o intervalo de calibração continua definido pela política vigente.
+
+## Etapa 9, item 1 — Calendário de planejamento
+
+- Em **Planejamento → Calendário**, escolha o inventário pessoal ou uma unidade autorizada. Use os filtros de área, criticidade, situação, variável e busca e navegue pelos meses.
+- Cada vencimento abre a ficha do instrumento. A visão **Lista** mantém o cronograma completo, incluindo instrumentos sem data. PDF e Excel do calendário seguem o mês e os filtros exibidos.
+- As duas visões usam a regra de situação do dashboard e a data operacional de São Paulo.
+
+## Etapa 9, item 1 — Ordens de serviço
+
+- Em **Planejamento → Ordens de serviço**, selecione a unidade e abra uma ordem com instrumento, prioridade e prazo. O administrador atribui um executor com vínculo ativo.
+- O executor inicia o serviço, registra o relato e seleciona uma calibração liberada de sua autoria para o mesmo instrumento. Outro administrador pode aprovar ou devolver a ordem com justificativa.
+- Os anexos PDF, PNG e JPEG ficam disponíveis somente na unidade. A ordem conserva o histórico das ações e o vínculo com o certificado. Cancelamentos e aprovações encerram as alterações.
+
+## Etapa 9, item 2 — Alertas de vencimento
+
+- Em **Alertas → Configurar alertas da unidade**, o administrador ativa a caixa, escolhe a antecedência, a repetição e os destinatários de vencimento e escalonamento. O sistema usa a data operacional de São Paulo e preserva a classificação de vencimento do dashboard.
+- Cada pessoa consulta e marca como lidos seus próprios avisos. Em **Entregas da unidade**, o administrador acompanha fila, tentativas, falhas e respostas do provedor.
+- O e-mail é opcional e usa contas com endereço confirmado. O registro indica o aceite do provedor. As tentativas foram verificadas com respostas simuladas.
+
+## Etapa 9, item 3 — Emissão e revisão de certificados
+
+- Em **Certificados**, escolha o inventário e selecione uma calibração liberada. A numeração das novas calibrações usa uma sequência global do banco. O número inclui o ano da execução e permanece o mesmo nas revisões.
+- Em **Assinatura e revisões**, assine com a conta autenticada. Na unidade, o administrador ou aprovador ativo pode assinar. No inventário pessoal, o titular com permissão de escrita pode assinar. Uma nova revisão aceita nota complementar e exige justificativa.
+- Cada revisão guarda o conteúdo técnico, o signatário, seu papel, a data, a justificativa e a impressão digital SHA-256. A aplicação confere a integridade ao abrir ou imprimir a revisão. O PDF de impressão mostra o identificador do conteúdo armazenado.
+- O registro original e as revisões anteriores continuam acessíveis. A revisão acrescenta informações ao documento e mantém os resultados da medição registrados na calibração.
+
+## Etapa 9, item 4 — Autenticidade e revisões substituídas
+
+- Em **Certificados → Consulta de autenticidade**, um responsável autorizado pode liberar a consulta de uma revisão assinada. O código e o link aparecem na impressão quando ativos.
+- A consulta por código mostra número, revisão, data da assinatura, situação e SHA-256. O conteúdo técnico é consultado no inventário com as permissões existentes. A consulta pública confere a integridade do conteúdo registrado.
+- Uma revisão anterior aparece como **Substituída** e continua no histórico. Cada publicação vale para uma única revisão. Revogar invalida o código anterior e publicar novamente cria outro código.
+
+## Etapa 9, item 5 — Relatórios e exportações
+
+- Em **Relatórios e histórico**, selecione o inventário pessoal ou uma unidade autorizada, o relatório e os filtros. A prévia, o PDF e o Excel usam os mesmos registros, indicadores e referências.
+- O período usa a data de execução no histórico, nas tendências e nos padrões utilizados. Nos relatórios de instrumentos e ordens, usa o vencimento ou prazo. Área, variável e criticidade do histórico vêm do registro da execução.
+- A prévia é paginada e os arquivos incluem todas as páginas das seções filtradas. As ordens de serviço usam a unidade selecionada e mostram o certificado vinculado. Os padrões vêm dos registros das execuções e distinguem referência vinculada de informação manual.
+
+## Etapa 10, item 1 — QR Code e acesso por unidade
+
+- Em **Instrumentos → Ficha**, abra ou baixe o QR Code em PNG. Ele aponta para o identificador da ficha e mantém o destino durante o login. A ficha mostra a próxima calibração e o histórico paginado de calibrações liberadas, com links para os certificados.
+- O teste com duas organizações e três unidades confirmou papéis por unidade, tags iguais com identidades distintas, permissões de leitura e revogação. A transferência explícita preserva o identificador, a próxima data e o histórico no novo escopo.
+- Para abrir o QR em outro aparelho, configure a URL do CalibSys para o endereço HTTPS acessível nesse aparelho. O ambiente local continua com a URL de desenvolvimento configurada.
+
+## Etapa 10, item 2 — API de integrações v1
+
+- Em **Integrações**, um administrador gera e revoga credenciais de uma unidade e escolhe as permissões de leitura. O segredo aparece apenas na emissão.
+- A API v1 consulta instrumentos, calibrações liberadas e ordens de serviço. O escopo vem da credencial, e as respostas usam campos definidos por recurso e páginas de até 100 registros.
+- O limite é de 60 chamadas por minuto e por credencial. A tela registra os resultados das chamadas, e o manual orienta a retomar a leitura pelo cursor. [Manual da API](docs/API_INTEGRACOES.md)
+
+## Etapa 10, item 3 — Rascunhos offline
+
+- Em **Calibrações → Rascunhos offline**, desbloqueie a fila com uma frase local e salve a cópia no navegador. A tela aberta continua disponível para anotar e salvar durante a queda de conexão.
+- Ao reconectar, sincronize a cópia. O servidor evita operações repetidas, confere acesso e documentos e preserva a versão mais recente em caso de conflito. A conclusão depende da conexão. [Como usar e validar](docs/CALIBRACAO_OFFLINE.md)
+
+## Etapa 10, item 4 — Agente local do Device Bridge
+
+- O agente Windows consulta pressão do CPG2500 pela porta COM e pode gerar um CSV para a prévia de medições do rascunho. O diagnóstico simulado identifica a origem e só imprime JSON.
+- O empacotador lê a versão do Git e assina o manifesto. O gerenciador confere o emissor e os arquivos, instala por usuário e permite voltar à versão anterior. [Manual do agente](docs/DEVICE_BRIDGE.md)
+
+## Etapa 10, item 5 — Piloto técnico e recuperação
+
+- Em dois PostgreSQL 17 descartáveis, o backup recuperou calibrações, revisões de certificado, anexo, auditoria e recibos offline. O ensaio simulou a perda da origem e confirmou que uma gravação posterior fica fora do ponto restaurado.
+- O roteiro cobre cópias, retenção, retorno de versão e o checklist de aceite técnico. [Piloto e recuperação](docs/PILOTO_OPERACIONAL.md)
+
+## Homologação do software e retorno de versão
+
+- No navegador, contas fictícias exercitaram cadastro, As Found e As Left, revisão e aprovação independentes, certificado assinado e acesso ao anexo por unidade.
+- A aplicação acessou a cópia restaurada e voltou temporariamente ao commit `89ddd36` com o esquema atual. A versão anterior gravou novos dados e a versão atual voltou a consultá-los. [Resultados da homologação](docs/PILOTO_OPERACIONAL.md)
+
+## Fechamento da homologação de software
+
+- Definimos a política de backup de desenvolvimento e homologação, com cópia diária, retenção de 7 cópias diárias e 4 semanais e restauração de conferência. [Política e roteiro](docs/PILOTO_OPERACIONAL.md)
+
+## Próximo marco
+
+Homologar com dados autorizados e equipamento físico e confirmar com os responsáveis a política para o ambiente real. A publicação do agente depende da chave de distribuição.

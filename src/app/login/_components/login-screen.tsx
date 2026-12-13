@@ -9,11 +9,12 @@ import { LoginBackground } from "./login-background";
 
 type Props = {
   errorMessage: string | null;
+  returnPath: string;
   hasDesktopImage: boolean;
   hasMobileImage: boolean;
 };
 
-export function LoginScreen({ errorMessage, hasDesktopImage, hasMobileImage }: Props) {
+export function LoginScreen({ errorMessage, hasDesktopImage, hasMobileImage, returnPath }: Props) {
   const [showSignUp, setShowSignUp] = useState(false);
 
   return (
@@ -48,7 +49,8 @@ export function LoginScreen({ errorMessage, hasDesktopImage, hasMobileImage }: P
           <p className="mt-1.5 mb-6 text-sm leading-6 text-white/55">
             {showSignUp
               ? "Cadastre-se para gerenciar instrumentos e calibrações."
-              : "Entre com seu e-mail e senha para continuar."}
+              : returnPath === "/" ? "Entre com seu e-mail e senha para continuar."
+                : "Entre para consultar a ficha do instrumento."}
           </p>
 
           {errorMessage ? (
@@ -61,9 +63,9 @@ export function LoginScreen({ errorMessage, hasDesktopImage, hasMobileImage }: P
           ) : null}
 
           {showSignUp ? (
-            <SignUpForm onSwitchToSignIn={() => setShowSignUp(false)} />
+            <SignUpForm returnPath={returnPath} onSwitchToSignIn={() => setShowSignUp(false)} />
           ) : (
-            <EmailPasswordForm onSwitchToSignUp={() => setShowSignUp(true)} />
+            <EmailPasswordForm returnPath={returnPath} onSwitchToSignUp={() => setShowSignUp(true)} />
           )}
         </div>
 

@@ -34,6 +34,7 @@ export const instrumentSelectColumns =
 
 export type InstrumentFilters = {
   workspaceUnitId?: string;
+  all?: boolean;
   search?: string;
   variable?: string;
 };
@@ -48,44 +49,47 @@ export async function getInstruments(
 ): Promise<InstrumentsResult> {
   const supabase = await createSupabaseServerClient();
 
-  let query = supabase
-    .from("instruments")
-    .select(instrumentSelectColumns)
-    .order("tag");
+  const makeQuery = () => {
+    let query = supabase.from("instruments").select(instrumentSelectColumns).order("tag");
+    query = filters.workspaceUnitId
+      ? query.eq("workspace_unit_id", filters.workspaceUnitId)
+      : query.is("workspace_unit_id", null);
 
-  query = filters.workspaceUnitId
-    ? query.eq("workspace_unit_id", filters.workspaceUnitId)
-    : query.is("workspace_unit_id", null);
+    const search = filters.search?.trim();
+    if (search) {
+      const pattern = `%${search}%`;
+      query = query.or(
+        `tag.ilike.${pattern},description.ilike.${pattern},manufacturer.ilike.${pattern},serial_number.ilike.${pattern},location.ilike.${pattern},area.ilike.${pattern}`,
+      );
+    }
+    const variable = filters.variable?.trim();
+    return variable && variable !== "Todas" ? query.eq("variable", variable) : query;
+  };
 
-  const search = filters.search?.trim();
-  if (search) {
-    const pattern = `%${search}%`;
-    query = query.or(
-      `tag.ilike.${pattern},description.ilike.${pattern},manufacturer.ilike.${pattern},serial_number.ilike.${pattern},location.ilike.${pattern},area.ilike.${pattern}`,
-    );
-  }
+  const instruments: Instrument[] = [];
+  let after: string | undefined;
+  do {
+    const query = makeQuery();
+    if (filters.all) query.limit(500);
+    if (after !== undefined) query.gt("tag", after);
+    const { data, error } = await query;
+    if (error) {
+      return { instruments: [], errorMessage: "Não foi possível carregar os instrumentos." };
+    }
 
-  const variable = filters.variable?.trim();
-  if (variable && variable !== "Todas") {
-    query = query.eq("variable", variable);
-  }
+    const parsed = z.array(instrumentRowSchema).safeParse(data);
+    if (!parsed.success) {
+      return { instruments: [], errorMessage: "Os dados de instrumentos recebidos do banco estão inválidos." };
+    }
 
-  const { data, error } = await query;
-
-  if (error) {
-    return { instruments: [], errorMessage: "Não foi possível carregar os instrumentos." };
-  }
-
-  const parsed = z.array(instrumentRowSchema).safeParse(data);
-  if (!parsed.success) {
-    return { instruments: [], errorMessage: "Os dados de instrumentos recebidos do banco estão inválidos." };
-  }
-
-  const instruments: Instrument[] = parsed.data.map((row) => ({
-    ...row,
-    last_calibration: row.last_calibration?.slice(0, 10) ?? null,
-    next_calibration: row.next_calibration?.slice(0, 10) ?? null,
-  }));
+    instruments.push(...parsed.data.map((row) => ({
+      ...row,
+      last_calibration: row.last_calibration?.slice(0, 10) ?? null,
+      next_calibration: row.next_calibration?.slice(0, 10) ?? null,
+    })));
+    // Tags are unique within an inventory and use its existing database order.
+    after = filters.all ? parsed.data.at(-1)?.tag : undefined;
+  } while (after !== undefined);
 
   return { instruments, errorMessage: null };
 }
