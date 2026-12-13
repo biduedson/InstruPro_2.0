@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Gauge } from "lucide-react";
+import { Gauge, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RecordForm } from "@/components/shared/record-form";
 import { ROLE_LABELS } from "@/lib/profile";
@@ -23,6 +23,11 @@ export function WorkspaceUnitDetails({ unit, accountId }: Props) {
       {(owner || membership?.accepted_at) && (
         <Button variant="outline" render={<Link href={"/instrumentos?unidade=" + unit.id} />}>
           <Gauge aria-hidden="true" /> Abrir inventário da unidade
+        </Button>
+      )}
+      {(manages || (membership?.role === "auditor" && membership.accepted_at !== null)) && (
+        <Button variant="outline" render={<Link href={"/auditoria?unidade=" + unit.id} />}>
+          <ScrollText aria-hidden="true" /> Auditoria da unidade
         </Button>
       )}
       {membership?.accepted_at === null && (

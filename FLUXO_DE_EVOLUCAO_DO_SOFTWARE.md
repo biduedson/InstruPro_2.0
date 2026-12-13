@@ -287,6 +287,13 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Executor, revisor e aprovador devem ser contas distintas. As datas do instrumento e a emissão do certificado só são atualizadas quando o registro é liberado. A decisão metrológica calculada continua registrada separadamente da aprovação administrativa.
 - A trilha registra envio, revisão, aprovação ou rejeição com estado anterior e novo, identidade, horário e motivo. A trilha aceita apenas novos registros.
 
+## Etapa 8, item 2 — Auditoria de atividade
+
+- Em **Unidades → Auditoria**, consulte sua atividade pessoal. Proprietários, administradores da unidade e auditores com vínculo ativo podem consultar os eventos da unidade.
+- A trilha registra alterações na política de revisão, concessão e revogação de vínculos, mudanças críticas em instrumentos, invalidação de referência e publicação de procedimento. O registro conserva identidade, data e valores alterados, preservando o escopo no momento do evento.
+- Abertura de certificado pela interface, solicitação de impressão ou PDF de referência e preparação de relatórios em PDF ou Excel também geram eventos. A preparação é registrada antes que o arquivo fique disponível. O salvamento do arquivo no dispositivo depende do navegador.
+- A trilha aceita acréscimos. A retenção inicial é integral no banco e em seus backups, sem expurgo automático. Uma política de descarte futura precisa definir prazo e responsável antes de permitir exclusões.
+
 ## Próximo bloco
 
-Continuar a Etapa 8, item 2, com registro de alterações críticas, acessos e exportações e regras de retenção da auditoria. A homologação física da Etapa 7 continua pendente.
+Seguir para a **Etapa 8, item 3**. Tratar reprovação operacional, bloqueio do instrumento e abertura de não conformidade conforme a política da unidade. A homologação física da Etapa 7 continua pendente.

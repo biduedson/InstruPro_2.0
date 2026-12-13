@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2 } from "lucide-react";
+import { Building2, ScrollText } from "lucide-react";
 import { z } from "zod";
 import { getUserProfile } from "@/lib/profile";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,11 @@ export default async function WorkspaceUnitsPage({ searchParams }: Props) {
           <h1>Empresas e unidades</h1>
           <p className="dashboard-subtitle">Gerencie os vínculos de acesso e abra o inventário de cada unidade.</p>
         </div>
+      </div>
+      <div>
+        <Button variant="outline" render={<Link href="/auditoria" />}>
+          <ScrollText aria-hidden="true" /> Auditoria
+        </Button>
       </div>
       {directory && (
         <section className="dashboard-panel space-y-3">

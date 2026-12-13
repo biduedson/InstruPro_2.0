@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronDown, ScrollText } from "lucide-react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { getUnitDirectory } from "../unidades/_lib/unit-directory-data";
+import { getWorkspaceAudit, type WorkspaceAuditEvent } from "./_lib/workspace-audit-data";
+
+export const metadata: Metadata = { title: "Auditoria | CalibSys" };
+
+const eventLabels: Record<WorkspaceAuditEvent["event_kind"], string> = {
+  unit_review_policy_changed: "Política de revisão alterada",
+  unit_access_changed: "Acesso à unidade alterado",
+  instrument_critical_change: "Alteração crítica no instrumento",
+  calibration_certificate_opened: "Certificado aberto",
+  calibration_certificate_print_requested: "Impressão de certificado solicitada",
+  reference_pdf_download_requested: "Download de PDF de referência solicitado",
+  report_export_prepared: "Exportação de relatório preparada",
+  report_print_requested: "Impressão de relatório solicitada",
+  reference_certificate_invalidated: "Certificado de referência invalidado",
+  procedure_published: "Revisão de procedimento publicada",
+};
+
+const dateTime = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo",
+});
+
+type Props = { searchParams: Promise<{ unidade?: string; antes?: string }> };
+
+export default async function AuditoriaPage({ searchParams }: Props) {
+  const [directory, params] = await Promise.all([getUnitDirectory(), searchParams]);
+  const units = directory?.units?.filter((unit) => unit.workspace_organizations.created_by === directory.accountId ||
+    unit.workspace_unit_members.some((member) => member.account_id === directory.accountId &&
+      member.accepted_at !== null && (member.role === "admin" || member.role === "auditor"))) ?? [];
+  const unit = units.find((item) => item.id === params.unidade);
+  if (params.unidade !== undefined && !unit) notFound();
+
+  const before = z.coerce.number().int().positive().safeParse(params.antes);
+  const { events, nextCursor, error } = await getWorkspaceAudit(unit?.id, before.success ? before.data : undefined);
+  const path = unit ? "/auditoria?unidade=" + unit.id : "/auditoria";
+
+  return (
+    <div className="dashboard-page">
+      <div className="dashboard-page-heading">
+        <div><h1>Auditoria</h1><p className="dashboard-subtitle">Alterações críticas, documentos e exportações.</p></div>
+      </div>
+      <nav aria-label="Escopo da auditoria" className="flex flex-wrap gap-2">
+        <Button variant={unit ? "outline" : "secondary"} render={<Link href="/auditoria" aria-current={unit ? undefined : "page"} />}>
+          Auditoria pessoal
+        </Button>
+        {units.map((item) => (
+          <Button key={item.id} variant={item.id === unit?.id ? "secondary" : "outline"}
+            render={<Link href={"/auditoria?unidade=" + item.id} aria-current={item.id === unit?.id ? "page" : undefined} />}>
+            {item.workspace_organizations.name} · {item.name}
+          </Button>
+        ))}
+      </nav>
+      <section className="dashboard-panel space-y-3">
+        <h2 className="flex items-center gap-2 font-semibold"><ScrollText aria-hidden="true" /> {unit?.name ?? "Minha atividade"}</h2>
+        {error ? <p role="alert">Não foi possível consultar a trilha de auditoria.</p>
+          : events.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há eventos neste escopo.</p>
+            : <ul className="divide-y divide-border">
+              {events.map((event) => (
+                <li key={event.id} className="py-3 text-sm">
+                  <details>
+                    <summary className="cursor-pointer">
+                      <strong>{eventLabels[event.event_kind]}</strong>{" · "}
+                      {event.actor_name || event.actor_id}{" · "}<time dateTime={event.occurred_at}>{dateTime.format(new Date(event.occurred_at))}</time>
+                    </summary>
+                    <div className="mt-2 space-y-2">
+                      {event.entity_id && <p className="break-all">Registro {event.entity_id}</p>}
+                      {event.before_values !== null && <p className="break-words">Antes · {JSON.stringify(event.before_values)}</p>}
+                      {event.after_values !== null && <p className="break-words">Depois · {JSON.stringify(event.after_values)}</p>}
+                      {JSON.stringify(event.details) !== "{}" && <p className="break-words">Detalhes · {JSON.stringify(event.details)}</p>}
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>}
+        {nextCursor !== null && (
+          <Button variant="outline" render={<Link href={path + (unit ? "&" : "?") + "antes=" + nextCursor} />}>
+            <ChevronDown aria-hidden="true" /> Eventos anteriores
+          </Button>
+        )}
+        {before.success && <Button variant="ghost" render={<Link href={path} />}>Voltar aos eventos recentes</Button>}
+      </section>
+    </div>
+  );
+}

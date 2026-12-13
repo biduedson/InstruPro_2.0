@@ -18,8 +18,8 @@ export async function GET(_request: Request, { params }: Context): Promise<Respo
     return new Response("Sessão necessária.", { status: 401, headers: privateHeaders });
   }
 
-  const { data, error } = await supabase.from("reference_certificate_pdfs")
-    .select("content").eq("certificate_id", certificateId).maybeSingle();
+  const { data, error } = await supabase.rpc("download_audited_reference_pdf", { target_certificate: certificateId })
+    .select("content").maybeSingle();
   if (error) return new Response("Não foi possível baixar o anexo.", { status: 500, headers: privateHeaders });
   if (!data) return new Response("Anexo não encontrado.", { status: 404, headers: privateHeaders });
 

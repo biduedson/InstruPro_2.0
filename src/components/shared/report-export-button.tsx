@@ -1,5 +1,6 @@
 "use client";
 
+import { authorizeAuditedExport } from "@/app/_actions/audit-access-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
@@ -13,10 +14,12 @@ export function ReportExportButton({
   report,
   context,
   label = "Exportar",
+  workspaceUnitId,
 }: {
   report: ReportDefinition;
   context: ExportContext;
   label?: string;
+  workspaceUnitId?: string;
 }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const [busy, setBusy] = useState<Format | null>(null);
@@ -37,6 +40,11 @@ export function ReportExportButton({
       const blob = format === "pdf"
         ? await generatePdf(report, context, palette)
         : await generateExcel(report, context, palette);
+      const audit = await authorizeAuditedExport({ kind: "report", unitId: workspaceUnitId, report: report.filename, format });
+      if (!audit.allowed) {
+        setError("N?o foi poss?vel autorizar a exporta??o.");
+        return;
+      }
       setPrepared({ url: URL.createObjectURL(blob), filename: `${report.filename}.${format}`, format });
     } catch {
       setError(`Não foi possível preparar o arquivo ${format.toUpperCase()}.`);

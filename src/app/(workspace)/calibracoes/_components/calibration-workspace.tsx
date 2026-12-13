@@ -68,7 +68,7 @@ export function CalibrationWorkspace({
           <p className="dashboard-subtitle">Resultados rastreáveis, do primeiro ponto à decisão final.</p>
         </div>
         <div className="dashboard-heading-actions">
-          <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" />
+          <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" workspaceUnitId={workspaceUnitId} />
         </div>
       </div>
       {loadError && <div className="dashboard-empty" role="alert">{loadError}</div>}

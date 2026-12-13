@@ -1,10 +1,10 @@
 import { FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Certificate } from "../_lib/certificate-data";
+import type { CertificateChoice } from "../_lib/certificate-access-data";
 import { formatDateLabel } from "@/types/calibration";
 
 type Props = {
-  certificates: Certificate[];
+  certificates: CertificateChoice[];
   onSelect: (id: string) => void;
 };
 

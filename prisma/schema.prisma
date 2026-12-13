@@ -356,6 +356,7 @@ model WorkspaceUnit {
   calibrations Calibration[]
   executionDrafts CalibrationExecutionDraft[]
   calibrationReviewRequired Boolean @default(false) @map("calibration_review_required")
+  auditEvents WorkspaceAuditEvent[]
 
   @@unique([organizationId, name])
   @@map("workspace_units")
@@ -390,4 +391,21 @@ model CalibrationReviewEvent {
 
   @@unique([calibrationId, action])
   @@map("calibration_review_events")
+}
+
+model WorkspaceAuditEvent {
+  id              BigInt @id @default(autoincrement())
+  workspaceUnitId String? @map("workspace_unit_id") @db.Uuid
+  actorId         String @map("actor_id") @db.Uuid
+  actorName       String @map("actor_name")
+  eventKind       String @map("event_kind")
+  entityId        String? @map("entity_id") @db.Uuid
+  beforeValues    Json? @map("before_values") @db.JsonB
+  afterValues     Json? @map("after_values") @db.JsonB
+  details         Json @default("{}") @db.JsonB
+  occurredAt      DateTime @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  workspaceUnit   WorkspaceUnit? @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workspaceUnitId, id(sort: Desc)], map: "workspace_audit_events_unit_recent")
+  @@map("workspace_audit_events")
 }

@@ -83,7 +83,7 @@ export default async function InstrumentosPage({ searchParams }: Props) {
         </div>
         <div className="dashboard-heading-actions instrument-heading-actions">
           {canEdit && !scope && <Button variant="outline" render={<Link href="/instrumentos/importar" />}><Upload aria-hidden="true" /> Importar instrumentos</Button>}
-          {!errorMessage && <InstrumentExportButton report={inventoryReport} context={exportContext} />}
+          {!errorMessage && <InstrumentExportButton report={inventoryReport} context={exportContext} workspaceUnitId={scope?.id} />}
           {canEdit && <InstrumentFormDialog key={scope?.id ?? "personal"} mode="create" label="Novo instrumento" workspaceUnitId={scope?.id} />}
         </div>
       </div>
