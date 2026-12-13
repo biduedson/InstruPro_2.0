@@ -4,7 +4,6 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react
 import {
   Bell,
   ChevronDown,
-  ChevronRight,
   LogOut,
   Menu,
   Moon,
@@ -14,6 +13,8 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/app/_actions/sign-out";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { getCurrentPageLabel } from "@/components/layout/workspace-navigation";
 
 type Props = {
@@ -87,11 +88,15 @@ export function WorkspaceHeader({ email, roleLabel, onOpenMenu }: Props) {
         >
           <Menu aria-hidden="true" />
         </Button>
-        <span className="max-md:hidden">Workspace</span>
-        <ChevronRight className="size-3.5 shrink-0 max-md:hidden" aria-hidden="true" />
-        <strong className="truncate font-bold text-foreground">
-          {getCurrentPageLabel(pathname)}
-        </strong>
+        <Breadcrumb aria-label="Localização no workspace" className="min-w-0">
+          <BreadcrumbList className="flex-nowrap gap-2.5 text-[13px] max-md:text-xs">
+            <BreadcrumbItem className="max-md:hidden">Workspace</BreadcrumbItem>
+            <BreadcrumbSeparator className="max-md:hidden" />
+            <BreadcrumbItem className="min-w-0">
+              <BreadcrumbPage className="truncate font-bold">{getCurrentPageLabel(pathname)}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
       </div>
 
       <div className="flex shrink-0 items-center gap-2.5 max-md:gap-1">
@@ -103,7 +108,7 @@ export function WorkspaceHeader({ email, roleLabel, onOpenMenu }: Props) {
             className="pointer-events-none absolute left-3 size-4 text-muted-foreground"
             aria-hidden="true"
           />
-          <input
+          <Input
             aria-label="Buscar instrumento"
             placeholder="Buscar instrumento ou TAG..."
             value={search}
