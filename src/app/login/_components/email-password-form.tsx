@@ -16,9 +16,10 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 type Props = {
   onSwitchToSignUp: () => void;
+  returnPath: string;
 };
 
-export function EmailPasswordForm({ onSwitchToSignUp }: Props) {
+export function EmailPasswordForm({ onSwitchToSignUp, returnPath }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
   const [isLoading, setIsLoading] = useState(false);
@@ -42,7 +43,7 @@ export function EmailPasswordForm({ onSwitchToSignUp }: Props) {
         return;
       }
 
-      router.replace("/");
+      router.replace(returnPath);
       router.refresh();
     } catch {
       setErrorMessage("Could not sign in. Try again.");

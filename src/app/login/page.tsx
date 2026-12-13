@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { getInstrumentReturnPath } from "@/lib/instrument-path";
 import { LoginScreen } from "./_components/login-screen";
 
 const loginQuerySchema = z.object({
@@ -40,7 +41,8 @@ function hasLoginImage(fileName: string): boolean {
 export default async function LoginPage({
   searchParams,
 }: LoginPageProps) {
-  const query = loginQuerySchema.safeParse(await searchParams);
+  const params = await searchParams;
+  const query = loginQuerySchema.safeParse(params);
   const errorMessage = query.success
     ? query.data.error
       ? mapError(query.data.error)
@@ -50,6 +52,7 @@ export default async function LoginPage({
   return (
     <LoginScreen
       errorMessage={errorMessage}
+      returnPath={getInstrumentReturnPath(params.retorno) ?? "/"}
       hasDesktopImage={hasLoginImage("desktop.png")}
       hasMobileImage={hasLoginImage("mobile.png")}
     />

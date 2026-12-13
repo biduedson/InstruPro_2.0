@@ -49,7 +49,7 @@ export async function signUpWithEmail(
   }
 
   if (data.session) {
-    return { status: "success" };
+    return { status: "success", authenticated: true };
   }
 
   return {

@@ -20,9 +20,10 @@ type SignUpForm = z.infer<typeof signUpSchema>;
 
 type Props = {
   onSwitchToSignIn: () => void;
+  returnPath: string;
 };
 
-export function SignUpForm({ onSwitchToSignIn }: Props) {
+export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<SignUpForm>({
     email: "",
@@ -57,7 +58,7 @@ export function SignUpForm({ onSwitchToSignIn }: Props) {
       if (result.status === "error") {
         setErrorMessage(result.message);
       } else if (result.authenticated) {
-        router.replace("/");
+        router.replace(returnPath);
         router.refresh();
       } else if (result.message) {
         setSuccessMessage(result.message);
