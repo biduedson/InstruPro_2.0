@@ -204,6 +204,25 @@ services:
     networks:
       - internal_net
 
+  calibration-alert-worker:
+    build:
+      context: .
+      target: alert-worker
+    environment:
+      SUPABASE_INTERNAL_URL: http://kong:8000
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?Execute scripts/start-docker.ps1}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Configure NEXT_PUBLIC_SITE_URL in .env}
+      ALERT_EMAIL_RESEND_API_KEY: ${ALERT_EMAIL_RESEND_API_KEY:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+    depends_on:
+      kong:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - internal_net
+
 volumes:
   db_data:
     name: instrupro_20_db_data_v17

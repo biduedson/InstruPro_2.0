@@ -325,6 +325,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - O executor inicia o serviço, registra o relato e seleciona uma calibração liberada de sua autoria para o mesmo instrumento. Outro administrador pode aprovar ou devolver a ordem com justificativa.
 - Os anexos PDF, PNG e JPEG ficam disponíveis somente na unidade. A ordem conserva o histórico das ações e o vínculo com o certificado. Cancelamentos e aprovações encerram as alterações.
 
+## Etapa 9, item 2 — Alertas de vencimento
+
+- Em **Alertas → Configurar alertas da unidade**, o administrador ativa a caixa, escolhe a antecedência, a repetição e os destinatários de vencimento e escalonamento. O sistema usa a data operacional de São Paulo e preserva a classificação de vencimento do dashboard.
+- Cada pessoa consulta e marca como lidos seus próprios avisos. Em **Entregas da unidade**, o administrador acompanha fila, tentativas, falhas e respostas do provedor.
+- O e-mail é opcional e usa contas com endereço confirmado. O registro indica o aceite do provedor. As tentativas foram verificadas com respostas simuladas.
+
 ## Próximo bloco
 
-Iniciar a **Etapa 9, item 2**, com alertas configuráveis de vencimento, destinatários e registro de entregas. O intervalo adaptativo depende de política e validação estatística. A homologação física da Etapa 7 continua pendente.
+Iniciar a **Etapa 9, item 3**, com numeração, revisão, aprovação ou assinatura eletrônica e integridade do certificado. O intervalo adaptativo continua condicionado a política, dados suficientes e validação estatística. A homologação física da Etapa 7 continua pendente.

@@ -56,3 +56,9 @@ USER node
 EXPOSE 3000
 
 CMD ["node", "server.js"]
+
+FROM node:24-alpine AS alert-worker
+WORKDIR /app
+COPY scripts/calibration-alert-worker.mjs ./
+USER node
+CMD ["node", "calibration-alert-worker.mjs"]

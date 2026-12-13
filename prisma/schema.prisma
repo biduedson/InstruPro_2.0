@@ -23,6 +23,9 @@ model Profile {
   workOrderEvents WorkOrderEvent[]
   workOrderUploads WorkOrderAttachment[]
 
+  alertPolicies CalibrationAlertPolicy[]
+  alertDeliveries CalibrationAlertDelivery[]
+
   @@map("profiles")
 }
 
@@ -67,6 +70,8 @@ model Instrument {
   nonconformities InstrumentNonconformity[]
 
   workOrders WorkOrder[]
+
+  alertDeliveries CalibrationAlertDelivery[]
 
   @@map("instruments")
 }
@@ -378,6 +383,9 @@ model WorkspaceUnit {
   @@unique([organizationId, name])
   workOrders WorkOrder[]
 
+  alertPolicy CalibrationAlertPolicy?
+  alertDeliveries CalibrationAlertDelivery[]
+
   @@map("workspace_units")
 }
 
@@ -539,4 +547,52 @@ model WorkOrderAttachment {
 
   @@index([workOrderId, createdAt], map: "work_order_attachments_by_order")
   @@map("work_order_attachments")
+}
+
+model CalibrationAlertPolicy {
+  workspaceUnitId String @id @map("workspace_unit_id") @db.Uuid
+  enabled         Boolean @default(false)
+  emailEnabled    Boolean @default(false) @map("email_enabled")
+  leadDays        Int @default(30) @map("lead_days")
+  repeatDays      Int @default(7) @map("repeat_days")
+  escalationDays  Int @default(7) @map("escalation_days")
+  recipients      String[] @default([]) @db.Uuid
+  escalations     String[] @default([]) @db.Uuid
+  version         Int @default(1)
+  updatedAt       DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String @map("updated_by") @db.Uuid
+  workspaceUnit   WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  editor          Profile @relation(fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("calibration_alert_policies")
+}
+
+model CalibrationAlertDelivery {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceUnitId String @map("workspace_unit_id") @db.Uuid
+  instrumentId    String? @map("instrument_id") @db.Uuid
+  instrumentTag   String @map("instrument_tag")
+  recipientId     String @map("recipient_id") @db.Uuid
+  recipientLabel  String @map("recipient_label")
+  channel         String
+  stage           String
+  dueOn           DateTime @map("due_on") @db.Date
+  alertOn         DateTime @map("alert_on") @db.Date
+  state           String
+  attempts        Int @default(0)
+  nextAttemptAt   DateTime @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  deliveredAt     DateTime? @map("delivered_at") @db.Timestamptz(6)
+  readAt          DateTime? @map("read_at") @db.Timestamptz(6)
+  claimToken      String? @map("claim_token") @db.Uuid
+  providerReceipt String? @map("provider_receipt")
+  failureCode     String? @map("failure_code")
+  workspaceUnit   WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument      Instrument? @relation(fields: [instrumentId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  recipient       Profile @relation(fields: [recipientId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  // The inbox and the queue use partial indexes.
+  @@unique([instrumentId, recipientId, channel, stage, dueOn, alertOn], map: "calibration_alert_delivery_unique")
+  @@index([workspaceUnitId, alertOn(sort: Desc), id], map: "calibration_alert_unit_history")
+  @@map("calibration_alert_deliveries")
 }
