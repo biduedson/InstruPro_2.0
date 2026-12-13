@@ -127,6 +127,17 @@ function calibrationSections(records: HistoricalCalibration[]): ReportSection[] 
   ];
 }
 
+export function buildMonthlyPlanningReport(instruments: Instrument[], month: string, today: string): ReportDefinition {
+  return {
+    title: "Calendário de calibrações",
+    filename: "planejamento-calibracoes",
+    description: "Vencimentos previstos dos instrumentos no mês selecionado.",
+    filters: "Mês: " + month,
+    summary: statusSummary(instruments, today),
+    sections: inventorySections(instruments, today),
+  };
+}
+
 export function buildReportDefinitions(instruments: Instrument[], sourceRecords: CalibrationRecord[], today: string): ReportDefinition[] {
   const records = readHistoricalCalibrations(sourceRecords);
   const calibrationSummary = [

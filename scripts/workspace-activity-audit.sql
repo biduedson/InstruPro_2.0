@@ -51,6 +51,7 @@ BEGIN
   END IF;
   PERFORM public.access_audited_calibration_certificate(calibration_key, unit_key, 'print');
   PERFORM public.record_audited_report_export(unit_key, 'inventario-instrumentos', 'xlsx');
+  PERFORM public.record_audited_report_export(unit_key, 'planejamento-calibracoes', 'pdf');
   PERFORM public.record_audited_report_export(NULL, 'indicadores-mensais', 'pdf');
   IF EXISTS (SELECT FROM public.workspace_audit_events WHERE workspace_unit_id = unit_key)
     OR (SELECT count(*) FROM public.workspace_audit_events WHERE workspace_unit_id IS NULL AND event_kind = 'report_export_prepared') <> 1 THEN
@@ -81,6 +82,12 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
+  BEGIN
+    PERFORM public.record_audited_report_export(unit_key, 'planejamento-calibracoes', 'pdf');
+    RAISE EXCEPTION 'An outsider could export unit planning data';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
   PERFORM set_config('request.jwt.claim.sub', auditor_id::text, true);
   IF EXISTS (SELECT FROM public.workspace_audit_events WHERE workspace_unit_id = unit_key) THEN
     RAISE EXCEPTION 'A pending invitation granted audit access';
@@ -91,6 +98,8 @@ BEGIN
     OR (SELECT count(*) FROM public.workspace_audit_events WHERE event_kind = 'calibration_certificate_opened' AND entity_id = calibration_key) <> 1
     OR NOT EXISTS (SELECT FROM public.workspace_audit_events WHERE event_kind = 'report_export_prepared'
       AND actor_id = operator_id AND details = '{"report":"inventario-instrumentos","format":"xlsx"}')
+    OR NOT EXISTS (SELECT FROM public.workspace_audit_events WHERE event_kind = 'report_export_prepared'
+      AND workspace_unit_id = unit_key AND actor_id = operator_id AND details = '{"report":"planejamento-calibracoes","format":"pdf"}')
     OR NOT EXISTS (SELECT FROM public.workspace_audit_events WHERE event_kind = 'instrument_critical_change'
       AND entity_id = instrument_key AND details->'changes' = '[{"field":"tolerance","before":1,"after":2}]') THEN
     RAISE EXCEPTION 'Audit attribution, data minimization, or isolation failed';

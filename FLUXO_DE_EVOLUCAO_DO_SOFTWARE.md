@@ -313,6 +313,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Reincidência indica duas ou mais ocorrências no mesmo instrumento no período, inclusive as encerradas. A deriva mostra a maior variação do erro médio por ponto e ciclo entre calibrações liberadas consecutivas e comparáveis, com links para os certificados.
 - A deriva usa o As Found atual e o As Left anterior quando disponível. A tela também pode comparar com a calibração imediatamente anterior ao início do período. O indicador serve para análise e o intervalo de calibração continua definido pela política vigente.
 
+## Etapa 9, item 1 — Calendário de planejamento
+
+- Em **Planejamento → Calendário**, escolha o inventário pessoal ou uma unidade autorizada. Use os filtros de área, criticidade, situação, variável e busca e navegue pelos meses.
+- Cada vencimento abre a ficha do instrumento. A visão **Lista** mantém o cronograma completo, incluindo instrumentos sem data. PDF e Excel do calendário seguem o mês e os filtros exibidos.
+- As duas visões usam a regra de situação do dashboard e a data operacional de São Paulo.
+
 ## Próximo bloco
 
-Iniciar a **Etapa 9, item 1**, com o calendário de planejamento por unidade, criticidade e área. Depois, implementar o fluxo de ordens de serviço. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 9, item 1**, com ordens de serviço, responsáveis, prazos, aprovação e vínculo com a calibração. A homologação física da Etapa 7 continua pendente.

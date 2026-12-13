@@ -1,97 +1,115 @@
-import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Building2, CalendarDays, List, UserRound } from "lucide-react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { getOperationalDate } from "@/lib/operational-date";
+import { getUserProfile, isWorkspaceReadOnly } from "@/lib/profile";
 import { getInstruments } from "../instrumentos/_lib/instrument-data";
-import { getCalibrationStatus } from "@/types/calibration";
+import { getInstrumentScopes } from "../instrumentos/_lib/instrument-scopes";
 import { InstrumentFormDialog } from "../instrumentos/_components/instrument-form-dialog";
 import { InstrumentExportButton } from "../instrumentos/_components/instrument-export-button";
 import { InstrumentList } from "../instrumentos/_components/instrument-list";
-import { InstrumentSearchForm } from "../instrumentos/_components/instrument-search-form";
-import { getUserProfile } from "@/lib/profile";
-import { buildReportDefinitions } from "../relatorios/_lib/report-model";
+import { buildReportDefinitions, buildMonthlyPlanningReport } from "../relatorios/_lib/report-model";
+import { PlanningCalendarView } from "./_components/planning-calendar-view";
+import { PlanningFilters } from "./_components/planning-filters";
+import { buildPlanningCalendar, filterPlanningInstruments, parsePlanningParams, planningHref, shiftPlanningMonth } from "./_lib/planning-calendar";
 
 export const metadata: Metadata = {
   title: "Planejamento | CalibSys",
   description: "Planejamento e acompanhamento dos vencimentos de calibração.",
 };
 
-type SearchParams = {
-  q?: string;
-  variable?: string;
-  status?: string;
-  area?: string;
-};
-
-type Props = {
-  searchParams: Promise<SearchParams>;
-};
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function PlanejamentoPage({ searchParams }: Props) {
-  const params = await searchParams;
-  const [{ instruments, errorMessage }, profile] = await Promise.all([
-    getInstruments(),
-    getUserProfile(),
-  ]);
+  const [query, scopes, profile] = await Promise.all([searchParams, getInstrumentScopes(), getUserProfile()]);
+  const requested = z.uuid().optional().safeParse(query.unidade);
+  if (!requested.success) notFound();
+  const scope = scopes?.find((unit) => unit.id === requested.data);
+  if (requested.data && scopes && !scope) notFound();
+  const unitId = scope?.id;
+  const canEdit = scope?.canEdit ?? (!requested.data && !!profile && !isWorkspaceReadOnly(profile.role));
+  const { instruments, errorMessage } = requested.data && !scope
+    ? { instruments: [], errorMessage: "Não foi possível consultar o inventário da unidade." }
+    : await getInstruments({ workspaceUnitId: unitId, all: true });
+
   const today = getOperationalDate();
-  const query = params.q?.trim().toLocaleLowerCase("pt-BR") ?? "";
-  const variable = params.variable ?? "Todas";
-  const status = params.status ?? "Todas";
-  const area = params.area ?? "Todas";
+  const params = parsePlanningParams(query, today);
   const areas = [...new Set(instruments.map((item) => item.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const filtered = instruments
-    .filter((item) => {
-      const matchesQuery = !query || [item.tag, item.description, item.manufacturer, item.location, item.area]
-        .some((value) => value.toLocaleLowerCase("pt-BR").includes(query));
-      const matchesVariable = variable === "Todas" || item.variable === variable;
-      const matchesStatus = status === "Todas" || getCalibrationStatus(item, today) === status;
-      const matchesArea = area === "Todas" || item.area === area;
-      return matchesQuery && matchesVariable && matchesStatus && matchesArea;
-    })
-    .sort((left, right) =>
-      (left.next_calibration ?? "9999").localeCompare(right.next_calibration ?? "9999"),
-    );
+  const filtered = filterPlanningInstruments(instruments, params, today);
+  const calendar = params.visao === "calendario" ? buildPlanningCalendar(filtered, params.mes) : null;
+  const listHref = planningHref({ ...params, visao: "lista" }, unitId);
+  const calendarHref = planningHref({ ...params, visao: "calendario" }, unitId);
+  const previous = shiftPlanningMonth(params.mes, -1);
+  const next = shiftPlanningMonth(params.mes, 1);
   const exportContext = {
-    company: profile?.company || "CalibSys",
+    company: scope?.company || profile?.company || "CalibSys",
     author: profile?.display_name || profile?.email || "Workspace autenticado",
     referenceDate: today,
     generatedAt: new Date(),
   };
+  const report = calendar
+    ? buildMonthlyPlanningReport(calendar.scheduled, params.mes, today)
+    : buildReportDefinitions(filtered, [], today)[4];
   const planningReport = {
-    ...buildReportDefinitions(filtered, [], today)[4],
+    ...report,
     filters: [
-      query ? `Busca: ${params.q}` : "",
-      variable !== "Todas" ? `Variável: ${variable}` : "",
-      status !== "Todas" ? `Situação: ${status}` : "",
-      area !== "Todas" ? `Área: ${area}` : "",
-    ].filter(Boolean).join(" · ") || "Todos os instrumentos",
+      report.filters,
+      scope ? "Unidade: " + scope.name : "Inventário pessoal",
+      params.q && "Busca: " + params.q,
+      params.variable && "Variável: " + params.variable,
+      params.status && "Situação: " + params.status,
+      params.area && "Área: " + params.area,
+      params.criticality && (params.criticality === "sem" ? "Sem criticidade" : "Criticidade: " + params.criticality),
+    ].filter(Boolean).join(" · "),
   };
 
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Planejamento de calibrações</h1>
-          <p className="dashboard-subtitle">Priorize vencimentos e mantenha seu plano em dia.</p>
+          <p className="dashboard-subtitle">Acompanhe os vencimentos por mês ou consulte a lista completa.</p>
         </div>
         <div className="dashboard-heading-actions instrument-heading-actions">
-          <InstrumentExportButton report={planningReport} context={exportContext} />
-          <InstrumentFormDialog mode="create" label="Novo instrumento" />
+          {!errorMessage && <InstrumentExportButton report={planningReport} context={exportContext} workspaceUnitId={unitId} />}
+          {canEdit && <InstrumentFormDialog key={unitId ?? "personal"} mode="create" label="Novo instrumento" workspaceUnitId={unitId} />}
         </div>
       </div>
-
-      <InstrumentSearchForm
-        initialQuery={params.q ?? ""}
-        initialVariable={variable}
-        initialStatus={status}
-        initialArea={area}
-        areas={areas}
-      />
-
-      {errorMessage ? (
-        <div className="dashboard-empty" role="alert">{errorMessage}</div>
-      ) : (
-        <InstrumentList today={today} instruments={filtered} planning totalCount={instruments.length} />
-      )}
+      {!!scopes?.length && <nav className="flex flex-wrap gap-2" aria-label="Inventário do planejamento">
+        <Button variant={!requested.data ? "secondary" : "outline"}
+          render={<Link href={planningHref({ ...params, area: unitId ? "" : params.area })}
+            aria-current={!requested.data ? "page" : undefined} />}>
+          <UserRound aria-hidden="true" /> Pessoal
+        </Button>
+        {scopes.map((unit) => <Button key={unit.id} variant={unit.id === unitId ? "secondary" : "outline"}
+          render={<Link href={planningHref({ ...params, area: unit.id === unitId ? params.area : "" }, unit.id)}
+            aria-current={unit.id === unitId ? "page" : undefined} />}>
+          <Building2 aria-hidden="true" /> {unit.company} · {unit.name}
+        </Button>)}
+      </nav>}
+      <nav className="flex flex-wrap gap-2" aria-label="Visão do planejamento">
+        <Button variant={calendar ? "secondary" : "outline"}
+          render={<Link href={calendarHref} aria-current={calendar ? "page" : undefined} />}>
+          <CalendarDays aria-hidden="true" /> Calendário
+        </Button>
+        <Button variant={calendar ? "outline" : "secondary"}
+          render={<Link href={listHref} aria-current={calendar ? undefined : "page"} />}>
+          <List aria-hidden="true" /> Lista
+        </Button>
+      </nav>
+      <PlanningFilters key={planningHref(params, unitId)} params={params} areas={areas} unitId={unitId}
+        resetHref={planningHref(parsePlanningParams({ visao: params.visao, mes: params.mes }, today), unitId)} />
+      {errorMessage ? <div className="dashboard-empty" role="alert">{errorMessage}</div>
+        : calendar ? <PlanningCalendarView calendar={calendar} month={params.mes} today={today}
+          previousHref={previous ? planningHref({ ...params, mes: previous }, unitId) : null}
+          nextHref={next ? planningHref({ ...params, mes: next }, unitId) : null}
+          todayHref={planningHref({ ...params, mes: today.slice(0, 7) }, unitId)}
+          listHref={listHref} />
+        : <InstrumentList today={today} instruments={filtered} planning totalCount={instruments.length}
+          canEdit={canEdit} workspaceUnitId={unitId} />}
     </div>
   );
 }

@@ -165,6 +165,8 @@ export async function createCalibration(identity: unknown, input: unknown): Prom
     return { status: "error", message: "O registro recebido do banco está inválido." };
   }
 
+  if (record.data.review_state === "released") revalidatePath("/planejamento");
+
   if (parsed.data.workspace_unit_id && record.data.review_state === "released" && record.data.result === "Reprovado") {
     revalidatePath("/instrumentos");
     revalidatePath("/nao-conformidades");
