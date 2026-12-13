@@ -356,6 +356,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - O teste com duas organizações e três unidades confirmou papéis por unidade, tags iguais com identidades distintas, permissões de leitura e revogação. A transferência explícita preserva o identificador, a próxima data e o histórico no novo escopo.
 - Para abrir o QR em outro aparelho, configure a URL do CalibSys para o endereço HTTPS acessível nesse aparelho. O ambiente local continua com a URL de desenvolvimento configurada.
 
+## Etapa 10, item 2 — API de integrações v1
+
+- Em **Integrações**, um administrador gera e revoga credenciais de uma unidade e escolhe as permissões de leitura. O segredo aparece apenas na emissão.
+- A API v1 consulta instrumentos, calibrações liberadas e ordens de serviço. O escopo vem da credencial, e as respostas usam campos definidos por recurso e páginas de até 100 registros.
+- O limite é de 60 chamadas por minuto e por credencial. A tela registra os resultados das chamadas, e o manual orienta a retomar a leitura pelo cursor. [Manual da API](docs/API_INTEGRACOES.md)
+
 ## Próximo bloco
 
-Continuar a **Etapa 10, item 2**, com a API autenticada e versionada para integrações, escopos, limites e registro de operações. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 10, item 3**, com o modo offline, estado pendente, sincronização idempotente e revalidação das permissões ao reconectar. A homologação física da Etapa 7 continua pendente.

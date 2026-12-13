@@ -17,6 +17,7 @@ const eventLabels: Record<WorkspaceAuditEvent["event_kind"], string> = {
   calibration_certificate_print_requested: "Impressão de certificado solicitada",
   calibration_certificate_signed: "Revisão de certificado assinada",
   calibration_certificate_verification_changed: "Consulta pública de certificado alterada",
+  integration_credential_changed: "Credencial de integração alterada",
   reference_pdf_download_requested: "Download de PDF de referência solicitado",
   report_export_prepared: "Exportação de relatório preparada",
   report_print_requested: "Impressão de relatório solicitada",

@@ -17,7 +17,8 @@ export async function updateSupabaseSession(
       pathname === publicPath || pathname.startsWith(`${publicPath}/`),
   );
 
-  if (isPublicPath) {
+  // The integration handlers authenticate their own bearer credentials.
+  if (isPublicPath || pathname.startsWith("/api/v1/integracoes/")) {
     return NextResponse.next({ request });
   }
 

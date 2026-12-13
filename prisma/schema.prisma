@@ -31,6 +31,8 @@ model Profile {
   publishedCertificateLinks CalibrationCertificateVerificationLink[] @relation("PublishedCertificateVerification")
   revokedCertificateLinks CalibrationCertificateVerificationLink[] @relation("RevokedCertificateVerification")
 
+  integrationCredentials IntegrationCredential[]
+
   @@map("profiles")
 }
 
@@ -77,6 +79,8 @@ model Instrument {
   workOrders WorkOrder[]
 
   alertDeliveries CalibrationAlertDelivery[]
+
+  @@index([workspaceUnitId, id], map: "instruments_integration_page")
 
   @@map("instruments")
 }
@@ -393,6 +397,8 @@ model WorkspaceUnit {
   alertPolicy CalibrationAlertPolicy?
   alertDeliveries CalibrationAlertDelivery[]
 
+  integrationCredentials IntegrationCredential[]
+
   @@map("workspace_units")
 }
 
@@ -520,6 +526,8 @@ model WorkOrder {
 
   // An active calibration link is unique via a partial index.
   @@index([workspaceUnitId, number(sort: Desc)], map: "work_orders_by_unit")
+  @@index([workspaceUnitId, id], map: "work_orders_integration_page")
+
   @@map("work_orders")
 }
 
@@ -634,4 +642,40 @@ model CalibrationCertificateVerificationLink {
 
   // A partial index permits only one active link per edition.
   @@map("calibration_certificate_verification_links")
+}
+
+model IntegrationCredential {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unitId      String    @map("workspace_unit_id") @db.Uuid
+  label       String
+  tokenHash   Bytes     @unique @map("token_hash")
+  scopes      String[]
+  createdBy   String    @map("created_by") @db.Uuid
+  createdAt   DateTime  @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+  quotaWindow DateTime? @map("quota_window") @db.Timestamptz(6)
+  windowCount Int       @default(0) @map("window_count")
+  unit        WorkspaceUnit @relation(fields: [unitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator     Profile @relation(fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  requests    IntegrationRequest[]
+
+  @@unique([id, unitId])
+  @@index([unitId, createdAt(sort: Desc)], map: "integration_credentials_unit")
+  @@map("integration_credentials")
+}
+
+model IntegrationRequest {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  unitId          String   @map("workspace_unit_id") @db.Uuid
+  credentialId    String   @map("credential_id") @db.Uuid
+  resource        String
+  status          Int
+  recordsReturned Int      @default(0) @map("records_returned")
+  requestedAt     DateTime @default(dbgenerated("clock_timestamp()")) @map("requested_at") @db.Timestamptz(6)
+  credential      IntegrationCredential @relation(fields: [credentialId, unitId], references: [id, unitId], onDelete: NoAction, onUpdate: NoAction, map: "integration_requests_credential_fkey")
+
+  // Rate-limit lookups also use a partial index.
+  @@index([unitId, requestedAt(sort: Desc), id], map: "integration_requests_unit")
+  @@map("integration_requests")
 }
