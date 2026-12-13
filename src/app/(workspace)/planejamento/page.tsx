@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, CalendarDays, List, UserRound } from "lucide-react";
+import { Building2, CalendarDays, List, ListChecks, UserRound } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { getOperationalDate } from "@/lib/operational-date";
@@ -74,6 +74,9 @@ export default async function PlanejamentoPage({ searchParams }: Props) {
           <p className="dashboard-subtitle">Acompanhe os vencimentos por mês ou consulte a lista completa.</p>
         </div>
         <div className="dashboard-heading-actions instrument-heading-actions">
+          <Button variant="outline" render={<Link href={unitId ? "/ordens-servico?unidade=" + unitId : "/ordens-servico"} />}>
+            <ListChecks aria-hidden="true" /> Ordens de serviço
+          </Button>
           {!errorMessage && <InstrumentExportButton report={planningReport} context={exportContext} workspaceUnitId={unitId} />}
           {canEdit && <InstrumentFormDialog key={unitId ?? "personal"} mode="create" label="Novo instrumento" workspaceUnitId={unitId} />}
         </div>

@@ -18,6 +18,11 @@ model Profile {
   unitMemberships WorkspaceUnitMember[]   @relation("UnitMember")
   unitInvitations WorkspaceUnitMember[]   @relation("UnitInviter")
 
+  requestedWorkOrders WorkOrder[] @relation("WorkOrderRequester")
+  assignedWorkOrders WorkOrder[] @relation("WorkOrderExecutor")
+  workOrderEvents WorkOrderEvent[]
+  workOrderUploads WorkOrderAttachment[]
+
   @@map("profiles")
 }
 
@@ -60,6 +65,8 @@ model Instrument {
   @@unique([id, userId], map: "instruments_id_user_id_key")
   @@index([userId], map: "instruments_user")
   nonconformities InstrumentNonconformity[]
+
+  workOrders WorkOrder[]
 
   @@map("instruments")
 }
@@ -143,6 +150,9 @@ model Calibration {
   @@index([instrumentId, userId, executionDate(sort: Desc)], map: "calibrations_instrument_execution_date")
   @@index([workspaceUnitId, executionDate(sort: Desc)], map: "calibrations_unit_execution_date")
   @@index([instrumentId, executionDate(sort: Desc)], map: "calibrations_instrument_date")
+  workOrders WorkOrder[]
+  workOrderEvents WorkOrderEvent[]
+
   @@map("calibrations")
 }
 
@@ -366,6 +376,8 @@ model WorkspaceUnit {
   nonconformities InstrumentNonconformity[]
 
   @@unique([organizationId, name])
+  workOrders WorkOrder[]
+
   @@map("workspace_units")
 }
 
@@ -463,4 +475,68 @@ model InstrumentNonconformity {
 
   @@index([workspaceUnitId, openedAt(sort: Desc)], map: "instrument_nonconformities_unit_recent")
   @@map("instrument_nonconformities")
+}
+
+model WorkOrder {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number          BigInt      @unique @default(autoincrement())
+  workspaceUnitId String     @map("workspace_unit_id") @db.Uuid
+  instrumentId    String      @map("instrument_id") @db.Uuid
+  instrumentTag   String      @map("instrument_tag")
+  requesterId     String      @map("requester_id") @db.Uuid
+  requesterName   String      @map("requester_name")
+  executorId      String?     @map("executor_id") @db.Uuid
+  executorName    String?     @map("executor_name")
+  title           String
+  description     String
+  priority        String
+  dueOn           DateTime    @map("due_on") @db.Date
+  state           String      @default("open")
+  calibrationId   String?     @map("calibration_id") @db.Uuid
+  version         Int         @default(1)
+  createdAt       DateTime    @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  workspaceUnit   WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument      Instrument  @relation(fields: [instrumentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  requester       Profile     @relation("WorkOrderRequester", fields: [requesterId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  executor        Profile?    @relation("WorkOrderExecutor", fields: [executorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  calibration     Calibration? @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  events          WorkOrderEvent[]
+  attachments     WorkOrderAttachment[]
+
+  // An active calibration link is unique via a partial index.
+  @@index([workspaceUnitId, number(sort: Desc)], map: "work_orders_by_unit")
+  @@map("work_orders")
+}
+
+model WorkOrderEvent {
+  id              BigInt    @id @default(autoincrement())
+  workOrderId     String    @map("work_order_id") @db.Uuid
+  actorId         String    @map("actor_id") @db.Uuid
+  actorName       String    @map("actor_name")
+  action          String
+  note            String    @default("")
+  calibrationId   String?   @map("calibration_id") @db.Uuid
+  occurredAt      DateTime  @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  workOrder       WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actor           Profile   @relation(fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  calibration     Calibration? @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workOrderId, id(sort: Desc)], map: "work_order_events_by_order")
+  @@map("work_order_events")
+}
+
+model WorkOrderAttachment {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workOrderId String    @map("work_order_id") @db.Uuid
+  uploadedBy  String    @map("uploaded_by") @db.Uuid
+  fileName    String    @map("file_name")
+  mimeType    String    @map("mime_type")
+  content     Bytes
+  sizeBytes   Int       @default(dbgenerated("octet_length(content)")) @map("size_bytes")
+  createdAt   DateTime  @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  uploader    Profile   @relation(fields: [uploadedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workOrderId, createdAt], map: "work_order_attachments_by_order")
+  @@map("work_order_attachments")
 }

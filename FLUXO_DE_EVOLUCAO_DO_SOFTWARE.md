@@ -319,6 +319,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Cada vencimento abre a ficha do instrumento. A visão **Lista** mantém o cronograma completo, incluindo instrumentos sem data. PDF e Excel do calendário seguem o mês e os filtros exibidos.
 - As duas visões usam a regra de situação do dashboard e a data operacional de São Paulo.
 
+## Etapa 9, item 1 — Ordens de serviço
+
+- Em **Planejamento → Ordens de serviço**, selecione a unidade e abra uma ordem com instrumento, prioridade e prazo. O administrador atribui um executor com vínculo ativo.
+- O executor inicia o serviço, registra o relato e seleciona uma calibração liberada de sua autoria para o mesmo instrumento. Outro administrador pode aprovar ou devolver a ordem com justificativa.
+- Os anexos PDF, PNG e JPEG ficam disponíveis somente na unidade. A ordem conserva o histórico das ações e o vínculo com o certificado. Cancelamentos e aprovações encerram as alterações.
+
 ## Próximo bloco
 
-Continuar a **Etapa 9, item 1**, com ordens de serviço, responsáveis, prazos, aprovação e vínculo com a calibração. A homologação física da Etapa 7 continua pendente.
+Iniciar a **Etapa 9, item 2**, com alertas configuráveis de vencimento, destinatários e registro de entregas. O intervalo adaptativo depende de política e validação estatística. A homologação física da Etapa 7 continua pendente.
