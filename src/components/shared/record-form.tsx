@@ -3,6 +3,11 @@
 import { Save } from "lucide-react";
 import { startTransition, useActionState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 export type RecordFormResult = { status: "success" | "error"; message: string } | null;
 
 export type RecordFormField = {
@@ -23,8 +28,6 @@ type Props = {
   children?: ReactNode;
 };
 
-const style = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring";
-
 export function RecordForm({ fields, action, submitLabel, idPrefix, children }: Props) {
   const [feedback, submit, pending] = useActionState(action, null);
   return (
@@ -33,30 +36,32 @@ export function RecordForm({ fields, action, submitLabel, idPrefix, children }: 
       const data = new FormData(event.currentTarget);
       startTransition(() => submit(data));
     }} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <FieldGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((field) => {
           const id = `${idPrefix}-${field.name}`;
           const props = {
             id, name: field.name, required: !field.optional,
-            defaultValue: field.value ?? "", className: style,
+            defaultValue: field.value ?? "",
           };
           return (
-            <div key={field.name} className="space-y-1.5">
-              <label htmlFor={id} className="text-sm font-medium">{field.label}</label>
+            <Field key={field.name}>
+              <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
               {field.options ? (
-                <select {...props}>{field.options.map((option) => <option key={option}>{option}</option>)}</select>
+                <NativeSelect {...props} className="w-full [&>select]:h-10">{field.options.map((option) => <NativeSelectOption key={option}>{option}</NativeSelectOption>)}</NativeSelect>
               ) : field.type === "textarea" ? (
-                <textarea {...props} rows={3} maxLength={field.maxLength} />
+                <Textarea {...props} rows={3} maxLength={field.maxLength} />
               ) : (
-                <input {...props} type={field.type ?? "text"} maxLength={field.maxLength}
+                <Input {...props} className="h-10" type={field.type ?? "text"} maxLength={field.maxLength}
                   step={field.type === "number" ? "any" : undefined} />
               )}
-            </div>
+            </Field>
           );
         })}
-      </div>
+      </FieldGroup>
       {children}
-      {feedback && <p role={feedback.status === "error" ? "alert" : "status"} className="text-sm">{feedback.message}</p>}
+      {feedback && <Alert variant={feedback.status === "error" ? "destructive" : "default"} role={feedback.status === "error" ? "alert" : "status"}>
+        <AlertDescription>{feedback.message}</AlertDescription>
+      </Alert>}
       <Button type="submit" disabled={pending}><Save aria-hidden="true" />{pending ? "Salvando…" : submitLabel}</Button>
     </form>
   );

@@ -1,3 +1,5 @@
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+
 type Field<Key extends string> = { key: Key; label: string; required: boolean };
 type Mapping<Key extends string> = Partial<Record<Key, number>>;
 
@@ -16,16 +18,16 @@ export function ImportColumnMapping<Key extends string>({ fields, headers, mappi
     return columns.map(({ key, label, required }) => (
       <label key={key} className="space-y-1 text-sm font-medium">
         <span className="block">{label}{required ? " *" : ""}</span>
-        <select value={mapping[key] ?? ""} className="w-full rounded-md border border-border bg-background px-2 py-2 text-sm"
+        <NativeSelect value={mapping[key] ?? ""} className="w-full [&>select]:h-10"
           onChange={(event) => {
             const next = { ...mapping };
             if (event.target.value === "") delete next[key];
             else next[key] = Number(event.target.value);
             onChange(next);
           }}>
-          <option value="">{required ? "Selecione a coluna" : "Ignorar campo"}</option>
-          {headers.map((header, index) => <option key={index} value={index}>{index + 1} · {header || "Sem título"}</option>)}
-        </select>
+          <NativeSelectOption value="">{required ? "Selecione a coluna" : "Ignorar campo"}</NativeSelectOption>
+          {headers.map((header, index) => <NativeSelectOption key={index} value={index}>{index + 1} · {header || "Sem título"}</NativeSelectOption>)}
+        </NativeSelect>
       </label>
     ));
   }
