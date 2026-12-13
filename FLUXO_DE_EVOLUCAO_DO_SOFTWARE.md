@@ -372,6 +372,11 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - O agente Windows consulta pressão do CPG2500 pela porta COM e pode gerar um CSV para a prévia de medições do rascunho. O diagnóstico simulado identifica a origem e só imprime JSON.
 - O empacotador lê a versão do Git e assina o manifesto. O gerenciador confere o emissor e os arquivos, instala por usuário e permite voltar à versão anterior. [Manual do agente](docs/DEVICE_BRIDGE.md)
 
-## Próximo bloco
+## Etapa 10, item 5 — Piloto técnico e recuperação
 
-Continuar a **Etapa 10, item 5**, com o piloto operacional e os ensaios de backup, restauração e retorno de versão. O pacote oficial depende da chave de distribuição. A homologação com hardware das Etapas 7 e 10 segue pendente.
+- Em dois PostgreSQL 17 descartáveis, o backup recuperou calibrações, revisões de certificado, anexo, auditoria e recibos offline. O ensaio simulou a perda da origem e confirmou que uma gravação posterior fica fora do ponto restaurado.
+- O roteiro cobre cópias, retenção, retorno de versão e o checklist de aceite técnico. [Piloto e recuperação](docs/PILOTO_OPERACIONAL.md)
+
+## Próximo marco
+
+Homologar o piloto com dados e equipamento autorizados, confirmar os prazos de retenção e validar o retorno da aplicação em homologação. A publicação do agente depende da chave de distribuição.

@@ -90,6 +90,10 @@ npm run build
 
 O [manual do agente Windows](docs/DEVICE_BRIDGE.md) explica como instalar, testar, atualizar e capturar uma leitura serial do CPG2500.
 
+## Piloto e recuperação
+
+O [roteiro do piloto](docs/PILOTO_OPERACIONAL.md) descreve como reproduzir o ensaio de restauração e preparar o aceite operacional.
+
 ## Prisma e banco de dados
 
 O schema Prisma representa `profiles`, `instruments` e `calibrations`. A
