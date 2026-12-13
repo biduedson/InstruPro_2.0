@@ -25,6 +25,7 @@ const profileSchema = z.object({
 });
 
 export type AuthenticatedProfile = z.infer<typeof profileSchema> & {
+  id: string;
   email: string;
 };
 
@@ -63,7 +64,7 @@ async function ensureProfile(user: User): Promise<AuthenticatedProfile | null> {
   const parsedExisting = profileSchema.safeParse(existing.data);
 
   if (parsedExisting.success) {
-    return { ...parsedExisting.data, email: user.email ?? "" };
+    return { ...parsedExisting.data, id: user.id, email: user.email ?? "" };
   }
 
   const insert = await supabase
@@ -85,5 +86,5 @@ async function ensureProfile(user: User): Promise<AuthenticatedProfile | null> {
     throw new Error("Perfil criado está inválido.");
   }
 
-  return { ...parsedInsert.data, email: user.email ?? "" };
+  return { ...parsedInsert.data, id: user.id, email: user.email ?? "" };
 }

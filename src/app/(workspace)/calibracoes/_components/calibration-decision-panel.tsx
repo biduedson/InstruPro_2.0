@@ -12,6 +12,7 @@ type Props = {
   tolerance: number;
   job: "save" | "open" | "finalize" | "import" | null;
   onSaveDraft: () => void;
+  online: boolean;
   saved: CalibrationRecord | null;
   onReset: () => void;
 };
@@ -21,6 +22,7 @@ export function CalibrationDecisionPanel({
   tolerance,
   job,
   onSaveDraft,
+  online,
   saved,
   onReset,
 }: Props) {
@@ -48,11 +50,11 @@ export function CalibrationDecisionPanel({
         </div>
       )}
       <div className="mt-5 flex flex-wrap gap-2">
-        {!saved && <Button type="button" variant="outline" onClick={onSaveDraft} disabled={job !== null}>
+        {!saved && <Button type="button" variant="outline" onClick={onSaveDraft} disabled={!online || job !== null}>
           <Save aria-hidden="true" />
           {job === "save" ? "Salvando…" : "Salvar rascunho"}
         </Button>}
-        <Button type="submit" disabled={job !== null || !preview || Boolean(saved)}>
+        <Button type="submit" disabled={!online || job !== null || !preview || Boolean(saved)}>
           <Check aria-hidden="true" />
           {job === "finalize" ? "Concluindo…" : "Concluir calibração"}
         </Button>

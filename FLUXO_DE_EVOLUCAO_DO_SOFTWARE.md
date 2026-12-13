@@ -362,6 +362,11 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - A API v1 consulta instrumentos, calibrações liberadas e ordens de serviço. O escopo vem da credencial, e as respostas usam campos definidos por recurso e páginas de até 100 registros.
 - O limite é de 60 chamadas por minuto e por credencial. A tela registra os resultados das chamadas, e o manual orienta a retomar a leitura pelo cursor. [Manual da API](docs/API_INTEGRACOES.md)
 
+## Etapa 10, item 3 — Rascunhos offline
+
+- Em **Calibrações → Rascunhos offline**, desbloqueie a fila com uma frase local e salve a cópia no navegador. A tela aberta continua disponível para anotar e salvar durante a queda de conexão.
+- Ao reconectar, sincronize a cópia. O servidor evita operações repetidas, confere acesso e documentos e preserva a versão mais recente em caso de conflito. A conclusão depende da conexão. [Como usar e validar](docs/CALIBRACAO_OFFLINE.md)
+
 ## Próximo bloco
 
-Continuar a **Etapa 10, item 3**, com o modo offline, estado pendente, sincronização idempotente e revalidação das permissões ao reconectar. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 10, item 4**, com a distribuição do agente local. A homologação física da Etapa 7 continua pendente.

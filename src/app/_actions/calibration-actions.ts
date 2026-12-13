@@ -8,6 +8,7 @@ import { getOperationalDate } from "@/lib/operational-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getInstrumentOperator } from "@/app/(workspace)/instrumentos/_lib/instrument-access";
 import { z } from "zod";
+import { offlineDraftSchema, type OfflineSyncResult } from "@/app/(workspace)/calibracoes/_lib/offline-draft";
 import { executionDraftIdentitySchema, executionDraftSchema, type ExecutionDraft } from "@/app/(workspace)/calibracoes/_lib/execution-draft";
 import { getReferenceChoices } from "@/app/(workspace)/calibracoes/_lib/reference-choice-data";
 import { getProcedureChoices } from "@/app/(workspace)/calibracoes/_lib/procedure-choice-data";
@@ -94,6 +95,42 @@ export async function saveCalibrationDraft(identity: unknown, input: unknown): P
   return result.success
     ? { status: "success", draft: result.data }
     : { status: "error", message: "O rascunho salvo está inválido." };
+}
+
+export async function syncOfflineCalibrationDraft(input: unknown): Promise<OfflineSyncResult> {
+  const parsed = offlineDraftSchema.safeParse(input);
+  if (!parsed.success) return { status: "review", message: "A cópia local do rascunho está inválida." };
+  const supabase = await getAuthenticatedClient();
+  if (!supabase) return { status: "session", message: "Entre novamente com a conta que salvou a cópia." };
+
+  const { accountId, operationId, identity, payload } = parsed.data;
+  const { data, error } = await supabase.rpc("sync_offline_calibration_draft", {
+    expected_actor: accountId,
+    operation_id: operationId,
+    target_draft: identity.id,
+    expected_version: identity.version,
+    draft_payload: payload,
+  });
+  if (!error) {
+    revalidatePath("/calibracoes");
+    return { status: "synced", version: z.number().int().positive().parse(data) };
+  }
+
+  switch (error.message) {
+    case "execution_draft_auth_required":
+      return { status: "session", message: "Entre novamente com a conta que salvou a cópia." };
+    case "execution_draft_instrument_unavailable":
+    case "execution_draft_scope_changed":
+    case "execution_draft_unavailable":
+      return { status: "access", message: friendlyError(error.message, error.code) };
+    case "offline_draft_requires_online_review":
+    case "offline_operation_mismatch":
+      return { status: "review", message: "Revise esta cópia e a versão do servidor antes de continuar." };
+  }
+  if (/^(execution_draft_|reference_|procedure_|unit_)/.test(error.message)) {
+    return { status: "review", message: friendlyError(error.message, error.code) };
+  }
+  return { status: "retry", message: "Sincronização indisponível. A cópia continua pendente." };
 }
 
 export async function openCalibrationDraft(id: unknown, workspaceUnit: unknown): Promise<OpenDraftActionResult> {

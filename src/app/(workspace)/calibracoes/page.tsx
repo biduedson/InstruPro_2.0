@@ -70,7 +70,8 @@ export default async function CalibracoesPage({ searchParams }: Props) {
       {reviewQueue && <CalibrationReviewPanel queue={reviewQueue} role={scope?.reviewRole} />}
       <CalibrationWorkspace
         instruments={instrumentResult.instruments}
-        key={scope?.id ?? "personal"}
+        key={`${profile?.id ?? "unknown"}:${scope?.id ?? "personal"}`}
+        accountId={profile?.id}
         workspaceUnitId={scope?.id}
         canWrite={canWrite}
         referenceChoices={referenceChoices}

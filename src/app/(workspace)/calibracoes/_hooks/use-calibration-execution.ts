@@ -9,6 +9,7 @@ import { matchesCalibration, type ReferenceChoice } from "../_lib/reference-choi
 import { confirmMeasurementFile } from "../_actions/confirm-measurement-file";
 import type { MeasurementFileConfirmation } from "../_lib/measurement-file-confirmation";
 import type { AutomaticReadingMatch } from "../_lib/calibration-automatic-readings";
+import type { OfflineDraft } from "../_lib/offline-draft";
 import type { ExecutionDraftIdentity } from "../_lib/execution-draft";
 import {
   calibrationDraftPayloadSchema,
@@ -204,7 +205,7 @@ export function useCalibrationExecution({
   }
 
   async function saveDraft() {
-    if (!instrument || saved || !startJob("save")) return;
+    if (!navigator.onLine || !instrument || saved || !startJob("save")) return;
     try {
       const result = await saveCalibrationDraft(ensureIdentity(), currentPayload());
       if (result.status === "error") {
@@ -222,8 +223,45 @@ export function useCalibrationExecution({
     }
   }
 
+  function captureOfflineDraft(): Pick<OfflineDraft, "identity" | "payload"> | null {
+    if (operation.current || saved || carriedChoices) return null;
+    const parsed = calibrationDraftPayloadSchema.safeParse(currentPayload());
+    return parsed.success ? { identity: ensureIdentity(), payload: parsed.data } : null;
+  }
+
+  function loadDraftPayload(payload: CalibrationDraftPayload) {
+    setInstrumentId(payload.instrument_id);
+    setMetadata(getCalibrationMetadata(payload));
+    setProcedureId(payload.procedure_revision_id ?? "");
+    setReferenceId(payload.reference_certificate_id ?? "");
+    setExceptionReason(payload.reference_exception_reason ?? "");
+    setPoints(payload.points);
+    setPhase(payload.points[0]?.phase ?? "As Found");
+    setCycle(payload.points[0]?.cycle ?? "Ascendente");
+    setSaved(null);
+  }
+
+  function restoreOfflineDraft(draft: OfflineDraft, asNew: boolean): boolean {
+    if (operation.current || !mayLeaveForm()) return false;
+    if (!instruments.some((item) => item.id === draft.payload.instrument_id)) {
+      setErrorMessage("Este instrumento não está disponível no inventário atual.");
+      return false;
+    }
+    if (asNew && !window.confirm("Abrir a cópia como nova execução para revisão? A versão do servidor será preservada.")) return false;
+    setCarriedChoices(null);
+    setDraftIdentity(asNew ? null : draft.identity);
+    setStoredPayload(null);
+    setErrorMessage(null);
+    loadDraftPayload(draft.payload);
+    return true;
+  }
+
+  function acceptOfflineSync() {
+    router.refresh();
+  }
+
   async function openDraft(id: string) {
-    if (operation.current || !mayLeaveForm() || !startJob("open")) return;
+    if (!navigator.onLine || operation.current || !mayLeaveForm() || !startJob("open")) return;
     try {
       const result = await openCalibrationDraft(id, workspaceUnitId);
       if (result.status === "error") {
@@ -235,15 +273,7 @@ export function useCalibrationExecution({
       setCarriedChoices(result.carriedChoices);
       setDraftIdentity({ id: draft.id, version: draft.version });
       setStoredPayload(payload);
-      setInstrumentId(payload.instrument_id);
-      setMetadata(getCalibrationMetadata(payload));
-      setProcedureId(payload.procedure_revision_id ?? "");
-      setReferenceId(payload.reference_certificate_id ?? "");
-      setExceptionReason(payload.reference_exception_reason ?? "");
-      setPoints(payload.points);
-      setPhase(payload.points[0]?.phase ?? "As Found");
-      setCycle(payload.points[0]?.cycle ?? "Ascendente");
-      setSaved(null);
+      loadDraftPayload(payload);
       setNotice("Rascunho aberto.");
     } catch {
       setErrorMessage("Não foi possível abrir o rascunho. Tente novamente.");
@@ -253,7 +283,7 @@ export function useCalibrationExecution({
   }
 
   async function importMeasurementFile(batch: MeasurementFileConfirmation): Promise<boolean> {
-    if (!canConfirmMeasurementFile || batch.draftId !== draftIdentity?.id || batch.expectedVersion !== draftIdentity.version ||
+    if (!navigator.onLine || !canConfirmMeasurementFile || batch.draftId !== draftIdentity?.id || batch.expectedVersion !== draftIdentity.version ||
         !startJob("import")) return false;
     try {
       const result = await confirmMeasurementFile(batch);
@@ -281,7 +311,7 @@ export function useCalibrationExecution({
 
   async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (operation.current || saved) return;
+    if (!navigator.onLine || operation.current || saved) return;
     if (procedureId && !plan) {
       setErrorMessage("Selecione uma revisão disponível e compatível com o instrumento.");
       return;
@@ -337,6 +367,7 @@ export function useCalibrationExecution({
     procedureId, referenceId, setReferenceId, exceptionReason, setExceptionReason,
     instrument, compatibleProcedures, compatibleReferences, plan, exceptionRequired,
     hasCarriedEvidence: carriedChoices !== null,
+    captureOfflineDraft, restoreOfflineDraft, acceptOfflineSync,
     draftIdentity, job, notice, errorMessage, saved, preview, canConfirmMeasurementFile, importMeasurementFile,
     selectInstrument, selectProcedure, changePoint, applyAutomaticReadings, addPhase, addPoint, saveDraft, openDraft, submit, reset,
   };
