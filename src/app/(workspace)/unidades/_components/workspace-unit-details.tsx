@@ -32,6 +32,18 @@ export function WorkspaceUnitDetails({ unit, accountId }: Props) {
       {manages && (
         <>
           <div className="space-y-2">
+            <h3 className="font-semibold">Revisão de calibrações</h3>
+            <p className="text-sm text-muted-foreground">
+              {unit.calibration_review_required
+                ? "Novas calibrações passarão por revisão e aprovação de contas distintas."
+                : "Novas calibrações são liberadas ao concluir a execução."}
+            </p>
+            <RecordForm idPrefix="unit-calibration-review" fields={[]}
+              submitLabel={unit.calibration_review_required ? "Desativar para novas calibrações" : "Exigir revisão e aprovação"}
+              action={changeUnitDirectory.bind(null, { command: "reviewPolicy", unitId: unit.id,
+                required: !unit.calibration_review_required })} />
+          </div>
+          <div className="space-y-2">
             <h3 className="font-semibold">Pessoas com vínculo</h3>
             {unit.workspace_unit_members.length === 0 ? <p className="text-sm">Nenhum vínculo cadastrado.</p> : (
               <ul className="divide-y divide-border">

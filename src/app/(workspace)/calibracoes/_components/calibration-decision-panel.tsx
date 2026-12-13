@@ -40,7 +40,11 @@ export function CalibrationDecisionPanel({
       )}
       {saved && (
         <div className="mt-4 rounded-md border border-success/30 bg-success-soft p-4 text-sm text-success" role="status">
-          <strong>Calibração salva: {saved.result}.</strong> Certificado {saved.certificate_number}; resultado calculado pelo banco, erro máximo {saved.max_error.toFixed(3)}%.
+          {saved.review_state === "released"
+            ? <><strong>Calibração salva: {saved.result}.</strong> Certificado {saved.certificate_number}; erro máximo {saved.max_error.toFixed(3)}%.</>
+            : <><strong>{saved.review_state === "rejected" ? "Calibração rejeitada."
+              : saved.review_state === "pending_approval" ? "Calibração aguardando aprovação." : "Calibração enviada para revisão."}</strong>
+              {" "}Resultado calculado: {saved.result}. Consulte a fila de revisão e aprovação.</>}
         </div>
       )}
       <div className="mt-5 flex flex-wrap gap-2">

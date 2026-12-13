@@ -8,6 +8,8 @@ import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
 import { getUserProfile, isWorkspaceReadOnly } from "@/lib/profile";
 import { buildReportDefinitions } from "../relatorios/_lib/report-model";
+import { CalibrationReviewPanel } from "./_components/calibration-review-panel";
+import { getCalibrationReviewQueue } from "./_lib/calibration-review-data";
 import { CalibrationWorkspace } from "./_components/calibration-workspace";
 import { getExecutionDrafts } from "./_lib/execution-draft-data";
 import { getProcedureChoices } from "./_lib/procedure-choice-data";
@@ -31,12 +33,13 @@ export default async function CalibracoesPage({ searchParams }: Props) {
   const scope = requested.success ? scopes?.find(({ id }) => id === requested.data) : undefined;
   if (params.unidade !== undefined && !scope) notFound();
   const canWrite = scope?.canEdit ?? (!!profile && !isWorkspaceReadOnly(profile.role));
-  const [instrumentResult, historyResult, referenceChoices, procedureChoices, drafts] = await Promise.all([
+  const [instrumentResult, historyResult, referenceChoices, procedureChoices, drafts, reviewQueue] = await Promise.all([
     getInstruments({ workspaceUnitId: scope?.id }),
     getCalibrationHistory(scope?.id),
     scope ? [] : getReferenceChoices(),
     scope ? [] : getProcedureChoices(),
     canWrite ? getExecutionDrafts(scope?.id) : [],
+    scope ? getCalibrationReviewQueue(scope.id) : null,
   ]);
   const today = getOperationalDate();
   const report = buildReportDefinitions([], historyResult.calibrations, today)[1];
@@ -64,6 +67,7 @@ export default async function CalibracoesPage({ searchParams }: Props) {
           ))}
         </nav>
       )}
+      {reviewQueue && <CalibrationReviewPanel queue={reviewQueue} role={scope?.reviewRole} />}
       <CalibrationWorkspace
         instruments={instrumentResult.instruments}
         key={scope?.id ?? "personal"}

@@ -9,7 +9,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UNIT_ROLES, unitDirectoryCommand } from "../_lib/unit-directory-schema";
 
 type Command = z.infer<typeof unitDirectoryCommand>;
-type Target = { command: Command["command"]; organizationId?: string; unitId?: string; accountId?: string };
+type Target = { command: Command["command"]; organizationId?: string; unitId?: string; accountId?: string; required?: boolean };
 
 export async function changeUnitDirectory(
   target: Target,
@@ -34,6 +34,8 @@ export async function changeUnitDirectory(
         return supabase.rpc("create_workspace_unit", { target_organization: action.organizationId, unit_name: action.name });
       case "invite":
         return supabase.rpc("invite_workspace_unit_member", { target_unit: action.unitId, target_account: action.account, member_role: action.role });
+      case "reviewPolicy":
+        return supabase.rpc("set_unit_calibration_review", { target_unit: action.unitId, required: action.required });
       case "accept":
         return supabase.rpc("accept_workspace_unit_invitation", { target_unit: action.unitId });
       case "revoke":
@@ -50,6 +52,7 @@ export async function changeUnitDirectory(
   }
 
   revalidatePath("/unidades");
+  if (action.command === "reviewPolicy") revalidatePath("/calibracoes");
   const selected = z.uuid().safeParse(result.data);
   if (selected.success) redirect("/unidades?unidade=" + selected.data);
   return { status: "success", message: "Alteração salva." };

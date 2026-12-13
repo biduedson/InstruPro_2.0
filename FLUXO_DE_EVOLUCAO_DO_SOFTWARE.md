@@ -280,6 +280,13 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - O autor pode preencher manualmente as leituras que faltam e concluir na unidade. O certificado preserva as referências, medições e origens aplicadas. Padrões, procedimentos, lotes, revisões de leitura e arquivos originais continuam sob as permissões da origem.
 - O banco rejeita novos vínculos pessoais em rascunhos da unidade, reaproveitamento das evidências em outra execução e troca de valores importados com a origem antiga. A validade dos documentos continua sendo conferida na conclusão.
 
+## Etapa 8, item 2 — Revisão, aprovação e trilha de decisões
+
+- Em **Unidades**, o administrador pode exigir revisão e aprovação nas novas calibrações. A opção começa desativada. Alterá-la vale para registros futuros.
+- Em **Calibrações**, selecione a unidade e abra **Revisão e aprovação**. O revisor confere os dados e as medições, registra a decisão e informa o motivo. O aprovador pode liberar o certificado ou rejeitar a calibração com justificativa.
+- Executor, revisor e aprovador devem ser contas distintas. As datas do instrumento e a emissão do certificado só são atualizadas quando o registro é liberado. A decisão metrológica calculada continua registrada separadamente da aprovação administrativa.
+- A trilha registra envio, revisão, aprovação ou rejeição com estado anterior e novo, identidade, horário e motivo. A trilha aceita apenas novos registros.
+
 ## Próximo bloco
 
-Seguir para a Etapa 8, item 2, com revisão e aprovação independentes, transições por papel e registro de auditoria. A homologação física da Etapa 7 continua pendente.
+Continuar a Etapa 8, item 2, com registro de alterações críticas, acessos e exportações e regras de retenção da auditoria. A homologação física da Etapa 7 continua pendente.

@@ -14,6 +14,7 @@ export async function getCalibrationHistory(workspaceUnitId?: string): Promise<C
   const history = supabase
     .from("calibrations")
     .select(calibrationRecordColumns)
+    .eq("review_state", "released")
     .order("execution_date", { ascending: false });
   const { data, error } = await (workspaceUnitId
     ? history.eq("workspace_unit_id", workspaceUnitId)

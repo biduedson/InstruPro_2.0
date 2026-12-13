@@ -129,6 +129,8 @@ model Calibration {
   impactEvents ReferenceImpactEvent[]
 
   executionDraft CalibrationExecutionDraft?
+  reviewState String @default("released") @map("review_state")
+  reviewEvents CalibrationReviewEvent[]
 
   @@index([procedureRevisionId], map: "calibrations_procedure_revision")
   @@index([referenceCertificateId], map: "calibrations_reference_certificate")
@@ -353,6 +355,7 @@ model WorkspaceUnit {
   instrumentEvents InstrumentEvent[]
   calibrations Calibration[]
   executionDrafts CalibrationExecutionDraft[]
+  calibrationReviewRequired Boolean @default(false) @map("calibration_review_required")
 
   @@unique([organizationId, name])
   @@map("workspace_units")
@@ -371,4 +374,20 @@ model WorkspaceUnitMember {
   @@id([unitId, accountId])
   @@index([accountId, unitId], map: "workspace_unit_members_account_idx")
   @@map("workspace_unit_members")
+}
+
+model CalibrationReviewEvent {
+  id            String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  calibrationId String @map("calibration_id") @db.Uuid
+  actorId       String @map("actor_id") @db.Uuid
+  actorName     String @map("actor_name")
+  action        String
+  fromState     String? @map("from_state")
+  toState       String @map("to_state")
+  reason        String
+  occurredAt    DateTime @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  calibration   Calibration @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([calibrationId, action])
+  @@map("calibration_review_events")
 }
