@@ -10,6 +10,7 @@ import type { DashboardData } from "../_lib/dashboard-data";
 import { AttentionAlerts, UpcomingCalibrations } from "./dashboard-lists";
 import { CalibrationPerformanceChart, ComplianceCard } from "./dashboard-charts";
 import { DashboardStats } from "./dashboard-stats";
+import styles from "./dashboard.module.css";
 
 type StatusCounts = {
   good: number;
@@ -91,8 +92,8 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const alertCount = counts.overdue + counts.soon;
 
   return (
-    <div className="dashboard-page">
-      <div className="dashboard-page-heading">
+    <div className={`dashboard-page ${styles.pilot}`}>
+      <div className={`dashboard-page-heading ${styles.hero}`}>
         <div>
           <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Visão geral</h1>
@@ -105,7 +106,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
             <CalendarDays size={14} aria-hidden="true" />
             {getMonthLabel(today)}
           </span>
-          <Button render={<Link href="/calibracoes" />}>
+          <Button size="lg" className={styles.primaryAction} render={<Link href="/calibracoes" />}>
             <Plus aria-hidden="true" />
             Nova calibração
           </Button>

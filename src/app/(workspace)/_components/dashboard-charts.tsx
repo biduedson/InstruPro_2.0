@@ -35,7 +35,7 @@ const chartColors = {
   danger: "var(--danger)",
   border: "var(--border)",
   muted: "var(--muted)",
-  mutedForeground: "var(--muted-foreground)",
+  mutedForeground: "var(--overview-ink-muted, var(--muted-foreground))",
 };
 
 export function CalibrationPerformanceChart({
@@ -65,37 +65,42 @@ export function CalibrationPerformanceChart({
       </div>
       <div className="dashboard-chart-wrap">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={monthly} margin={{ top: 15, right: 4, left: -27, bottom: 0 }} barGap={5}>
+          <BarChart data={monthly} margin={{ top: 12, right: 8, left: -17, bottom: 2 }} barGap={6}>
             <CartesianGrid vertical={false} stroke={chartColors.border} strokeDasharray="3 3" />
             <XAxis
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: chartColors.mutedForeground, fontSize: 10 }}
+              tick={{ fill: chartColors.mutedForeground, fontSize: 12 }}
               dy={8}
             />
             <YAxis
               allowDecimals={false}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: chartColors.mutedForeground, fontSize: 9 }}
+              tick={{ fill: chartColors.mutedForeground, fontSize: 11 }}
             />
-            <Tooltip cursor={{ fill: chartColors.muted }} />
+            <Tooltip
+              cursor={{ fill: chartColors.muted }}
+              contentStyle={{ backgroundColor: "var(--popover)", borderColor: chartColors.border, borderRadius: 10 }}
+              labelStyle={{ color: "var(--popover-foreground)", fontWeight: 700 }}
+              itemStyle={{ color: "var(--popover-foreground)" }}
+            />
             <Bar
               isAnimationActive={false}
               dataKey="total"
               name="Realizadas"
               fill={chartColors.primary}
-              radius={[3, 3, 0, 0]}
-              maxBarSize={22}
+              radius={[5, 5, 0, 0]}
+              maxBarSize={26}
             />
             <Bar
               isAnimationActive={false}
               dataKey="approved"
               name="Aprovadas"
               fill={chartColors.success}
-              radius={[3, 3, 0, 0]}
-              maxBarSize={22}
+              radius={[5, 5, 0, 0]}
+              maxBarSize={26}
             />
           </BarChart>
         </ResponsiveContainer>
