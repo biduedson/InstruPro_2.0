@@ -27,14 +27,14 @@ export function WorkspaceShell({ children, email, roleLabel, readOnly }: Props) 
 
   return (
     <div className="min-h-svh bg-background md:pl-[210px] xl:pl-[238px]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[210px] flex-col bg-sidebar text-sidebar-foreground md:flex xl:w-[238px]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[210px] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex xl:w-[238px]">
         <WorkspaceSidebar pathname={pathname} onNavigate={closeMobileMenu} />
       </aside>
 
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent
           side="left"
-          className="w-[238px] max-w-[85vw] border-r-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-[238px]"
+          className="gap-0 overflow-hidden border-sidebar-border bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-[min(18rem,85vw)] data-[side=left]:sm:max-w-[18rem] [&_[data-slot=workspace-brand]]:pr-12 [&_[data-slot=sheet-close]]:bg-sidebar-accent [&_[data-slot=sheet-close]]:text-sidebar-foreground"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Menu do workspace</SheetTitle>

@@ -75,32 +75,32 @@ export function WorkspaceHeader({ email, roleLabel, onOpenMenu }: Props) {
   }
 
   return (
-    <header className="flex h-[77px] items-center justify-between gap-5 border-b border-border bg-card px-9 max-md:h-[65px] max-md:gap-2 max-md:px-4 max-lg:px-6">
-      <div className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground max-md:gap-2 max-md:text-[10px]">
+    <header className="flex h-[77px] items-center justify-between gap-4 border-b border-border bg-card px-9 max-lg:px-6 max-md:h-[65px] max-md:gap-2 max-md:px-3">
+      <div className="flex min-w-0 items-center gap-2.5 text-[13px] text-muted-foreground max-md:gap-1.5 max-md:text-xs">
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="hidden max-md:inline-flex"
+          className="hidden border border-border bg-muted/55 text-foreground max-md:inline-flex"
           aria-label="Abrir menu de navegação"
           onClick={onOpenMenu}
         >
           <Menu aria-hidden="true" />
         </Button>
         <span className="max-md:hidden">Workspace</span>
-        <ChevronRight className="size-3 shrink-0" aria-hidden="true" />
-        <strong className="truncate font-semibold text-foreground">
+        <ChevronRight className="size-3.5 shrink-0 max-md:hidden" aria-hidden="true" />
+        <strong className="truncate font-bold text-foreground">
           {getCurrentPageLabel(pathname)}
         </strong>
       </div>
 
-      <div className="flex shrink-0 items-center gap-[17px] max-md:gap-2">
+      <div className="flex shrink-0 items-center gap-2.5 max-md:gap-1">
         <form
-          className="relative hidden w-[255px] items-center lg:flex"
+          className="relative mr-1 hidden w-[clamp(12rem,22vw,18rem)] items-center lg:flex"
           onSubmit={searchInstruments}
         >
           <Search
-            className="absolute left-[10px] size-[14px] text-muted-foreground"
+            className="pointer-events-none absolute left-3 size-4 text-muted-foreground"
             aria-hidden="true"
           />
           <input
@@ -108,7 +108,7 @@ export function WorkspaceHeader({ email, roleLabel, onOpenMenu }: Props) {
             placeholder="Buscar instrumento ou TAG..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="h-[35px] w-full rounded-md border border-border bg-muted py-0 pr-3 pl-[30px] text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-[10px] border border-border bg-muted pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45"
           />
         </form>
 
@@ -133,22 +133,22 @@ export function WorkspaceHeader({ email, roleLabel, onOpenMenu }: Props) {
         >
           <Bell aria-hidden="true" />
         </Button>
-        <div className="h-[25px] w-px bg-border max-md:hidden" />
+        <div className="mx-1 h-7 w-px bg-border max-md:hidden" />
         <Button
           type="button"
           variant="ghost"
-          className="h-10 gap-[9px] px-2"
+          className="h-11 gap-2.5 border border-border bg-muted/45 px-2.5 max-md:size-10 max-md:border-transparent max-md:bg-transparent max-md:p-0"
           aria-label={`Conta de ${accountName}`}
           onClick={() => router.push("/perfil")}
         >
-          <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-accent text-[11px] font-extrabold text-primary">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-xs font-extrabold text-accent-foreground">
             {initials}
           </span>
           <span className="text-left max-md:hidden">
-            <span className="block max-w-[140px] truncate text-[11px] font-bold text-foreground">
+            <span className="block max-w-28 truncate text-xs font-bold text-foreground xl:max-w-36">
               {accountName}
             </span>
-            <span className="block text-[9px] font-normal text-muted-foreground">
+            <span className="block text-[11px] font-medium text-muted-foreground">
               {roleLabel}
             </span>
           </span>
