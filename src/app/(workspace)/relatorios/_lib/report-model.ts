@@ -81,8 +81,8 @@ function inventorySections(instruments: Instrument[], today: string): ReportSect
   return [
     {
       title: "Identificação e validade",
-      columns: [...cols("TAG", "Descrição", "Área / localização", "Variável"), dateCol("Última calibração"), dateCol("Próxima calibração"), ...cols("Responsável", "Situação")],
-      rows: instruments.map((item) => [item.tag, item.description, [item.area, item.location].filter(Boolean).join(" / "), item.variable, item.last_calibration, item.next_calibration, item.technician, getCalibrationStatus(item, today)]),
+      columns: [...cols("TAG", "Descrição", "Área / localização", "Variável"), dateCol("Última calibração"), dateCol("Próxima calibração"), ...cols("Responsável", "Situação metrológica", "Estado operacional")],
+      rows: instruments.map((item) => [item.tag, item.description, [item.area, item.location].filter(Boolean).join(" / "), item.variable, item.last_calibration, item.next_calibration, item.technician, getCalibrationStatus(item, today), item.operational_status]),
     },
     {
       title: "Especificações técnicas",

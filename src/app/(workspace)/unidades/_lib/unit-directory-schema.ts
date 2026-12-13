@@ -9,6 +9,7 @@ export const unitDirectoryCommand = z.discriminatedUnion("command", [
   z.object({ command: z.literal("createUnit"), organizationId: z.uuid(), name }),
   z.object({ command: z.literal("invite"), unitId: z.uuid(), account: z.uuid(), role: unitRole }),
   z.object({ command: z.literal("reviewPolicy"), unitId: z.uuid(), required: z.boolean() }),
+  z.object({ command: z.literal("nonconformityPolicy"), unitId: z.uuid(), required: z.boolean() }),
   z.object({ command: z.literal("accept"), unitId: z.uuid() }),
   z.object({ command: z.literal("revoke"), unitId: z.uuid(), accountId: z.uuid() }),
 ]);
@@ -18,6 +19,7 @@ export const unitDirectorySchema = z.array(z.object({
   name: z.string(),
   organization_id: z.uuid(),
   calibration_review_required: z.boolean(),
+  block_failed_calibration: z.boolean(),
   workspace_organizations: z.object({ name: z.string(), created_by: z.uuid() }),
   workspace_unit_members: z.array(z.object({
     account_id: z.uuid(),

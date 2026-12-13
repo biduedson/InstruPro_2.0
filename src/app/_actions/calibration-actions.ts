@@ -3,6 +3,7 @@
 import { calibrationRecordColumns, persistedCalibrationSchema, type CalibrationRecord } from "@/app/(workspace)/calibracoes/_lib/calibration-record";
 
 export type { CalibrationRecord } from "@/app/(workspace)/calibracoes/_lib/calibration-record";
+import { revalidatePath } from "next/cache";
 import { getOperationalDate } from "@/lib/operational-date";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getInstrumentOperator } from "@/app/(workspace)/instrumentos/_lib/instrument-access";
@@ -162,6 +163,11 @@ export async function createCalibration(identity: unknown, input: unknown): Prom
   const record = persistedCalibrationSchema.safeParse(data);
   if (!record.success) {
     return { status: "error", message: "O registro recebido do banco está inválido." };
+  }
+
+  if (parsed.data.workspace_unit_id && record.data.review_state === "released" && record.data.result === "Reprovado") {
+    revalidatePath("/instrumentos");
+    revalidatePath("/nao-conformidades");
   }
 
   return {

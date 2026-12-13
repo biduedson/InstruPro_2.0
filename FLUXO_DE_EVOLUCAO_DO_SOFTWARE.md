@@ -294,6 +294,13 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Abertura de certificado pela interface, solicitação de impressão ou PDF de referência e preparação de relatórios em PDF ou Excel também geram eventos. A preparação é registrada antes que o arquivo fique disponível. O salvamento do arquivo no dispositivo depende do navegador.
 - A trilha aceita acréscimos. A retenção inicial é integral no banco e em seus backups, sem expurgo automático. Uma política de descarte futura precisa definir prazo e responsável antes de permitir exclusões.
 
+## Etapa 8, item 3 — Bloqueio e avaliação de impacto
+
+- Em **Unidades → Bloqueio por reprovação**, o administrador pode ativar a política. Ela começa desativada e vale para reprovações que entrarem no histórico liberado a partir da ativação.
+- Uma reprovação liberada abre uma não conformidade e muda o estado operacional do instrumento para **Bloqueado** na mesma transação. Consulte o estado no inventário, na ficha e nas exportações. O sistema mantém o instrumento disponível para diagnóstico, manutenção e nova calibração.
+- Em **Não conformidades**, selecione a unidade e registre produtos, processos, áreas e responsáveis afetados. A ocorrência preserva a data da reprovação e a última calibração válida anterior, se encontrada. Área e responsável são preenchidos inicialmente a partir do registro histórico.
+- Uma nova calibração aprovada ou a desativação da política não retiram um bloqueio em aberto. A política, a abertura e a avaliação ficam registradas na auditoria.
+
 ## Próximo bloco
 
-Seguir para a **Etapa 8, item 3**. Tratar reprovação operacional, bloqueio do instrumento e abertura de não conformidade conforme a política da unidade. A homologação física da Etapa 7 continua pendente.
+Seguir para a **Etapa 8, item 4**, com contenção, causa raiz, ações corretivas, evidências, verificação de eficácia e encerramento controlado da não conformidade. A homologação física da Etapa 7 continua pendente.

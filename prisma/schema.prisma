@@ -59,6 +59,8 @@ model Instrument {
   // TAG uniqueness is enforced by partial indexes for personal and unit inventories.
   @@unique([id, userId], map: "instruments_id_user_id_key")
   @@index([userId], map: "instruments_user")
+  nonconformities InstrumentNonconformity[]
+
   @@map("instruments")
 }
 
@@ -131,6 +133,8 @@ model Calibration {
   executionDraft CalibrationExecutionDraft?
   reviewState String @default("released") @map("review_state")
   reviewEvents CalibrationReviewEvent[]
+  originatingNonconformity InstrumentNonconformity? @relation("FailedCalibration")
+  subsequentNonconformities InstrumentNonconformity[] @relation("PreviousCalibration")
 
   @@index([procedureRevisionId], map: "calibrations_procedure_revision")
   @@index([referenceCertificateId], map: "calibrations_reference_certificate")
@@ -357,6 +361,8 @@ model WorkspaceUnit {
   executionDrafts CalibrationExecutionDraft[]
   calibrationReviewRequired Boolean @default(false) @map("calibration_review_required")
   auditEvents WorkspaceAuditEvent[]
+  blockFailedCalibration Boolean @default(false) @map("block_failed_calibration")
+  nonconformities InstrumentNonconformity[]
 
   @@unique([organizationId, name])
   @@map("workspace_units")
@@ -408,4 +414,33 @@ model WorkspaceAuditEvent {
 
   @@index([workspaceUnitId, id(sort: Desc)], map: "workspace_audit_events_unit_recent")
   @@map("workspace_audit_events")
+}
+
+model InstrumentNonconformity {
+  id                     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceUnitId        String @map("workspace_unit_id") @db.Uuid
+  instrumentId           String @map("instrument_id") @db.Uuid
+  calibrationId          String @unique @map("calibration_id") @db.Uuid
+  previousCalibrationId  String? @map("previous_calibration_id") @db.Uuid
+  instrumentTag          String @map("instrument_tag")
+  priorOperationalStatus String? @map("prior_operational_status")
+  impactFrom             DateTime? @map("impact_from") @db.Date
+  impactUntil            DateTime @map("impact_until") @db.Date
+  state                  String @default("open")
+  affectedProducts       String @default("") @map("affected_products")
+  affectedProcesses      String @default("") @map("affected_processes")
+  affectedArea           String @default("") @map("affected_area")
+  affectedResponsible    String @default("") @map("affected_responsible")
+  openedBy               String @map("opened_by") @db.Uuid
+  openedAt               DateTime @default(dbgenerated("clock_timestamp()")) @map("opened_at") @db.Timestamptz(6)
+  assessedBy             String? @map("assessed_by") @db.Uuid
+  assessedAt             DateTime? @map("assessed_at") @db.Timestamptz(6)
+  version                Int @default(1)
+  workspaceUnit          WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instrument             Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  calibration            Calibration @relation("FailedCalibration", fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  previousCalibration    Calibration? @relation("PreviousCalibration", fields: [previousCalibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workspaceUnitId, openedAt(sort: Desc)], map: "instrument_nonconformities_unit_recent")
+  @@map("instrument_nonconformities")
 }

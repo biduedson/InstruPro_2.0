@@ -44,6 +44,7 @@ export async function decideCalibrationReview(
   if (data === "released") {
     revalidatePath("/certificados");
     revalidatePath("/instrumentos");
+    revalidatePath("/nao-conformidades");
     revalidatePath("/planejamento");
   }
   return { status: "success", message: "Decisão registrada." };

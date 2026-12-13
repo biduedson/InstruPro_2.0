@@ -36,6 +36,8 @@ export async function changeUnitDirectory(
         return supabase.rpc("invite_workspace_unit_member", { target_unit: action.unitId, target_account: action.account, member_role: action.role });
       case "reviewPolicy":
         return supabase.rpc("set_unit_calibration_review", { target_unit: action.unitId, required: action.required });
+      case "nonconformityPolicy":
+        return supabase.rpc("set_unit_nonconformity_policy", { target_unit: action.unitId, enabled: action.required });
       case "accept":
         return supabase.rpc("accept_workspace_unit_invitation", { target_unit: action.unitId });
       case "revoke":

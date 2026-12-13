@@ -20,6 +20,9 @@ const eventLabels: Record<WorkspaceAuditEvent["event_kind"], string> = {
   report_print_requested: "Impressão de relatório solicitada",
   reference_certificate_invalidated: "Certificado de referência invalidado",
   procedure_published: "Revisão de procedimento publicada",
+  unit_nonconformity_policy_changed: "Política de bloqueio alterada",
+  instrument_nonconformity_opened: "Não conformidade aberta",
+  nonconformity_impact_updated: "Avaliação de impacto registrada",
 };
 
 const dateTime = new Intl.DateTimeFormat("pt-BR", {

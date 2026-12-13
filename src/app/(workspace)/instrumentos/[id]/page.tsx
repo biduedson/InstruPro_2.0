@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,6 +51,14 @@ export default async function InstrumentoDetailPage({ params }: Props) {
         </div>
       </div>
 
+      {instrument.workspace_unit_id && instrument.operational_status === "Bloqueado" && (
+        <div className="dashboard-panel flex flex-wrap items-center justify-between gap-3">
+          <p className="font-medium text-danger">Instrumento bloqueado para operação.</p>
+          <Button variant="outline" render={<Link href={"/nao-conformidades?unidade=" + instrument.workspace_unit_id + "&instrumento=" + instrument.id} />}>
+            <AlertTriangle aria-hidden="true" /> Consultar não conformidades
+          </Button>
+        </div>
+      )}
       <section className="dashboard-panel" aria-label="Dados do instrumento">
         <div className="dashboard-panel-head">
           <div>

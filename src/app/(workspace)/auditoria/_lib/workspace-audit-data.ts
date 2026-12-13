@@ -12,6 +12,7 @@ const auditEventSchema = z.object({
     "calibration_certificate_opened", "calibration_certificate_print_requested",
     "reference_pdf_download_requested", "report_export_prepared", "report_print_requested",
     "reference_certificate_invalidated", "procedure_published",
+    "unit_nonconformity_policy_changed", "instrument_nonconformity_opened", "nonconformity_impact_updated",
   ]),
   entity_id: z.uuid().nullable(),
   before_values: z.json().nullable(),

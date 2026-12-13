@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   BookOpen,
   Building2,
   CalendarDays,
@@ -30,6 +31,7 @@ export const workspaceNavigation: NavigationItem[] = [
   { href: "/dispositivos", label: "Dispositivos", icon: Plug },
   { href: "/planejamento", label: "Planejamento", icon: CalendarDays },
   { href: "/certificados", label: "Certificados", icon: FileCheck2 },
+  { href: "/nao-conformidades", label: "Não conformidades", icon: AlertTriangle },
   { href: "/relatorios", label: "Relatórios e histórico", icon: ChartNoAxesCombined },
 ];
 
