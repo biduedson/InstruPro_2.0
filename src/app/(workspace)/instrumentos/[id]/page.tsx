@@ -3,6 +3,9 @@ import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
+import { z } from "zod";
+import { InstrumentCalibrationHistory } from "../_components/instrument-calibration-history";
+import { InstrumentQrCard } from "../_components/instrument-qr-card";
 import { notFound } from "next/navigation";
 import { getInstrumentOperator } from "../_lib/instrument-access";
 import { getInstrumentScopes } from "../_lib/instrument-scopes";
@@ -14,6 +17,7 @@ import { formatDateLabel, getCalibrationStatus } from "@/types/calibration";
 
 type Props = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -21,8 +25,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: "Instrumento | CalibSys" };
 }
 
-export default async function InstrumentoDetailPage({ params }: Props) {
-  const { id } = await params;
+export default async function InstrumentoDetailPage({ params, searchParams }: Props) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const calibrationPage = z.coerce.number().int().min(1).max(100000).catch(1).parse(query.paginaCalibracoes);
   const instrument = await getInstrumentById(id);
 
   if (!instrument) {
@@ -95,6 +100,8 @@ export default async function InstrumentoDetailPage({ params }: Props) {
           <div><dt>Último resultado</dt><dd>{instrument.last_result || "—"}</dd></div>
         </dl>
       </section>
+      <InstrumentQrCard id={instrument.id} tag={instrument.tag} />
+      <InstrumentCalibrationHistory id={instrument.id} unitId={instrument.workspace_unit_id} page={calibrationPage} />
       {!!transferScopes?.length && <InstrumentTransferForm instrumentId={instrument.id} scopes={transferScopes} />}
       <InstrumentEventList instrumentId={instrument.id} events={events} canEdit={operator.status === "allowed"} />
     </div>

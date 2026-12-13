@@ -350,6 +350,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - O período usa a data de execução no histórico, nas tendências e nos padrões utilizados. Nos relatórios de instrumentos e ordens, usa o vencimento ou prazo. Área, variável e criticidade do histórico vêm do registro da execução.
 - A prévia é paginada e os arquivos incluem todas as páginas das seções filtradas. As ordens de serviço usam a unidade selecionada e mostram o certificado vinculado. Os padrões vêm dos registros das execuções e distinguem referência vinculada de informação manual.
 
+## Etapa 10, item 1 — QR Code e acesso por unidade
+
+- Em **Instrumentos → Ficha**, abra ou baixe o QR Code em PNG. Ele aponta para o identificador da ficha e mantém o destino durante o login. A ficha mostra a próxima calibração e o histórico paginado de calibrações liberadas, com links para os certificados.
+- O teste com duas organizações e três unidades confirmou papéis por unidade, tags iguais com identidades distintas, permissões de leitura e revogação. A transferência explícita preserva o identificador, a próxima data e o histórico no novo escopo.
+- Para abrir o QR em outro aparelho, configure a URL do CalibSys para o endereço HTTPS acessível nesse aparelho. O ambiente local continua com a URL de desenvolvimento configurada.
+
 ## Próximo bloco
 
-Iniciar a **Etapa 10, item 1**, com a validação da operação entre organizações e unidades e o QR Code autenticado da ficha do instrumento. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 10, item 2**, com a API autenticada e versionada para integrações, escopos, limites e registro de operações. A homologação física da Etapa 7 continua pendente.

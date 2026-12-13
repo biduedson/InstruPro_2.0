@@ -10,7 +10,7 @@ A aplicação Next.js, o Compose, o Prisma e os serviços locais do Supabase usa
 | `SERVICE_ROLE_KEY` | Serviços internos e Studio | Obrigatória para o stack. O script assina para `service_role`. Guardar no servidor e atualizar os consumidores em conjunto. |
 | `DATABASE_URL` | Prisma no host | Necessária para operações no banco via host. O script monta com a senha local e `127.0.0.1:55322`. Ajustar à instância isolada quando usar outra porta. |
 | `DATABASE_URL_DOCKER` | Prisma no serviço `migrate` | Obrigatória no Compose. Usa o DNS do serviço `db:5432` e a mesma senha. |
-| `NEXT_PUBLIC_SITE_URL` | Next.js e configuração de retorno do Auth | Usar a URL pública da aplicação. O modelo aponta para `http://localhost:3000`. OAuth e links de retorno dependem dessa URL. |
+| `NEXT_PUBLIC_SITE_URL` | Next.js e configuração de retorno do Auth | Usar a URL pública da aplicação. O modelo aponta para `http://localhost:3000`. OAuth e links de retorno dependem dessa URL. O QR da ficha também usa esse endereço. Para escanear de outro aparelho, informe a URL HTTPS acessível nesse aparelho e reconstrua a imagem do aplicativo. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Cliente Supabase no navegador | Obrigatória. Usar a URL externa do Kong. Em desenvolvimento, `http://localhost:8000`. |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Cliente Supabase no navegador | Obrigatória. Na instalação local, usar o valor de `ANON_KEY`. |
 | `SUPABASE_INTERNAL_URL` | Cliente Supabase no servidor Next.js | Usar `http://kong:8000` no Compose. No host, apontar para o gateway acessível a partir do Next.js. |

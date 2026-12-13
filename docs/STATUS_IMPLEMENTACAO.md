@@ -17,7 +17,8 @@ A versão do GitHub em `4373aad` continha a base Next.js, autenticação Supabas
 | Alertas de vencimento | Política por unidade, caixa interna, repetição, escalonamento e histórico implementados. Canal de e-mail opcional validado com provedor simulado. |
 | Emissão de certificados | Sequência controlada, revisões preservadas, assinatura autenticada, auditoria e checagem SHA-256 implementadas. Consulta pública opcional por revisão e identificação de revisões substituídas implementadas. |
 | Relatórios e exportações | Prévia única para PDF e Excel, filtros por escopo, vencimentos, conformidade, histórico, tendências, padrões utilizados e ordens de serviço. |
-| QR Code e integrações externas | Abrangência prevista no plano. A homologação da reconstrução deve confirmar o estágio de cada fluxo antes de retomar essas entregas. |
+| QR Code e isolamento | QR autenticado para ficha, próxima calibração e histórico. Validação local com organizações e unidades distintas, transferência e revogação de acesso. |
+| Integrações externas | API versionada e integrações previstas na Etapa 10. |
 | Banco local de desenvolvimento | Recriado vazio após a limpeza geral autorizada do Docker WSL 2. O banco anterior foi descartado. |
 
 A implementação foi registrada localmente em `3d20150`. Passaram build, TypeScript, validação do Prisma e 75 testes unitários. O lint terminou com dois avisos de variáveis não usadas. Numa instância PostgreSQL em memória (PGlite), foram aplicadas as 25 migrations e executados 23 cenários dos 22 scripts SQL, com dados sintéticos e em ordem de migração. A homologação com a pilha Supabase completa, o navegador e a bancada física segue no [plano de recuperação](PLANO_RECUPERACAO.md). O tema e os layouts novos entram em fase própria depois da homologação. A validação histórica registrada no [fluxo](../FLUXO_DE_EVOLUCAO_DO_SOFTWARE.md) pertence à sessão original.
