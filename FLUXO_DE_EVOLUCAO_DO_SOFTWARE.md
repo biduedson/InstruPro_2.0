@@ -307,6 +307,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Depois da avaliação de impacto e da conclusão do tratamento, um administrador da unidade registra a verificação de eficácia. A calibração liberada mais recente precisa estar aprovada, ser posterior à falha e ter sido executada na data de conclusão das ações ou depois. Uma reprovação posterior em revisão impede o encerramento.
 - O caso passa para **Encerradas**, com justificativa, certificado do reteste e evento de auditoria. O instrumento recupera o estado anterior quando o último caso é encerrado. Um bloqueio manual anterior continua vigente.
 
+## Etapa 8, item 4 — Análise de não conformidades
+
+- Em **Não conformidades → Análise**, selecione a unidade e o período. Veja reprovações e taxas por modelo, fabricante e área registrados na calibração liberada.
+- Reincidência indica duas ou mais ocorrências no mesmo instrumento no período, inclusive as encerradas. A deriva mostra a maior variação do erro médio por ponto e ciclo entre calibrações liberadas consecutivas e comparáveis, com links para os certificados.
+- A deriva usa o As Found atual e o As Left anterior quando disponível. A tela também pode comparar com a calibração imediatamente anterior ao início do período. O indicador serve para análise e o intervalo de calibração continua definido pela política vigente.
+
 ## Próximo bloco
 
-Continuar a **Etapa 8, item 4**, com a análise de reincidência, deriva e reprovações por modelo, fabricante e área. A homologação física da Etapa 7 continua pendente.
+Iniciar a **Etapa 9, item 1**, com o calendário de planejamento por unidade, criticidade e área. Depois, implementar o fluxo de ordens de serviço. A homologação física da Etapa 7 continua pendente.
