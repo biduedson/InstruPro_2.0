@@ -344,6 +344,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - A consulta por código mostra número, revisão, data da assinatura, situação e SHA-256. O conteúdo técnico é consultado no inventário com as permissões existentes. A consulta pública confere a integridade do conteúdo registrado.
 - Uma revisão anterior aparece como **Substituída** e continua no histórico. Cada publicação vale para uma única revisão. Revogar invalida o código anterior e publicar novamente cria outro código.
 
+## Etapa 9, item 5 — Relatórios e exportações
+
+- Em **Relatórios e histórico**, selecione o inventário pessoal ou uma unidade autorizada, o relatório e os filtros. A prévia, o PDF e o Excel usam os mesmos registros, indicadores e referências.
+- O período usa a data de execução no histórico, nas tendências e nos padrões utilizados. Nos relatórios de instrumentos e ordens, usa o vencimento ou prazo. Área, variável e criticidade do histórico vêm do registro da execução.
+- A prévia é paginada e os arquivos incluem todas as páginas das seções filtradas. As ordens de serviço usam a unidade selecionada e mostram o certificado vinculado. Os padrões vêm dos registros das execuções e distinguem referência vinculada de informação manual.
+
 ## Próximo bloco
 
-Continuar a **Etapa 9, item 5**, com relatórios e exportações que reflitam os mesmos filtros e dados das telas, incluindo vencimentos, conformidade, padrões e ordens de serviço. A homologação física da Etapa 7 continua pendente.
+Iniciar a **Etapa 10, item 1**, com a validação da operação entre organizações e unidades e o QR Code autenticado da ficha do instrumento. A homologação física da Etapa 7 continua pendente.

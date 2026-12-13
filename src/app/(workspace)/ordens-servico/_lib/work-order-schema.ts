@@ -26,3 +26,8 @@ export const workOrderSchema = z.object({
 export type WorkOrder = z.infer<typeof workOrderSchema>;
 export type WorkOrderState = z.infer<typeof workOrderState>;
 export type WorkOrderAction = z.infer<typeof workOrderAction>;
+
+export const workOrderReportRowSchema = workOrderSchema.extend({
+  calibration: z.object({ certificate_number: z.string() }).nullable(),
+});
+export type ReportWorkOrder = z.infer<typeof workOrderReportRowSchema>;

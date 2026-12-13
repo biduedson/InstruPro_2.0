@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { workOrderEventAction, workOrderFileType, workOrderSchema, type WorkOrderState } from "./work-order-schema";
+import { workOrderEventAction, workOrderFileType, workOrderReportRowSchema, workOrderSchema, type ReportWorkOrder, type WorkOrderState } from "./work-order-schema";
 
 const orderColumns = "id, number, workspace_unit_id, instrument_id, instrument_tag, title, description, requester_id, requester_name, executor_id, executor_name, priority, state, due_on, calibration_id, version";
 export const WORK_ORDER_PAGE_SIZE = 25;
@@ -23,6 +23,30 @@ export async function getWorkOrders(unitId: string, state: WorkOrderState | unde
   const { data, count, error } = await (state ? query.eq("state", state) : query);
   const parsed = z.array(workOrderSchema).safeParse(data);
   return error || !parsed.success ? null : { items: parsed.data, count: count ?? 0 };
+}
+
+export async function getWorkOrdersForReport(unitId: string, filters: {
+  from?: string; to?: string; state?: WorkOrderState;
+}): Promise<ReportWorkOrder[] | null> {
+  const supabase = await createSupabaseServerClient();
+  const schema = z.array(workOrderReportRowSchema);
+  const orders: ReportWorkOrder[] = [];
+  let cursor: number | undefined;
+  do {
+    const query = supabase.from("work_orders")
+      .select(orderColumns + ", calibration:calibrations!work_orders_calibration_id_fkey(certificate_number)")
+      .eq("workspace_unit_id", unitId).order("number", { ascending: false }).limit(250);
+    if (cursor !== undefined) query.lt("number", cursor);
+    if (filters.from) query.gte("due_on", filters.from);
+    if (filters.to) query.lte("due_on", filters.to);
+    if (filters.state) query.eq("state", filters.state);
+    const { data, error } = await query;
+    const parsed = schema.safeParse(data);
+    if (error || !parsed.success) return null;
+    orders.push(...parsed.data);
+    cursor = parsed.data.at(-1)?.number;
+  } while (cursor !== undefined);
+  return orders;
 }
 
 export async function getWorkOrder(id: string) {

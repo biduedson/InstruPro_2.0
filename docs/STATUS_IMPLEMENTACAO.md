@@ -16,6 +16,7 @@ A versão do GitHub em `4373aad` continha a base Next.js, autenticação Supabas
 | Ordens de serviço | Abertura, atribuição, execução, aprovação independente, anexos privados e vínculo ao certificado por unidade implementados. |
 | Alertas de vencimento | Política por unidade, caixa interna, repetição, escalonamento e histórico implementados. Canal de e-mail opcional validado com provedor simulado. |
 | Emissão de certificados | Sequência controlada, revisões preservadas, assinatura autenticada, auditoria e checagem SHA-256 implementadas. Consulta pública opcional por revisão e identificação de revisões substituídas implementadas. |
+| Relatórios e exportações | Prévia única para PDF e Excel, filtros por escopo, vencimentos, conformidade, histórico, tendências, padrões utilizados e ordens de serviço. |
 | QR Code e integrações externas | Abrangência prevista no plano. A homologação da reconstrução deve confirmar o estágio de cada fluxo antes de retomar essas entregas. |
 | Banco local de desenvolvimento | Recriado vazio após a limpeza geral autorizada do Docker WSL 2. O banco anterior foi descartado. |
 

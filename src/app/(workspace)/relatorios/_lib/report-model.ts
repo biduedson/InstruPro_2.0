@@ -35,6 +35,7 @@ const pointSchema = z.object({
 const snapshotSchema = z.object({
   id: z.string(), tag: z.string(), description: z.string(), manufacturer: z.string(),
   model: z.string(), serial_number: z.string(), location: z.string(), area: z.string(),
+  criticality: z.string().nullable().optional(),
   variable: z.string(), range_min: z.number(), range_max: z.number(), unit: z.string(),
   output_signal: z.string(), tolerance: z.number(), frequency_months: z.number(),
   last_calibration: z.string().nullable(), next_calibration: z.string().nullable(),
@@ -46,7 +47,7 @@ export type HistoricalCalibration = CalibrationRecord & {
   points: z.infer<typeof pointSchema>[];
 };
 
-function readHistoricalCalibrations(records: CalibrationRecord[]): HistoricalCalibration[] {
+export function readHistoricalCalibrations(records: CalibrationRecord[]): HistoricalCalibration[] {
   return records.flatMap((record) => {
     const snapshot = snapshotSchema.safeParse(record.snapshot);
     const points = z.array(pointSchema).safeParse(record.points);
@@ -103,8 +104,8 @@ function calibrationSections(records: HistoricalCalibration[]): ReportSection[] 
     },
     {
       title: "Rastreabilidade e condições",
-      columns: cols("Certificado", "Padrão", "Rastreabilidade", "Procedimento", "Temperatura", "Umidade", "Observações"),
-      rows: records.map((record) => [record.certificate_number, record.standard, record.traceability, record.procedure, record.ambient_temperature, record.humidity, record.observations]),
+      columns: cols("Certificado", "Padrão", "Referência vinculada", "Rastreabilidade", "Procedimento", "Temperatura", "Umidade", "Observações"),
+      rows: records.map((record) => [record.certificate_number, record.standard, record.reference_snapshot ? record.reference_snapshot.certificate_number + " / " + record.reference_snapshot.revision : null, record.traceability, record.procedure, record.ambient_temperature, record.humidity, record.observations]),
     },
     {
       title: "Dados técnicos históricos",
@@ -139,7 +140,10 @@ export function buildMonthlyPlanningReport(instruments: Instrument[], month: str
 }
 
 export function buildReportDefinitions(instruments: Instrument[], sourceRecords: CalibrationRecord[], today: string): ReportDefinition[] {
-  const records = readHistoricalCalibrations(sourceRecords);
+  return buildReportDefinitionsFromHistory(instruments, readHistoricalCalibrations(sourceRecords), today);
+}
+
+export function buildReportDefinitionsFromHistory(instruments: Instrument[], records: HistoricalCalibration[], today: string): ReportDefinition[] {
   const calibrationSummary = [
     { label: "Execuções", value: records.length },
     { label: "Aprovadas", value: records.filter((item) => item.result === "Aprovado").length },

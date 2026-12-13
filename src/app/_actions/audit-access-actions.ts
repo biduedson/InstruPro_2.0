@@ -1,13 +1,11 @@
 "use server";
 
+import { REPORT_FILE_KEYS } from "@/app/(workspace)/relatorios/_lib/report-selection";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const auditExportSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("report"), unitId: z.uuid().optional(), report: z.enum([
-    "inventario-instrumentos", "calibracoes-realizadas", "calibracoes-vencidas",
-    "instrumentos-reprovados", "planejamento-calibracoes", "indicadores-mensais", "relatorios",
-  ]), format: z.enum(["xlsx", "pdf", "print"]) }),
+  z.object({ kind: z.literal("report"), unitId: z.uuid().optional(), report: z.enum([...REPORT_FILE_KEYS, "relatorios"]), format: z.enum(["xlsx", "pdf", "print"]) }),
   z.object({ kind: z.literal("certificate"), unitId: z.uuid().optional(), certificateId: z.uuid(), revision: z.number().int().positive().optional() }),
 ]);
 
