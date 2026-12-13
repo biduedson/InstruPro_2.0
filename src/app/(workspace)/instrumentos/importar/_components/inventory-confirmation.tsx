@@ -1,5 +1,7 @@
 "use client";
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { Check } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -46,11 +48,12 @@ export function InventoryConfirmation({ rows, onPendingChange }: Props) {
   if (!eligible) return null;
 
   return (
-    <section className="dashboard-panel space-y-3" aria-labelledby="confirm-inventory-label">
-      <h2 id="confirm-inventory-label" className="font-semibold">Confirmar importação</h2>
-      <p className="text-sm text-muted-foreground">
+    <Card aria-labelledby="confirm-inventory-label">
+      <CardHeader><CardTitle><h2 id="confirm-inventory-label" className="font-semibold">Confirmar importação</h2></CardTitle>
+      <CardDescription>
         Ao confirmar, as linhas válidas na prévia serão revalidadas para cadastro. As linhas com pendências ficam no comprovante.
-      </p>
+      </CardDescription></CardHeader>
+      <CardContent className="space-y-3">
       <Button type="button" disabled={pending} onClick={() => void submit()}>
         <Check aria-hidden="true" />
         {pending ? "Confirmando lote…" : "Confirmar lote (" + eligible + ")"}
@@ -58,6 +61,7 @@ export function InventoryConfirmation({ rows, onPendingChange }: Props) {
       {transportError
         ? <p role="alert" className="text-sm text-danger">Falha de comunicação. Clique em Confirmar lote novamente para recuperar o resultado.</p>
         : result?.status === "error" && <p role="alert" className="text-sm text-danger">{result.message}</p>}
-    </section>
+      </CardContent>
+    </Card>
   );
 }

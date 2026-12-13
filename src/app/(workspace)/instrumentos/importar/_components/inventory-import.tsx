@@ -3,6 +3,11 @@
 import { FileCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { INVENTORY_COLUMNS, previewInventory, suggestInventoryMapping, type ColumnMapping } from "../_lib/inventory-preview";
 import { readTabularFile, type TabularFile, type TabularSheet } from "@/lib/tabular-import";
 import { InventoryConfirmation } from "./inventory-confirmation";
@@ -61,36 +66,41 @@ export function InventoryImport({ existingTags }: Props) {
 
   return (
     <>
-      <section className="dashboard-panel space-y-4" aria-labelledby="inventory-file-label">
-        <div className="space-y-1">
-          <label id="inventory-file-label" htmlFor="inventory-file" className="block font-medium">Arquivo de inventário</label>
-          <p className="text-sm text-muted-foreground">CSV UTF-8 ou Excel (.xlsx), até 2 MB, com cabeçalhos na primeira linha. Use até 500 registros e 64 colunas por aba.</p>
-          <input type="file" id="inventory-file" accept=".csv,.xlsx" disabled={confirming}
-            className="block max-w-full rounded-md border border-border p-2 text-sm"
+      <Card aria-labelledby="inventory-file-label">
+        <CardContent className="space-y-4">
+        <Field>
+          <FieldLabel id="inventory-file-label" htmlFor="inventory-file">Arquivo de inventário</FieldLabel>
+          <FieldDescription>CSV UTF-8 ou Excel (.xlsx), até 2 MB, com cabeçalhos na primeira linha. Use até 500 registros e 64 colunas por aba.</FieldDescription>
+          <Input type="file" id="inventory-file" accept=".csv,.xlsx" disabled={confirming}
+            className="h-10 max-w-md"
             onChange={(event) => void changeFile(event.target.files?.[0])} />
-        </div>
+        </Field>
         {workbook && workbook.sheets.length > 1 && (
-          <div className="space-y-1">
-            <label className="block text-sm font-medium" htmlFor="inventory-sheet">Aba do Excel</label>
-            <select id="inventory-sheet" value={sheetIndex} disabled={confirming}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+          <Field>
+            <FieldLabel htmlFor="inventory-sheet">Aba do Excel</FieldLabel>
+            <NativeSelect id="inventory-sheet" value={sheetIndex} disabled={confirming} className="max-w-md [&>select]:h-10"
               onChange={(event) => selectSheet(workbook, Number(event.target.value))}>
-              {workbook.sheets.map((name, index) => <option key={name} value={index}>{name}</option>)}
-            </select>
-          </div>
+              {workbook.sheets.map((name, index) => <NativeSelectOption key={name} value={index}>{name}</NativeSelectOption>)}
+            </NativeSelect>
+          </Field>
         )}
         {busy && <p role="status" className="text-sm">Lendo arquivo…</p>}
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      </section>
+        {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+        </CardContent>
+      </Card>
 
       {sheet && (
-        <form className="dashboard-panel space-y-4" onSubmit={(event) => {
+        <Card>
+        <form className="space-y-4" onSubmit={(event) => {
           event.preventDefault();
           setPreviewVersion((value) => value + 1);
           setPreview(previewInventory(sheet, mapping, existingTags));
         }}>
-          <h2 className="font-semibold">Mapear colunas</h2>
-          <p className="text-sm text-muted-foreground">Campos com * são obrigatórios. Use vírgula ou ponto decimal sem separador de milhar e datas em DD/MM/AAAA ou AAAA-MM-DD.</p>
+          <CardHeader>
+            <CardTitle><h2 className="font-semibold">Mapear colunas</h2></CardTitle>
+            <CardDescription>Campos com * são obrigatórios. Use vírgula ou ponto decimal sem separador de milhar e datas em DD/MM/AAAA ou AAAA-MM-DD.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
           <fieldset disabled={confirming}>
             <ImportColumnMapping fields={INVENTORY_COLUMNS} headers={sheet.headers} mapping={mapping} onChange={(next) => {
               setMapping(next);
@@ -98,13 +108,15 @@ export function InventoryImport({ existingTags }: Props) {
             }} />
           </fieldset>
           <Button type="submit" disabled={confirming}><FileCheck aria-hidden="true" /> Validar arquivo</Button>
+          </CardContent>
         </form>
+        </Card>
       )}
 
       {preview && (preview.errors.length
-        ? <ul role="alert" className="dashboard-panel list-disc space-y-1 pl-8 text-sm text-danger">
+        ? <Alert variant="destructive"><AlertDescription><ul className="list-disc space-y-1 pl-4">
             {preview.errors.map((message, index) => <li key={index}>{message}</li>)}
-          </ul>
+          </ul></AlertDescription></Alert>
         : <>
             <InventoryPreview rows={preview.rows} />
             <InventoryConfirmation key={previewVersion} rows={preview.rows}

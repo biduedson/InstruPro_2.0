@@ -1,3 +1,6 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { FIELD_KEYS, INVENTORY_FIELDS, type PreviewRow } from "../_lib/inventory-preview";
 
 type Props = { rows: PreviewRow[] };
@@ -5,31 +8,27 @@ type Props = { rows: PreviewRow[] };
 export function InventoryPreview({ rows }: Props) {
   const valid = rows.filter((row) => row.status === "valid").length;
   return (
-    <section className="dashboard-table-section" aria-labelledby="inventory-preview-label">
-      <div className="dashboard-panel-head">
-        <div>
-          <h2 id="inventory-preview-label">Resultado da prévia</h2>
-          <p role="status">{valid} válidas · {rows.length - valid} com pendências</p>
-        </div>
-      </div>
-      <div className="dashboard-table-frame">
-        <div className="dashboard-table-scroll">
-          <table className="dashboard-table">
-            <thead>
-              <tr><th scope="col">Linha</th><th scope="col">Tag</th><th scope="col">Descrição</th><th scope="col">Validação</th></tr>
-            </thead>
-            <tbody>
+    <Card aria-labelledby="inventory-preview-label" className="min-w-0">
+      <CardHeader>
+        <CardTitle><h2 id="inventory-preview-label" className="font-semibold">Resultado da prévia</h2></CardTitle>
+        <CardDescription role="status">{valid} válidas · {rows.length - valid} com pendências</CardDescription>
+      </CardHeader>
+      <Table className="min-w-[30rem]">
+            <TableHeader className="bg-muted/60">
+              <TableRow><TableHead scope="col">Linha</TableHead><TableHead scope="col">Tag</TableHead><TableHead scope="col">Descrição</TableHead><TableHead scope="col">Validação</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => {
                 const data = row.status === "valid" ? row.instrument : row.source;
                 return (
-                  <tr key={row.line}>
-                    <td>{row.line}</td>
-                    <td>{row.tag || "—"}</td>
-                    <td>{String(data.description ?? "—")}</td>
-                    <td>
+                  <TableRow key={row.line}>
+                    <TableCell>{row.line}</TableCell>
+                    <TableCell>{row.tag || "—"}</TableCell>
+                    <TableCell>{String(data.description ?? "—")}</TableCell>
+                    <TableCell>
                       {row.status === "invalid"
                         ? <ul className="list-disc space-y-1 pl-4 text-danger">{row.errors.map((issue, index) => <li key={index}>{issue}</li>)}</ul>
-                        : <span className="dashboard-status dashboard-status-success">Válida</span>}
+                        : <Badge variant="secondary" className="bg-success-soft text-success">Válida</Badge>}
                       <details className="mt-2">
                         <summary className="cursor-pointer">Ver dados da linha {row.line}</summary>
                         <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
@@ -44,14 +43,12 @@ export function InventoryPreview({ rows }: Props) {
                           })}
                         </dl>
                       </details>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+            </TableBody>
+      </Table>
+    </Card>
   );
 }

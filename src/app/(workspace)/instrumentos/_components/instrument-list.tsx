@@ -1,123 +1,115 @@
 import Link from "next/link";
 import { ArrowUpRight, Gauge, Inbox, Pencil, SlidersHorizontal } from "lucide-react";
 import { formatDateLabel, getCalibrationStatus, type Instrument } from "@/types/calibration";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InstrumentFormDialog } from "./instrument-form-dialog";
 import { DeleteInstrumentButton } from "./delete-instrument-button";
 
 const statusClasses = {
-  "Em dia": "dashboard-status-success",
-  "Próximo do vencimento": "dashboard-status-warning",
-  Vencido: "dashboard-status-danger",
-  "Sem calibração": "dashboard-status-neutral",
-  Reprovado: "dashboard-status-danger",
+  "Em dia": "bg-success-soft text-success",
+  "Próximo do vencimento": "bg-warning-soft text-warning",
+  Vencido: "bg-danger-soft text-danger",
+  "Sem calibração": "bg-muted text-muted-foreground",
+  Reprovado: "bg-danger-soft text-danger",
 } as const;
 
-export function InstrumentList({
-  instruments,
-  today,
-  planning = false,
-  totalCount,
-  canEdit = true,
-  workspaceUnitId,
-}: {
+type Props = {
   instruments: Instrument[];
   today: string;
   planning?: boolean;
   totalCount?: number;
   canEdit?: boolean;
   workspaceUnitId?: string;
-}) {
+};
+
+export function InstrumentList({ instruments, today, planning = false, totalCount, canEdit = true, workspaceUnitId }: Props) {
+  const hasResults = (totalCount ?? instruments.length) > 0;
+
   return (
-    <section className="dashboard-table-section">
-      <div className="dashboard-panel-head">
-        <h2>
-          {planning ? "Cronograma de instrumentos" : "Inventário de instrumentos"}{" "}
-          <span className="dashboard-count">{instruments.length} registros</span>
-        </h2>
-        <SlidersHorizontal size={15} className="text-muted-foreground" aria-hidden="true" />
-      </div>
-      <div className="dashboard-table-frame">
-        <div className="dashboard-table-scroll">
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>Instrumento</th>
-                <th>Variável / faixa</th>
-                <th>Localização</th>
-                <th>Estado operacional</th>
-                <th>Calibração</th>
-                <th>Próximo vencimento</th>
-                <th><span className="sr-only">Ações</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {instruments.map((instrument) => {
-                const status = getCalibrationStatus(instrument, today);
-                return (
-                  <tr key={instrument.id}>
-                    <td>
-                      <Link href={`/instrumentos/${instrument.id}`} className="dashboard-tag">
-                        {instrument.tag}
-                      </Link>
-                      <div className="dashboard-instrument-desc">{instrument.description}</div>
-                    </td>
-                    <td>
-                      <span className="dashboard-variable"><Gauge size={12} aria-hidden="true" />{instrument.variable}</span>
-                      <div className="dashboard-instrument-desc">{instrument.range_min} – {instrument.range_max} {instrument.unit}</div>
-                    </td>
-                    <td>
-                      {instrument.location || "—"}
-                      <div className="dashboard-instrument-desc">{instrument.area}</div>
-                    </td>
-                    <td>{instrument.operational_status === "Bloqueado"
-                      ? <span className="dashboard-status dashboard-status-danger">Bloqueado</span>
-                      : instrument.operational_status ?? "Não informado"}</td>
-                    <td>
-                      <span className={`dashboard-status ${statusClasses[status]}`}>{status}</span>
-                      {instrument.last_result && <div className="dashboard-instrument-desc">{instrument.last_result}</div>}
-                    </td>
-                    <td>{formatDateLabel(instrument.next_calibration)}</td>
-                    <td>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          render={<Link href={`/instrumentos/${instrument.id}`} />}
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Ver instrumento ${instrument.tag}`}
-                        ><ArrowUpRight size={14} aria-hidden="true" /></Button>
-                        {canEdit && (
-                          <>
-                            <Button
-                              render={<Link href={`/instrumentos/${instrument.id}/editar`} />}
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={`Editar instrumento ${instrument.tag}`}
-                            ><Pencil size={14} aria-hidden="true" /></Button>
-                            <DeleteInstrumentButton id={instrument.id} tag={instrument.tag} />
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {!instruments.length && (
-            <div className="instrument-empty-state">
-              <Inbox className="instrument-empty-icon" size={35} strokeWidth={1.8} aria-hidden="true" />
-              <h3>{(totalCount ?? instruments.length) ? "Nenhum instrumento encontrado" : "Inventário vazio"}</h3>
-              <p>{(totalCount ?? instruments.length) ? "Ajuste a busca ou os filtros para ver resultados." : canEdit ? "Cadastre o primeiro instrumento deste inventário." : "Nenhum instrumento cadastrado neste inventário."}</p>
-              {canEdit && !(totalCount ?? instruments.length) && <InstrumentFormDialog mode="create" label="Cadastrar instrumento" workspaceUnitId={workspaceUnitId} />}
-            </div>
-          )}
-        </div>
-        <div className="dashboard-table-foot">
-          <span>{planning ? "Instrumentos ordenados por vencimento" : "Instrumentos ordenados por tag"}</span>
-          <span>{instruments.length} resultados</span>
-        </div>
-      </div>
-    </section>
+    <Card className="min-w-0">
+      <CardHeader>
+        <CardTitle>
+          <h2 className="flex flex-wrap items-center gap-2 font-semibold">
+            {planning ? "Cronograma de instrumentos" : "Inventário de instrumentos"}
+            <Badge variant="secondary">{instruments.length} registros</Badge>
+          </h2>
+        </CardTitle>
+        <CardAction><SlidersHorizontal className="size-4 text-muted-foreground" aria-hidden="true" /></CardAction>
+      </CardHeader>
+      <Table className="min-w-[52rem]">
+        <TableHeader className="bg-muted/60">
+          <TableRow>
+            <TableHead className="pl-4">Instrumento</TableHead>
+            <TableHead>Variável / faixa</TableHead>
+            <TableHead>Localização</TableHead>
+            <TableHead>Estado operacional</TableHead>
+            <TableHead>Calibração</TableHead>
+            <TableHead>Próximo vencimento</TableHead>
+            <TableHead><span className="sr-only">Ações</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {instruments.map((instrument) => {
+            const status = getCalibrationStatus(instrument, today);
+            const detail = `/instrumentos/${instrument.id}`;
+            return (
+              <TableRow key={instrument.id}>
+                <TableCell className="max-w-60 pl-4 whitespace-normal">
+                  <Link href={detail} className="font-mono text-xs font-semibold text-primary hover:underline">{instrument.tag}</Link>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{instrument.description}</div>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center gap-1.5"><Gauge size={14} aria-hidden="true" />{instrument.variable}</span>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{instrument.range_min} – {instrument.range_max} {instrument.unit}</div>
+                </TableCell>
+                <TableCell className="max-w-48 whitespace-normal">
+                  {instrument.location || "—"}
+                  <div className="mt-0.5 text-xs text-muted-foreground">{instrument.area}</div>
+                </TableCell>
+                <TableCell>{instrument.operational_status === "Bloqueado"
+                  ? <Badge variant="destructive">Bloqueado</Badge>
+                  : instrument.operational_status ?? "Não informado"}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary" className={statusClasses[status]}>{status}</Badge>
+                  {instrument.last_result && <div className="mt-0.5 text-xs text-muted-foreground">{instrument.last_result}</div>}
+                </TableCell>
+                <TableCell className="tabular-nums">{formatDateLabel(instrument.next_calibration)}</TableCell>
+                <TableCell className="pr-4">
+                  <div className="flex items-center gap-2">
+                    <Button render={<Link href={detail} />} variant="ghost" size="icon-sm"
+                      aria-label={`Ver instrumento ${instrument.tag}`}><ArrowUpRight aria-hidden="true" /></Button>
+                    {canEdit && (
+                      <>
+                        <Button render={<Link href={`${detail}/editar`} />} variant="ghost" size="icon-sm"
+                          aria-label={`Editar instrumento ${instrument.tag}`}><Pencil aria-hidden="true" /></Button>
+                        <DeleteInstrumentButton id={instrument.id} tag={instrument.tag} />
+                      </>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+      {!instruments.length && (
+        <Empty className="rounded-none border-0 py-8">
+          <EmptyHeader>
+            <EmptyMedia variant="icon"><Inbox aria-hidden="true" /></EmptyMedia>
+            <EmptyTitle>{hasResults ? "Nenhum instrumento encontrado" : "Inventário vazio"}</EmptyTitle>
+            <EmptyDescription>{hasResults ? "Ajuste a busca ou os filtros para ver resultados." : canEdit ? "Cadastre o primeiro instrumento deste inventário." : "Nenhum instrumento cadastrado neste inventário."}</EmptyDescription>
+          </EmptyHeader>
+          {canEdit && !hasResults && <EmptyContent><InstrumentFormDialog mode="create" label="Cadastrar instrumento" workspaceUnitId={workspaceUnitId} /></EmptyContent>}
+        </Empty>
+      )}
+      <CardFooter className="flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+        <span>{planning ? "Instrumentos ordenados por vencimento" : "Instrumentos ordenados por tag"}</span>
+        <span>{instruments.length} resultados</span>
+      </CardFooter>
+    </Card>
   );
 }

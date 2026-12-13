@@ -6,6 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createInstrument, updateInstrument } from "@/app/_actions/instrument-actions";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field as FormField, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { INSTRUMENT_CRITICALITIES, INSTRUMENT_OPERATIONAL_STATUSES } from "@/types/calibration";
 import { INSTRUMENT_VARIABLES, OUTPUT_SIGNAL_SUGGESTIONS, UNIT_SUGGESTIONS, type InstrumentInput } from "../_lib/instrument-schema";
 
@@ -64,8 +68,6 @@ const fields: Field[] = [
   { name: "next_calibration", label: "Próxima calibração", type: "date" },
 ];
 
-const fieldClass = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring";
-
 function buildPayload(form: HTMLFormElement): Record<string, string | number | null> {
   const data = new FormData(form);
   return Object.fromEntries(fields.map((field) => {
@@ -112,41 +114,39 @@ export function InstrumentForm({ mode, id, workspaceUnitId, initial, onSuccess, 
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((field) => {
           const id = `instrument-${field.name}`;
           const defaultValue = initial ? initial[field.name] ?? "" : blank[field.name] ?? "";
           const suggestions = field.name === "unit" ? unitOptions
             : field.name === "output_signal" ? OUTPUT_SIGNAL_SUGGESTIONS : null;
           return (
-            <div className="space-y-1.5" key={field.name}>
-              <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
-                {field.label}{field.required ? " *" : ""}
-              </label>
+            <FormField key={field.name}>
+              <FieldLabel htmlFor={id}>{field.label}{field.required ? " *" : ""}</FieldLabel>
               {field.options ? (
-                <select id={id} name={field.name} required={field.required} defaultValue={defaultValue} className={fieldClass}
+                <NativeSelect id={id} name={field.name} required={field.required} defaultValue={defaultValue} className="w-full [&>select]:h-10"
                   onChange={field.name === "variable" ? (event) => {
                     const variable = INSTRUMENT_VARIABLES.find((item) => item === event.target.value);
                     if (variable) setUnitOptions(UNIT_SUGGESTIONS[variable]);
                   } : undefined}>
-                  {field.nullable && <option value="">Não informado</option>}
-                  {field.options.map((option) => <option key={option}>{option}</option>)}
-                </select>
+                  {field.nullable && <NativeSelectOption value="">Não informado</NativeSelectOption>}
+                  {field.options.map((option) => <NativeSelectOption key={option}>{option}</NativeSelectOption>)}
+                </NativeSelect>
               ) : (
-                <input id={id} name={field.name} type={field.type ?? "text"} required={field.required}
+                <Input id={id} name={field.name} type={field.type ?? "text"} required={field.required}
                   min={field.min} max={field.max} step={field.step} maxLength={field.maxLength}
-                  defaultValue={defaultValue} className={fieldClass} list={suggestions ? `${id}-options` : undefined} />
+                  defaultValue={defaultValue} className="h-10" list={suggestions ? `${id}-options` : undefined} />
               )}
               {suggestions && (
                 <datalist id={`${id}-options`}>
                   {suggestions.map((suggestion) => <option key={suggestion} value={suggestion} />)}
                 </datalist>
               )}
-            </div>
+            </FormField>
           );
         })}
-      </div>
-      {errorMessage && <p className="rounded-md border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">{errorMessage}</p>}
+      </FieldGroup>
+      {errorMessage && <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>}
       <div className="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-2 border-t border-border bg-popover/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <Button type="submit" disabled={isSaving}>
           <Save aria-hidden="true" />
