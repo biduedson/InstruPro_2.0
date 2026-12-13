@@ -9,7 +9,7 @@ const auditEventSchema = z.object({
   actor_name: z.string(),
   event_kind: z.enum([
     "unit_review_policy_changed", "unit_access_changed", "instrument_critical_change",
-    "calibration_certificate_opened", "calibration_certificate_print_requested",
+    "calibration_certificate_opened", "calibration_certificate_print_requested", "calibration_certificate_signed",
     "reference_pdf_download_requested", "report_export_prepared", "report_print_requested",
     "reference_certificate_invalidated", "procedure_published",
     "unit_nonconformity_policy_changed", "instrument_nonconformity_opened", "nonconformity_impact_updated",

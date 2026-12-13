@@ -331,6 +331,13 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Cada pessoa consulta e marca como lidos seus próprios avisos. Em **Entregas da unidade**, o administrador acompanha fila, tentativas, falhas e respostas do provedor.
 - O e-mail é opcional e usa contas com endereço confirmado. O registro indica o aceite do provedor. As tentativas foram verificadas com respostas simuladas.
 
+## Etapa 9, item 3 — Emissão e revisão de certificados
+
+- Em **Certificados**, escolha o inventário e selecione uma calibração liberada. A numeração das novas calibrações usa uma sequência global do banco. O número inclui o ano da execução e permanece o mesmo nas revisões.
+- Em **Assinatura e revisões**, assine com a conta autenticada. Na unidade, o administrador ou aprovador ativo pode assinar. No inventário pessoal, o titular com permissão de escrita pode assinar. Uma nova revisão aceita nota complementar e exige justificativa.
+- Cada revisão guarda o conteúdo técnico, o signatário, seu papel, a data, a justificativa e a impressão digital SHA-256. A aplicação confere a integridade ao abrir ou imprimir a revisão. O PDF de impressão mostra o identificador do conteúdo armazenado.
+- O registro original e as revisões anteriores continuam acessíveis. A revisão acrescenta informações ao documento e mantém os resultados da medição registrados na calibração.
+
 ## Próximo bloco
 
-Iniciar a **Etapa 9, item 3**, com numeração, revisão, aprovação ou assinatura eletrônica e integridade do certificado. O intervalo adaptativo continua condicionado a política, dados suficientes e validação estatística. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 9, item 4**, com verificação de autenticidade e tratamento de revisões substituídas, expondo apenas os campos autorizados. A definição de requisitos de assinatura digital qualificada é uma frente separada. A homologação física da Etapa 7 continua pendente.

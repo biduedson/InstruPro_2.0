@@ -5,7 +5,7 @@ import { Printer } from "lucide-react";
 import { authorizeAuditedExport } from "@/app/_actions/audit-access-actions";
 import { Button } from "@/components/ui/button";
 
-type Props = { target: { kind: "certificate"; certificateId: string; unitId?: string }
+type Props = { target: { kind: "certificate"; certificateId: string; unitId?: string; revision?: number }
   | { kind: "report"; report: "relatorios"; format: "print" }; label: string };
 
 export function AuditedPrintButton({ target, label }: Props) {

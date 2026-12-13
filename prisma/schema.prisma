@@ -26,6 +26,8 @@ model Profile {
   alertPolicies CalibrationAlertPolicy[]
   alertDeliveries CalibrationAlertDelivery[]
 
+  signedCalibrationEditions CalibrationCertificateEdition[]
+
   @@map("profiles")
 }
 
@@ -157,6 +159,8 @@ model Calibration {
   @@index([instrumentId, executionDate(sort: Desc)], map: "calibrations_instrument_date")
   workOrders WorkOrder[]
   workOrderEvents WorkOrderEvent[]
+
+  certificateEditions CalibrationCertificateEdition[]
 
   @@map("calibrations")
 }
@@ -595,4 +599,18 @@ model CalibrationAlertDelivery {
   @@unique([instrumentId, recipientId, channel, stage, dueOn, alertOn], map: "calibration_alert_delivery_unique")
   @@index([workspaceUnitId, alertOn(sort: Desc), id], map: "calibration_alert_unit_history")
   @@map("calibration_alert_deliveries")
+}
+
+model CalibrationCertificateEdition {
+  calibrationId String @map("calibration_id") @db.Uuid
+  revision      Int
+  signerId      String @map("signer_id") @db.Uuid
+  signedAt      DateTime @map("signed_at") @db.Timestamptz(6)
+  payload       String
+  fingerprint   String
+  calibration   Calibration @relation(fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  signer        Profile @relation(fields: [signerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([calibrationId, revision])
+  @@map("calibration_certificate_editions")
 }

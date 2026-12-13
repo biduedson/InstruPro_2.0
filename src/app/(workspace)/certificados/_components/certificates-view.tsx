@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+import type { CertificateSignature } from "../_lib/certificate-edition";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,9 +18,12 @@ type Props = {
   selectedId: string;
   workspaceUnitId?: string;
   errorMessage: string | null;
+  signature: CertificateSignature | null;
+  scopeNavigation: ReactNode;
+  revisionControls: ReactNode;
 };
 
-export function CertificatesView({ certificates, certificate, selectedId, workspaceUnitId, errorMessage }: Props) {
+export function CertificatesView({ certificates, certificate, selectedId, workspaceUnitId, errorMessage, signature, scopeNavigation, revisionControls }: Props) {
   const router = useRouter();
 
   function select(nextId: string) {
@@ -38,10 +43,11 @@ export function CertificatesView({ certificates, certificate, selectedId, worksp
         </div>
         {certificate && (
           <AuditedPrintButton label="Exportar PDF"
-            target={{ kind: "certificate", certificateId: certificate.id, unitId: workspaceUnitId }} />
+            target={{ kind: "certificate", certificateId: certificate.id, unitId: workspaceUnitId, revision: signature?.revision }} />
         )}
       </div>
 
+      {scopeNavigation}
       {errorMessage && <div className="dashboard-empty" role="alert">{errorMessage}</div>}
 
       <div className="filterbar no-print certificate-selector-row">
@@ -66,7 +72,8 @@ export function CertificatesView({ certificates, certificate, selectedId, worksp
         )}
       </div>
 
-      {certificate && <CertificateDocument certificate={certificate} />}
+      {revisionControls}
+      {certificate && <CertificateDocument certificate={certificate} signature={signature} />}
       {!certificate && certificates.length > 0 && (
         <CertificateList certificates={certificates} onSelect={select} />
       )}

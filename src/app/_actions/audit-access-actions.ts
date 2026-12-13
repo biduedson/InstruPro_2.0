@@ -8,7 +8,7 @@ const auditExportSchema = z.discriminatedUnion("kind", [
     "inventario-instrumentos", "calibracoes-realizadas", "calibracoes-vencidas",
     "instrumentos-reprovados", "planejamento-calibracoes", "indicadores-mensais", "relatorios",
   ]), format: z.enum(["xlsx", "pdf", "print"]) }),
-  z.object({ kind: z.literal("certificate"), unitId: z.uuid().optional(), certificateId: z.uuid() }),
+  z.object({ kind: z.literal("certificate"), unitId: z.uuid().optional(), certificateId: z.uuid(), revision: z.number().int().positive().optional() }),
 ]);
 
 export async function authorizeAuditedExport(input: unknown): Promise<{ allowed: boolean }> {
@@ -25,6 +25,16 @@ export async function authorizeAuditedExport(input: unknown): Promise<{ allowed:
       file_format: parsed.data.format,
     });
     return { allowed: !result.error };
+  }
+
+  if (parsed.data.revision) {
+    const edition = await supabase.rpc("access_calibration_certificate_edition", {
+      target_certificate: parsed.data.certificateId,
+      target_unit: parsed.data.unitId ?? null,
+      target_revision: parsed.data.revision,
+      access_kind: "print",
+    }).select("fingerprint").maybeSingle();
+    return { allowed: !edition.error && Boolean(edition.data) };
   }
 
   const result = await supabase.rpc("access_audited_calibration_certificate", {

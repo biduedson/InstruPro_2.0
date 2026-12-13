@@ -15,6 +15,7 @@ const eventLabels: Record<WorkspaceAuditEvent["event_kind"], string> = {
   instrument_critical_change: "Alteração crítica no instrumento",
   calibration_certificate_opened: "Certificado aberto",
   calibration_certificate_print_requested: "Impressão de certificado solicitada",
+  calibration_certificate_signed: "Revisão de certificado assinada",
   reference_pdf_download_requested: "Download de PDF de referência solicitado",
   report_export_prepared: "Exportação de relatório preparada",
   report_print_requested: "Impressão de relatório solicitada",
