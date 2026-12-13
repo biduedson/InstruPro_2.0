@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReferenceStandardForm } from "./_components/reference-standard-form";
 import { getReferenceStandards } from "./_lib/reference-standard-data";
 
@@ -13,29 +17,37 @@ export default async function ReferenceStandardsPage() {
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading"><h1>Padrões de referência</h1></div>
-      <section className="dashboard-panel space-y-4">
-        <h2 className="font-semibold">Padrões cadastrados</h2>
-        {standards === null && <p role="alert">Não foi possível consultar os padrões.</p>}
-        {standards?.length === 0 && <p>Nenhum padrão cadastrado.</p>}
+      <Card className="mb-5">
+        <CardHeader><CardTitle><h2 className="font-semibold">Padrões cadastrados</h2></CardTitle></CardHeader>
+        {standards === null && <CardContent><Alert variant="destructive"><AlertDescription>Não foi possível consultar os padrões.</AlertDescription></Alert></CardContent>}
+        {standards?.length === 0 && <CardContent><p className="text-muted-foreground">Nenhum padrão cadastrado.</p></CardContent>}
         {!!standards?.length && (
-          <ul className="divide-y divide-border">
-            {standards.map((standard) => (
-              <li key={standard.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <Link className="font-medium underline underline-offset-4" href={`/padroes/${standard.id}`}>
-                  {standard.code} · {standard.description}
-                </Link>
-                <span className="text-sm text-muted-foreground">
-                  {standard.range_min} a {standard.range_max} {standard.unit} · {standard.status}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Table className="min-w-96">
+            <TableHeader className="bg-muted/60"><TableRow>
+              <TableHead className="pl-4">Padrão</TableHead><TableHead>Faixa</TableHead><TableHead className="pr-4">Estado</TableHead>
+            </TableRow></TableHeader>
+            <TableBody>
+              {standards.map((standard) => (
+                <TableRow key={standard.id}>
+                  <TableCell className="pl-4 whitespace-normal">
+                    <Link className="font-semibold text-primary hover:underline" href={`/padroes/${standard.id}`}>
+                      {standard.code} · {standard.description}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{standard.range_min} a {standard.range_max} {standard.unit}</TableCell>
+                  <TableCell className="pr-4">
+                    <Badge variant="secondary" className={standard.status === "Ativo" ? "bg-success-soft text-success" : undefined}>{standard.status}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
-      </section>
-      <section className="dashboard-panel space-y-4">
-        <h2 className="font-semibold">Novo padrão</h2>
-        <ReferenceStandardForm />
-      </section>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle><h2 className="font-semibold">Novo padrão</h2></CardTitle></CardHeader>
+        <CardContent><ReferenceStandardForm /></CardContent>
+      </Card>
     </div>
   );
 }
