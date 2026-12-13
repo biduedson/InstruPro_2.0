@@ -23,6 +23,8 @@ const eventLabels: Record<WorkspaceAuditEvent["event_kind"], string> = {
   unit_nonconformity_policy_changed: "Política de bloqueio alterada",
   instrument_nonconformity_opened: "Não conformidade aberta",
   nonconformity_impact_updated: "Avaliação de impacto registrada",
+  nonconformity_treatment_saved: "Tratamento da não conformidade registrado",
+  instrument_nonconformity_closed: "Não conformidade encerrada",
 };
 
 const dateTime = new Intl.DateTimeFormat("pt-BR", {

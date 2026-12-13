@@ -301,6 +301,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Em **Não conformidades**, selecione a unidade e registre produtos, processos, áreas e responsáveis afetados. A ocorrência preserva a data da reprovação e a última calibração válida anterior, se encontrada. Área e responsável são preenchidos inicialmente a partir do registro histórico.
 - Uma nova calibração aprovada ou a desativação da política não retiram um bloqueio em aberto. A política, a abertura e a avaliação ficam registradas na auditoria.
 
+## Etapa 8, item 4 — Tratamento e encerramento
+
+- Em **Não conformidades → Abertas → Tratamento e verificação de eficácia**, registre contenção, causa raiz, ações corretivas e preventivas, responsável, prazo e evidências. Informe a data ao concluir as ações.
+- Depois da avaliação de impacto e da conclusão do tratamento, um administrador da unidade registra a verificação de eficácia. A calibração liberada mais recente precisa estar aprovada, ser posterior à falha e ter sido executada na data de conclusão das ações ou depois. Uma reprovação posterior em revisão impede o encerramento.
+- O caso passa para **Encerradas**, com justificativa, certificado do reteste e evento de auditoria. O instrumento recupera o estado anterior quando o último caso é encerrado. Um bloqueio manual anterior continua vigente.
+
 ## Próximo bloco
 
-Seguir para a **Etapa 8, item 4**, com contenção, causa raiz, ações corretivas, evidências, verificação de eficácia e encerramento controlado da não conformidade. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 8, item 4**, com a análise de reincidência, deriva e reprovações por modelo, fabricante e área. A homologação física da Etapa 7 continua pendente.

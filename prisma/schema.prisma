@@ -135,6 +135,7 @@ model Calibration {
   reviewEvents CalibrationReviewEvent[]
   originatingNonconformity InstrumentNonconformity? @relation("FailedCalibration")
   subsequentNonconformities InstrumentNonconformity[] @relation("PreviousCalibration")
+  verifiedNonconformities InstrumentNonconformity[] @relation("VerificationCalibration")
 
   @@index([procedureRevisionId], map: "calibrations_procedure_revision")
   @@index([referenceCertificateId], map: "calibrations_reference_certificate")
@@ -436,6 +437,25 @@ model InstrumentNonconformity {
   assessedBy             String? @map("assessed_by") @db.Uuid
   assessedAt             DateTime? @map("assessed_at") @db.Timestamptz(6)
   version                Int @default(1)
+  blockCycleId             String @map("block_cycle_id") @db.Uuid
+  blockRestoreStatus       String? @map("block_restore_status")
+  containment              String @default("")
+  rootCause                String @default("") @map("root_cause")
+  correctiveAction         String @default("") @map("corrective_action")
+  preventiveAction         String @default("") @map("preventive_action")
+  treatmentResponsible     String @default("") @map("treatment_responsible")
+  treatmentDueOn           DateTime? @map("treatment_due_on") @db.Date
+  treatmentCompletedOn     DateTime? @map("treatment_completed_on") @db.Date
+  treatmentEvidence        String @default("") @map("treatment_evidence")
+  evidenceUrl              String? @map("evidence_url")
+  treatedBy                String? @map("treated_by") @db.Uuid
+  treatedAt                DateTime? @map("treated_at") @db.Timestamptz(6)
+  verificationCalibrationId String? @map("verification_calibration_id") @db.Uuid
+  verificationNotes        String? @map("verification_notes")
+  verifiedBy               String? @map("verified_by") @db.Uuid
+  verifiedAt               DateTime? @map("verified_at") @db.Timestamptz(6)
+  verificationCalibration Calibration? @relation("VerificationCalibration", fields: [verificationCalibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   workspaceUnit          WorkspaceUnit @relation(fields: [workspaceUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   instrument             Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   calibration            Calibration @relation("FailedCalibration", fields: [calibrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)

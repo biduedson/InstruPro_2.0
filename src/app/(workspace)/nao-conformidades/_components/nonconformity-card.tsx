@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { RecordForm } from "@/components/shared/record-form";
 import { formatDateLabel } from "@/types/calibration";
 import { assessNonconformityImpact } from "../_actions/nonconformity-actions";
+import { NonconformityTreatmentPanel } from "./nonconformity-treatment-panel";
 import type { InstrumentNonconformity } from "../_lib/nonconformity-data";
 
-type Props = { item: InstrumentNonconformity; unitId: string; canEdit: boolean };
+type Props = { item: InstrumentNonconformity; unitId: string; canEdit: boolean; canClose: boolean };
 
-export function NonconformityCard({ item, unitId, canEdit }: Props) {
+export function NonconformityCard({ item, unitId, canEdit, canClose }: Props) {
   const fields = [
     { name: "products", label: "Produtos afetados", value: item.affected_products, type: "textarea", maxLength: 1000 },
     { name: "processes", label: "Processos afetados", value: item.affected_processes, type: "textarea", maxLength: 1000 },
@@ -19,7 +20,9 @@ export function NonconformityCard({ item, unitId, canEdit }: Props) {
     <article className="dashboard-panel space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle aria-hidden="true" /> {item.instrument_tag}</h2>
-        <span className="dashboard-status dashboard-status-danger">Instrumento bloqueado</span>
+        <span className={item.state === "open" ? "dashboard-status dashboard-status-danger" : "dashboard-status dashboard-status-neutral"}>
+          {item.state === "open" ? "Instrumento bloqueado" : "Ocorrência encerrada"}
+        </span>
       </div>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div><dt className="text-muted-foreground">Última calibração válida anterior</dt>
@@ -35,7 +38,7 @@ export function NonconformityCard({ item, unitId, canEdit }: Props) {
         </Button>
       </div>
       <h3 className="font-semibold">{item.assessed_at ? "Impacto registrado" : "Avaliação de impacto pendente"}</h3>
-      {canEdit ? <RecordForm key={item.version} idPrefix={"impact-" + item.id} fields={fields}
+      {canEdit && item.state === "open" ? <RecordForm key={item.version} idPrefix={"impact-" + item.id} fields={fields}
         action={assessNonconformityImpact.bind(null, { id: item.id, version: item.version })} submitLabel="Salvar avaliação" />
         : <dl className="grid gap-3 text-sm sm:grid-cols-2">
           {fields.map((field) => (
@@ -43,6 +46,7 @@ export function NonconformityCard({ item, unitId, canEdit }: Props) {
               <dd className="whitespace-pre-wrap break-words">{field.value || "A avaliar"}</dd></div>
           ))}
         </dl>}
+      <NonconformityTreatmentPanel item={item} unitId={unitId} canEdit={canEdit} canClose={canClose} />
     </article>
   );
 }

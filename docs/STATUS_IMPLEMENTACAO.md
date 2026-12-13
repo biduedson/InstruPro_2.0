@@ -11,7 +11,7 @@ A versão do GitHub em `4373aad` continha a base Next.js, autenticação Supabas
 | Device Bridge | Contrato, adaptadores, tela, revisão de leituras e seis bancadas simuladas recuperados. Validação USB/Serial, BLE, Modbus e HART em equipamento real permanece pendente. |
 | Empresas, unidades e permissões | Papéis, convites, inventário, transferência de instrumento pessoal e execução manual por unidade recuperados. Transferência explícita de certificados históricos e rascunhos implementada. O autor pode retomar na unidade os rascunhos com referências, procedimentos, importações e leituras já vinculados. |
 | Revisão e aprovação | Política opcional por unidade, fila de decisão independente e trilha de envio, revisão, aprovação e rejeição implementadas. A trilha em Auditoria registra alterações críticas, acessos a documentos e preparação de exportações, com leitura por escopo e retenção sem expurgo automático. |
-| Não conformidades | Bloqueio opcional após reprovação liberada e avaliação de impacto por unidade implementados. A investigação, as ações corretivas e o encerramento controlado ficam para o item 4. |
+| Não conformidades | Bloqueio, avaliação de impacto, tratamento com evidências e encerramento com reteste aprovado implementados por unidade. Análises de reincidência, deriva e reprovações pendentes. |
 | Ordens de serviço, QR Code e integrações externas | Abrangência prevista no plano. A homologação da reconstrução deve confirmar o estágio de cada fluxo antes de retomar essas entregas. |
 | Banco local de desenvolvimento | Recriado vazio após a limpeza geral autorizada do Docker WSL 2. O banco anterior foi descartado. |
 

@@ -6,17 +6,20 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { getInstrumentScopes } from "../instrumentos/_lib/instrument-scopes";
 import { NonconformityCard } from "./_components/nonconformity-card";
-import { getOpenNonconformities } from "./_lib/nonconformity-data";
+import { getNonconformities } from "./_lib/nonconformity-data";
 
 export const metadata: Metadata = { title: "Não conformidades | CalibSys" };
-type Props = { searchParams: Promise<{ unidade?: string; instrumento?: string }> };
+type Props = { searchParams: Promise<{ unidade?: string; instrumento?: string; estado?: string }> };
 
 export default async function NonconformitiesPage({ searchParams }: Props) {
   const [scopes, params] = await Promise.all([getInstrumentScopes(), searchParams]);
   const scope = params.unidade === undefined ? scopes?.[0] : scopes?.find((item) => item.id === params.unidade);
   const instrument = z.uuid().optional().safeParse(params.instrumento);
   if ((params.unidade !== undefined && !scope) || !instrument.success) notFound();
-  const items = scope ? await getOpenNonconformities(scope.id, instrument.data) : [];
+  const state = params.estado === "encerradas" ? "closed" : "open";
+  const items = scope ? await getNonconformities(scope.id, state, instrument.data) : [];
+  const stateLink = scope ? "/nao-conformidades?unidade=" + scope.id +
+    (instrument.data ? "&instrumento=" + instrument.data : "") : "/nao-conformidades";
 
   return (
     <div className="dashboard-page">
@@ -33,10 +36,20 @@ export default async function NonconformitiesPage({ searchParams }: Props) {
           ))}
         </nav>
       )}
+      {scope && (
+        <nav className="flex flex-wrap gap-2" aria-label="Situação da ocorrência">
+          <Button variant={state === "open" ? "secondary" : "outline"} render={<Link href={stateLink} aria-current={state === "open" ? "page" : undefined} />}>
+            Em aberto
+          </Button>
+          <Button variant={state === "closed" ? "secondary" : "outline"} render={<Link href={stateLink + "&estado=encerradas"} aria-current={state === "closed" ? "page" : undefined} />}>
+            Encerradas
+          </Button>
+        </nav>
+      )}
       {!scope ? <p>Nenhuma unidade disponível para sua conta.</p>
         : items === null ? <p role="alert">Não foi possível carregar as não conformidades.</p>
-          : items.length === 0 ? <p>Não há não conformidades em aberto neste escopo.</p>
-            : items.map((item) => <NonconformityCard key={item.id} item={item} unitId={scope.id} canEdit={scope.canEdit} />)}
+          : items.length === 0 ? <p>{state === "open" ? "Não há ocorrências em aberto." : "Não há ocorrências encerradas."}</p>
+            : items.map((item) => <NonconformityCard key={item.id} item={item} unitId={scope.id} canEdit={scope.canEdit} canClose={scope.canManage} />)}
     </div>
   );
 }
