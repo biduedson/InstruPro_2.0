@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CalendarDays, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import {
   getCalibrationStatus,
   type CalibrationStatus,
@@ -92,29 +94,33 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const alertCount = counts.overdue + counts.soon;
 
   return (
-    <div className={`dashboard-page ${styles.pilot}`}>
-      <div className={`dashboard-page-heading ${styles.hero}`}>
-        <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
-          <h1>Visão geral</h1>
-          <p className="dashboard-subtitle">
-            Precisão em cada instrumento. Controle em cada calibração.
-          </p>
-        </div>
-        <div className="dashboard-heading-actions">
-          <span className="dashboard-period-pill">
-            <CalendarDays size={14} aria-hidden="true" />
-            {getMonthLabel(today)}
-          </span>
-          <Button size="lg" className={styles.primaryAction} render={<Link href="/calibracoes" />}>
-            <Plus aria-hidden="true" />
-            Nova calibração
-          </Button>
-        </div>
-      </div>
+    <div className="grid min-w-0 gap-5 lg:gap-6">
+      <Card className={`${styles.hero} rounded-2xl py-0 text-slate-50 ring-0`}>
+        <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between lg:p-8">
+          <div className="min-w-0">
+            <p className="mb-2 text-xs font-bold tracking-widest text-sky-200">CALIBSYS</p>
+            <CardTitle className="text-inherit">
+              <h1 className="text-3xl leading-tight font-extrabold tracking-tight lg:text-[2.75rem]">Visão geral</h1>
+            </CardTitle>
+            <CardDescription className="mt-1.5 leading-relaxed text-slate-200">
+              Precisão em cada instrumento. Controle em cada calibração.
+            </CardDescription>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+            <Badge variant="outline" className="h-11 gap-2 rounded-[10px] border-white/20 bg-white/5 px-3 text-[13px] text-slate-50">
+              <CalendarDays aria-hidden="true" />
+              {getMonthLabel(today)}
+            </Badge>
+            <Button size="lg" className={styles.primaryAction} render={<Link href="/calibracoes" />}>
+              <Plus aria-hidden="true" />
+              Nova calibração
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       <DashboardStats instrumentCount={instruments.length} counts={counts} />
-      <div className="dashboard-middle">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-6">
         <CalibrationPerformanceChart
           monthly={getMonthlyCalibrations(data)}
           calibrationCount={calibrationCount}
@@ -125,7 +131,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
           instrumentCount={instruments.length}
         />
       </div>
-      <div className="dashboard-bottom-grid">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-6">
         <UpcomingCalibrations instruments={upcoming} today={today} />
         <AttentionAlerts instruments={alerts} today={today} alertCount={alertCount} />
       </div>

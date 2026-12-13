@@ -1,22 +1,10 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarDays,
-  CheckCheck,
-  Clock3,
-  Gauge,
-  Layers,
-  Thermometer,
-  TriangleAlert,
-  Waves,
-  type LucideIcon,
-} from "lucide-react";
-import {
-  formatDateLabel,
-  getCalibrationStatus,
-  type Instrument,
-} from "@/types/calibration";
+import { ArrowRight, ArrowUpRight, CalendarDays, CheckCheck, Clock3, Gauge, Layers, Thermometer, TriangleAlert, Waves, type LucideIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatDateLabel, getCalibrationStatus, type Instrument } from "@/types/calibration";
 
 const variableIcons: Record<string, LucideIcon> = {
   Pressão: Gauge,
@@ -26,31 +14,25 @@ const variableIcons: Record<string, LucideIcon> = {
 };
 
 const statusClasses = {
-  "Em dia": "dashboard-status-success",
-  "Próximo do vencimento": "dashboard-status-warning",
-  Vencido: "dashboard-status-danger",
-  "Sem calibração": "dashboard-status-neutral",
-  Reprovado: "dashboard-status-danger",
+  "Em dia": "bg-success-soft text-success",
+  "Próximo do vencimento": "bg-warning-soft text-warning",
+  Vencido: "bg-danger-soft text-danger",
+  "Sem calibração": "bg-muted text-muted-foreground",
+  Reprovado: "bg-danger-soft text-danger",
 } as const;
 
 function VariableLabel({ variable }: { variable: string }) {
-  const Icon = variableIcons[variable as keyof typeof variableIcons] ?? Gauge;
-
-  return (
-    <span className="dashboard-variable">
-      <Icon size={12} aria-hidden="true" />
-      {variable}
-    </span>
-  );
+  const Icon = variableIcons[variable] ?? Gauge;
+  return <span className="inline-flex items-center gap-1.5"><Icon size={14} aria-hidden="true" />{variable}</span>;
 }
 
 function StatusBadge({ instrument, today }: { instrument: Instrument; today: string }) {
   const status = getCalibrationStatus(instrument, today);
-
   return (
-    <span className={`dashboard-status ${statusClasses[status]}`}>
+    <Badge variant="secondary" className={statusClasses[status]}>
+      <i className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {status === "Próximo do vencimento" ? "A vencer" : status}
-    </span>
+    </Badge>
   );
 }
 
@@ -62,71 +44,61 @@ export function UpcomingCalibrations({
   today: string;
 }) {
   return (
-    <section className="dashboard-table-section">
-      <div className="dashboard-panel-head">
-        <h2>
-          Próximas calibrações{" "}
-          <span className="dashboard-count">{instruments.length} instrumentos</span>
-        </h2>
-        <Link href="/planejamento" className="dashboard-inline-link">
-          Ver todos <ArrowRight size={12} aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="dashboard-table-frame">
-        <div className="dashboard-table-scroll">
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>Instrumento</th>
-                <th>Variável</th>
-                <th>Vencimento</th>
-                <th>Situação</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {instruments.map((instrument) => (
-                <tr key={instrument.id}>
-                  <td>
-                    <Link
-                      href={`/instrumentos?q=${encodeURIComponent(instrument.tag)}`}
-                      className="dashboard-tag"
-                    >
-                      {instrument.tag}
-                    </Link>
-                    <div className="dashboard-instrument-desc">{instrument.description}</div>
-                  </td>
-                  <td>
-                    <VariableLabel variable={instrument.variable} />
-                  </td>
-                  <td>{formatDateLabel(instrument.next_calibration)}</td>
-                  <td>
-                    <StatusBadge instrument={instrument} today={today} />
-                  </td>
-                  <td>
-                    <Link
-                      href={`/calibracoes?tag=${encodeURIComponent(instrument.tag)}`}
-                      aria-label={`Calibrar ${instrument.tag}`}
-                      title={`Calibrar ${instrument.tag}`}
-                      className="dashboard-icon-link"
-                    >
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!instruments.length && (
-            <div className="dashboard-empty">Nenhuma calibração programada.</div>
-          )}
-        </div>
-        <div className="dashboard-table-foot">
-          <span>Ordenado por data de vencimento</span>
-          <span>Atualizado hoje</span>
-        </div>
-      </div>
-    </section>
+    <Card className="min-w-0">
+      <CardHeader className="max-sm:has-data-[slot=card-action]:grid-cols-1">
+        <CardTitle>
+          <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold">
+            Próximas calibrações
+            <span className="text-xs font-medium text-muted-foreground">{instruments.length} instrumentos</span>
+          </h2>
+        </CardTitle>
+        <CardAction className="max-sm:col-start-1 max-sm:row-start-2 max-sm:justify-self-start">
+          <Button variant="link" size="sm" className="px-0" render={<Link href="/planejamento" />}>
+            Ver todos <ArrowRight aria-hidden="true" />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="px-0">
+        <Table className="min-w-[34rem]">
+          <TableHeader className="bg-muted/60">
+            <TableRow>
+              <TableHead className="pl-4">Instrumento</TableHead>
+              <TableHead>Variável</TableHead>
+              <TableHead>Vencimento</TableHead>
+              <TableHead>Situação</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {instruments.map((instrument) => (
+              <TableRow key={instrument.id}>
+                <TableCell className="max-w-64 pl-4 whitespace-normal">
+                  <Link href={`/instrumentos?q=${encodeURIComponent(instrument.tag)}`} className="font-mono text-xs font-semibold text-primary hover:underline">
+                    {instrument.tag}
+                  </Link>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{instrument.description}</div>
+                </TableCell>
+                <TableCell><VariableLabel variable={instrument.variable} /></TableCell>
+                <TableCell>{formatDateLabel(instrument.next_calibration)}</TableCell>
+                <TableCell><StatusBadge instrument={instrument} today={today} /></TableCell>
+                <TableCell className="pr-4 text-right">
+                  <Button variant="ghost" size="icon-sm"
+                    aria-label={`Calibrar ${instrument.tag}`} title={`Calibrar ${instrument.tag}`}
+                    render={<Link href={`/calibracoes?tag=${encodeURIComponent(instrument.tag)}`} />}>
+                    <ArrowUpRight aria-hidden="true" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {!instruments.length && <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhuma calibração programada.</p>}
+      </CardContent>
+      <CardFooter className="mt-auto flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <span>Ordenado por data de vencimento</span>
+        <span>Atualizado hoje</span>
+      </CardFooter>
+    </Card>
   );
 }
 
@@ -140,56 +112,40 @@ export function AttentionAlerts({
   alertCount: number;
 }) {
   return (
-    <section className="dashboard-alert-section">
-      <div className="dashboard-panel-head">
-        <h2>Central de atenção</h2>
-        <span className="dashboard-status dashboard-status-danger">{alertCount} alertas</span>
-      </div>
-      {instruments.map((instrument) => {
-        const overdue = ["Vencido", "Reprovado"].includes(
-          getCalibrationStatus(instrument, today),
-        );
-
-        return (
-          <Link
-            href={`/instrumentos?q=${encodeURIComponent(instrument.tag)}`}
-            key={instrument.id}
-            className="dashboard-alert-row"
-          >
-            <span className={`dashboard-alert-icon ${overdue ? "" : "warning"}`}>
-              {overdue ? (
-                <TriangleAlert size={17} aria-hidden="true" />
-              ) : (
-                <Clock3 size={17} aria-hidden="true" />
-              )}
-            </span>
-            <div>
-              <h3>
-                {overdue ? "Calibração vencida" : "Vencimento próximo"} · {instrument.tag}
-              </h3>
-              <p>
-                {instrument.description}
-                <br />
-                {instrument.area}
-              </p>
-              <div className="dashboard-alert-date">
-                <CalendarDays size={10} aria-hidden="true" />
-                {formatDateLabel(instrument.next_calibration)}
+    <Card className="min-w-0">
+      <CardHeader>
+        <CardTitle><h2 className="font-bold">Central de atenção</h2></CardTitle>
+        <CardAction><Badge variant="destructive">{alertCount} alertas</Badge></CardAction>
+      </CardHeader>
+      <CardContent className="divide-y divide-border">
+        {instruments.map((instrument) => {
+          const overdue = ["Vencido", "Reprovado"].includes(getCalibrationStatus(instrument, today));
+          return (
+            <Link href={`/instrumentos?q=${encodeURIComponent(instrument.tag)}`} key={instrument.id}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+              <span className={`grid size-8 place-items-center rounded-lg ${overdue ? "bg-danger-soft text-danger" : "bg-warning-soft text-warning"}`}>
+                {overdue ? <TriangleAlert size={16} aria-hidden="true" /> : <Clock3 size={16} aria-hidden="true" />}
+              </span>
+              <div className="min-w-0 space-y-0.5">
+                <h3 className="font-semibold">{overdue ? "Calibração vencida" : "Vencimento próximo"} · {instrument.tag}</h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">{instrument.description}<br />{instrument.area}</p>
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <CalendarDays size={12} aria-hidden="true" />{formatDateLabel(instrument.next_calibration)}
+                </span>
               </div>
-            </div>
-            <ArrowUpRight size={13} className="dashboard-alert-arrow" aria-hidden="true" />
-          </Link>
-        );
-      })}
-      {!instruments.length && (
-        <div className="dashboard-empty">
-          <CheckCheck size={25} aria-hidden="true" />
-          Nenhuma pendência no momento.
-        </div>
-      )}
-      <Link href="/planejamento" className="dashboard-alert-link">
-        Acompanhar planejamento <ArrowRight size={12} aria-hidden="true" />
-      </Link>
-    </section>
+              <ArrowUpRight size={14} className="mt-1 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          );
+        })}
+        {!instruments.length && <p className="flex items-center gap-2 py-6 text-muted-foreground">
+          <CheckCheck size={18} aria-hidden="true" />Nenhuma pendência no momento.
+        </p>}
+      </CardContent>
+      <CardFooter className="mt-auto">
+        <Button variant="link" size="sm" className="px-0" render={<Link href="/planejamento" />}>
+          Acompanhar planejamento <ArrowRight aria-hidden="true" />
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }
