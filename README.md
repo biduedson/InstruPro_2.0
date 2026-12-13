@@ -86,6 +86,10 @@ npx tsc --noEmit
 npm run build
 ```
 
+## Device Bridge
+
+O [manual do agente Windows](docs/DEVICE_BRIDGE.md) explica como instalar, testar, atualizar e capturar uma leitura serial do CPG2500.
+
 ## Prisma e banco de dados
 
 O schema Prisma representa `profiles`, `instruments` e `calibrations`. A

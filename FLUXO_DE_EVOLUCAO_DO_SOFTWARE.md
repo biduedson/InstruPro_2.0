@@ -367,6 +367,11 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Em **Calibrações → Rascunhos offline**, desbloqueie a fila com uma frase local e salve a cópia no navegador. A tela aberta continua disponível para anotar e salvar durante a queda de conexão.
 - Ao reconectar, sincronize a cópia. O servidor evita operações repetidas, confere acesso e documentos e preserva a versão mais recente em caso de conflito. A conclusão depende da conexão. [Como usar e validar](docs/CALIBRACAO_OFFLINE.md)
 
+## Etapa 10, item 4 — Agente local do Device Bridge
+
+- O agente Windows consulta pressão do CPG2500 pela porta COM e pode gerar um CSV para a prévia de medições do rascunho. O diagnóstico simulado identifica a origem e só imprime JSON.
+- O empacotador lê a versão do Git e assina o manifesto. O gerenciador confere o emissor e os arquivos, instala por usuário e permite voltar à versão anterior. [Manual do agente](docs/DEVICE_BRIDGE.md)
+
 ## Próximo bloco
 
-Continuar a **Etapa 10, item 4**, com a distribuição do agente local. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 10, item 5**, com o piloto operacional e os ensaios de backup, restauração e retorno de versão. O pacote oficial depende da chave de distribuição. A homologação com hardware das Etapas 7 e 10 segue pendente.
