@@ -20,7 +20,7 @@ export function CertificateRevisions({ id, unitId, activeRevision, revisions, no
       {latest > 0 ? <nav className="flex flex-wrap gap-2" aria-label="Revisões do certificado">
         {[...revisions, 0].map((revision) => <Button key={revision} variant={revision === activeRevision ? "secondary" : "outline"}
           size="sm" render={<Link href={revisionHref(revision)} aria-current={revision === activeRevision ? "page" : undefined} />}>
-          {revision === 0 ? "Original da calibração" : "Revisão " + revision + (revision === latest ? " · atual" : "")}
+          {revision === 0 ? "Original da calibração" : "Revisão " + revision + (revision === latest ? " · atual" : " · substituída")}
         </Button>)}
       </nav> : <p className="text-sm text-muted-foreground">Ainda não há uma revisão assinada para esta calibração.</p>}
       {canSign && activeRevision === latest && <details className="rounded-md border border-border p-3">

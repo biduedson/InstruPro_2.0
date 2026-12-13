@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CertificateSignature } from "../_lib/certificate-edition";
+import type { CertificateVerificationLink } from "../_lib/certificate-verification-link";
 import { CertificateIntegrity } from "./certificate-integrity";
 import { formatDateLabel } from "@/types/calibration";
 import { buildCurve, type Certificate } from "../_lib/certificate-data";
@@ -9,9 +10,11 @@ import { CertificateMeasurementTable } from "./certificate-measurement-table";
 type Props = {
   certificate: Certificate;
   signature: CertificateSignature | null;
+  verificationLink: CertificateVerificationLink | null;
+  substituted: boolean;
 };
 
-export function CertificateDocument({ certificate, signature }: Props) {
+export function CertificateDocument({ certificate, signature, verificationLink, substituted }: Props) {
   const { phase, curve } = buildCurve(certificate);
 
   return (
@@ -23,6 +26,7 @@ export function CertificateDocument({ certificate, signature }: Props) {
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <h2 className="text-2xl font-semibold">{certificate.certificate_number}</h2>
           <p className="text-sm">{signature ? "Revisão " + signature.revision : "Registro original da calibração"}</p>
+          {substituted && <p className="dashboard-status dashboard-status-warning">Revisão substituída</p>}
           <p className="text-sm text-muted-foreground">{certificate.snapshot.tag} · {certificate.snapshot.description}</p>
         </div>
         <span className={`dashboard-status ${certificate.result === "Aprovado" ? "dashboard-status-success" : "dashboard-status-danger"}`}>{certificate.result}</span>
@@ -79,7 +83,7 @@ export function CertificateDocument({ certificate, signature }: Props) {
         Regra de decisão: o maior valor de |erro| + U, expresso em % da faixa na fase de decisão, deve ficar dentro da tolerância histórica.
         {certificate.points.some((point) => point.phase === "As Left") ? " Fase: As Left." : " Fase: As Found."}
       </p>
-      {signature && <CertificateIntegrity signature={signature} />}
+      {signature && <CertificateIntegrity signature={signature} verificationLink={verificationLink} />}
       <p className="text-xs text-muted-foreground">Documento gerado a partir do snapshot histórico da calibração. Decisão calculada pelo trigger do banco; sem declaração de acreditação automática.</p>
     </article>
   );

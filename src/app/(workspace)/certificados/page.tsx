@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { getUserProfile, isWorkspaceReadOnly } from "@/lib/profile";
 import { getInstrumentScopes } from "../instrumentos/_lib/instrument-scopes";
 import { getAuditReadyCertificates } from "./_lib/certificate-access-data";
+import { CertificateVerificationControls } from "./_components/certificate-verification-controls";
+import { getCertificateVerificationLink } from "./_lib/certificate-verification-link";
 import { CertificateRevisions } from "./_components/certificate-revisions";
 import { CertificatesView } from "./_components/certificates-view";
 
@@ -33,6 +35,8 @@ export default async function CertificadosPage({ searchParams }: Props) {
   const profile = selected && !workspaceUnitId ? await getUserProfile() : null;
   const canSign = workspaceUnitId ? !!scope?.canManage || scope?.reviewRole === "approver"
     : !!profile && !isWorkspaceReadOnly(profile.role);
+  const verification = selected && signature ? await getCertificateVerificationLink(selected.id, signature.revision) : null;
+  const substituted = signature !== null && signature.revision < (revisions[0] ?? 0);
   const unitNav = scopes?.length ? (
     <nav className="flex flex-wrap gap-2 no-print" aria-label="Inventário de certificados">
       <Button variant={!scope ? "secondary" : "outline"}
@@ -49,6 +53,10 @@ export default async function CertificadosPage({ searchParams }: Props) {
   return (
     <CertificatesView workspaceUnitId={workspaceUnitId} certificates={choices} certificate={selected}
       selectedId={id.success ? id.data : ""} errorMessage={errorMessage} signature={signature} scopeNavigation={unitNav}
+      verificationLink={verification?.link ?? null} substituted={substituted}
+      verificationControls={selected && signature && verification && <CertificateVerificationControls
+        key={selected.id + "-" + signature.revision} id={selected.id} unitId={workspaceUnitId}
+        revision={signature.revision} canManage={canSign} link={verification.link} failed={verification.failed} />}
       revisionControls={selected && <CertificateRevisions id={selected.id} unitId={workspaceUnitId}
         activeRevision={signature?.revision ?? 0} revisions={revisions} note={signature?.note ?? ""} canSign={canSign} />} />
   );

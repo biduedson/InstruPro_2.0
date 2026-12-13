@@ -28,6 +28,9 @@ model Profile {
 
   signedCalibrationEditions CalibrationCertificateEdition[]
 
+  publishedCertificateLinks CalibrationCertificateVerificationLink[] @relation("PublishedCertificateVerification")
+  revokedCertificateLinks CalibrationCertificateVerificationLink[] @relation("RevokedCertificateVerification")
+
   @@map("profiles")
 }
 
@@ -612,5 +615,23 @@ model CalibrationCertificateEdition {
   signer        Profile @relation(fields: [signerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([calibrationId, revision])
+  verificationLinks CalibrationCertificateVerificationLink[]
+
   @@map("calibration_certificate_editions")
+}
+
+model CalibrationCertificateVerificationLink {
+  token         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  calibrationId String   @map("calibration_id") @db.Uuid
+  revision      Int
+  publishedBy   String    @map("published_by") @db.Uuid
+  publishedAt   DateTime  @default(dbgenerated("clock_timestamp()")) @map("published_at") @db.Timestamptz(6)
+  revokedBy     String?   @map("revoked_by") @db.Uuid
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+  edition       CalibrationCertificateEdition @relation(fields: [calibrationId, revision], references: [calibrationId, revision], onDelete: NoAction, onUpdate: NoAction, map: "certificate_verification_edition_fkey")
+  publisher     Profile @relation("PublishedCertificateVerification", fields: [publishedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revoker       Profile? @relation("RevokedCertificateVerification", fields: [revokedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  // A partial index permits only one active link per edition.
+  @@map("calibration_certificate_verification_links")
 }

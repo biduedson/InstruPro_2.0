@@ -2,8 +2,10 @@
 
 import type { ReactNode } from "react";
 import type { CertificateSignature } from "../_lib/certificate-edition";
+import Link from "next/link";
+import type { CertificateVerificationLink } from "../_lib/certificate-verification-link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuditedPrintButton } from "@/components/shared/audited-print-button";
 import type { Certificate } from "../_lib/certificate-data";
@@ -21,9 +23,12 @@ type Props = {
   signature: CertificateSignature | null;
   scopeNavigation: ReactNode;
   revisionControls: ReactNode;
+  verificationControls: ReactNode;
+  verificationLink: CertificateVerificationLink | null;
+  substituted: boolean;
 };
 
-export function CertificatesView({ certificates, certificate, selectedId, workspaceUnitId, errorMessage, signature, scopeNavigation, revisionControls }: Props) {
+export function CertificatesView({ certificates, certificate, selectedId, workspaceUnitId, errorMessage, signature, scopeNavigation, revisionControls, verificationControls, verificationLink, substituted }: Props) {
   const router = useRouter();
 
   function select(nextId: string) {
@@ -41,10 +46,13 @@ export function CertificatesView({ certificates, certificate, selectedId, worksp
           <h1>Certificados de calibração</h1>
           <p className="dashboard-subtitle">Documentação técnica, rastreabilidade e resultados consolidados.</p>
         </div>
-        {certificate && (
-          <AuditedPrintButton label="Exportar PDF"
-            target={{ kind: "certificate", certificateId: certificate.id, unitId: workspaceUnitId, revision: signature?.revision }} />
-        )}
+        <div className="dashboard-heading-actions no-print">
+          <Button variant="outline" render={<Link href="/verificar-certificado" />}>
+            <ShieldCheck aria-hidden="true" /> Verificar certificado
+          </Button>
+          {certificate && <AuditedPrintButton label="Exportar PDF"
+            target={{ kind: "certificate", certificateId: certificate.id, unitId: workspaceUnitId, revision: signature?.revision }} />}
+        </div>
       </div>
 
       {scopeNavigation}
@@ -73,7 +81,9 @@ export function CertificatesView({ certificates, certificate, selectedId, worksp
       </div>
 
       {revisionControls}
-      {certificate && <CertificateDocument certificate={certificate} signature={signature} />}
+      {verificationControls}
+      {certificate && <CertificateDocument certificate={certificate} signature={signature}
+        verificationLink={verificationLink} substituted={substituted} />}
       {!certificate && certificates.length > 0 && (
         <CertificateList certificates={certificates} onSelect={select} />
       )}

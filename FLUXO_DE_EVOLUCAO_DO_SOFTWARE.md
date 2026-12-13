@@ -338,6 +338,12 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Cada revisão guarda o conteúdo técnico, o signatário, seu papel, a data, a justificativa e a impressão digital SHA-256. A aplicação confere a integridade ao abrir ou imprimir a revisão. O PDF de impressão mostra o identificador do conteúdo armazenado.
 - O registro original e as revisões anteriores continuam acessíveis. A revisão acrescenta informações ao documento e mantém os resultados da medição registrados na calibração.
 
+## Etapa 9, item 4 — Autenticidade e revisões substituídas
+
+- Em **Certificados → Consulta de autenticidade**, um responsável autorizado pode liberar a consulta de uma revisão assinada. O código e o link aparecem na impressão quando ativos.
+- A consulta por código mostra número, revisão, data da assinatura, situação e SHA-256. O conteúdo técnico é consultado no inventário com as permissões existentes. A consulta pública confere a integridade do conteúdo registrado.
+- Uma revisão anterior aparece como **Substituída** e continua no histórico. Cada publicação vale para uma única revisão. Revogar invalida o código anterior e publicar novamente cria outro código.
+
 ## Próximo bloco
 
-Continuar a **Etapa 9, item 4**, com verificação de autenticidade e tratamento de revisões substituídas, expondo apenas os campos autorizados. A definição de requisitos de assinatura digital qualificada é uma frente separada. A homologação física da Etapa 7 continua pendente.
+Continuar a **Etapa 9, item 5**, com relatórios e exportações que reflitam os mesmos filtros e dados das telas, incluindo vencimentos, conformidade, padrões e ordens de serviço. A homologação física da Etapa 7 continua pendente.
