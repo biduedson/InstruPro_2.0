@@ -377,6 +377,11 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - Em dois PostgreSQL 17 descartáveis, o backup recuperou calibrações, revisões de certificado, anexo, auditoria e recibos offline. O ensaio simulou a perda da origem e confirmou que uma gravação posterior fica fora do ponto restaurado.
 - O roteiro cobre cópias, retenção, retorno de versão e o checklist de aceite técnico. [Piloto e recuperação](docs/PILOTO_OPERACIONAL.md)
 
+## Homologação do software e retorno de versão
+
+- No navegador, contas fictícias exercitaram cadastro, As Found e As Left, revisão e aprovação independentes, certificado assinado e acesso ao anexo por unidade.
+- A aplicação acessou a cópia restaurada e voltou temporariamente ao commit `89ddd36` com o esquema atual. A versão anterior gravou novos dados e a versão atual voltou a consultá-los. [Resultados da homologação](docs/PILOTO_OPERACIONAL.md)
+
 ## Próximo marco
 
-Homologar o piloto com dados e equipamento autorizados, confirmar os prazos de retenção e validar o retorno da aplicação em homologação. A publicação do agente depende da chave de distribuição.
+Confirmar a política de backup e retenção e homologar o piloto com dados autorizados e equipamento físico. A publicação do agente depende da chave de distribuição.
