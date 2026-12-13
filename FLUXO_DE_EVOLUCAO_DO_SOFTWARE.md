@@ -382,6 +382,10 @@ Em uma instalação local isolada, aplicamos as três migrações pelo Prisma e 
 - No navegador, contas fictícias exercitaram cadastro, As Found e As Left, revisão e aprovação independentes, certificado assinado e acesso ao anexo por unidade.
 - A aplicação acessou a cópia restaurada e voltou temporariamente ao commit `89ddd36` com o esquema atual. A versão anterior gravou novos dados e a versão atual voltou a consultá-los. [Resultados da homologação](docs/PILOTO_OPERACIONAL.md)
 
+## Fechamento da homologação de software
+
+- Definimos a política de backup de desenvolvimento e homologação, com cópia diária, retenção de 7 cópias diárias e 4 semanais e restauração de conferência. [Política e roteiro](docs/PILOTO_OPERACIONAL.md)
+
 ## Próximo marco
 
-Confirmar a política de backup e retenção e homologar o piloto com dados autorizados e equipamento físico. A publicação do agente depende da chave de distribuição.
+Homologar com dados autorizados e equipamento físico e confirmar com os responsáveis a política para o ambiente real. A publicação do agente depende da chave de distribuição.

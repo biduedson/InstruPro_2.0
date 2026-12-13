@@ -35,13 +35,18 @@ O resultado cobre a combinação de versões testada com dados fictícios. O tem
 4. **Restaurar em instância separada.** Use versão compatível, papéis e extensões requeridos, e preferencialmente o mesmo serviço de Auth. Para arquivo customizado do PostgreSQL, rode `pg_restore --exit-on-error --single-transaction` em banco vazio, depois verifique a tabela de migrations, login, RLS, anexos, auditoria, assinaturas de certificados e uma nova gravação de teste. Mantenha e-mail e integrações externas desativados durante o ensaio. [PostgreSQL pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html)
 5. **Escolher o retorno.** Se só a versão do app falhou e o esquema for compatível, restaure a imagem anterior com a mesma base. Se houve perda de dados ou incompatibilidade, preserve a base afetada, suspenda a escrita, restaure outra instância e compare lançamentos posteriores ao backup antes da troca. Registre quem autoriza a troca e o plano de reconciliação. Para o agente, siga o rollback do gerenciador. [Manual do agente](DEVICE_BRIDGE.md)
 
-## Retenção a aprovar antes do piloto real
+## Política de backup e retenção para desenvolvimento e homologação
 
-| Dado | Tratamento |
+| Item | Regra |
 | --- | --- |
-| Backups | Proposta inicial de 7 diários e 4 semanais, criptografados e fora do disco principal. O responsável por operação aprova frequência, RPO, RTO e o descarte. RPO é a perda de dados aceitável. RTO é o tempo aceito para retomar. |
-| Certificados, revisões, trilha e anexos | O técnico responsável define prazo por contrato, procedimento e norma aplicável. A trilha atual é integral. Nenhum expurgo automático foi introduzido. |
-| Leituras e rascunhos offline | O histórico mantém a evidência normalizada conforme o fluxo. As cópias offline pendentes exigem sincronização ou descarte explícito pelo operador. Defina com metrologia a necessidade de preservar dados brutos e por quanto tempo. |
+| Frequência | Uma cópia diária quando houver lançamentos a preservar e uma cópia antes de cada migration ou troca de versão. A pessoa responsável pelo ambiente executa a rotina e registra seu resultado. |
+| Retenção de cópias | Manter as 7 cópias diárias e as 4 semanais mais recentes, criptografadas, em armazenamento separado do disco de trabalho. Preservar a cópia pré-mudança até o aceite da entrega. Só descartar cópias antigas depois de confirmar que há uma substituta verificável. |
+| Metas iniciais | RPO de até 24 horas, medido pelo intervalo entre a última cópia válida e a falha. RTO de até 2 horas, medido desde a declaração do incidente até a validação de login, consulta e gravação. São metas para homologação. |
+| Verificação | Conferir a integridade e registrar data, versão, tamanho e local após cada cópia. Restaurar em ambiente isolado uma vez por mês e antes de uma liberação. Registrar resultado, tempo de recuperação e quem fez a conferência. |
+| Certificados, trilha e anexos | Preservar integralmente nesta fase. O responsável técnico define o prazo aplicável com base no procedimento, contrato e norma antes de autorizar descarte. |
+| Leituras e rascunhos offline | Preservar a evidência normalizada conforme o fluxo. O operador sincroniza ou descarta explicitamente as cópias locais pendentes. Metrologia define se é necessário preservar dados brutos e por quanto tempo. |
+
+A rotina começa manualmente. Para automatizá-la, o responsável configura e valida o destino externo, o acesso ao cofre e o registro das falhas. Antes de operar com dados reais, os responsáveis por operação e metrologia confirmam as metas e a retenção. O ensaio local com dados fictícios fornece um procedimento de teste para essas metas.
 
 ## Liberação do piloto real
 
