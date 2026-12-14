@@ -1,3 +1,5 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,10 +60,10 @@ export default async function NonconformitiesPage({ searchParams }: Props) {
           </Button>
         </nav>
       )}
-      {!scope ? <p>Nenhuma unidade disponível para sua conta.</p>
+      {!scope ? <Empty className="border"><EmptyHeader><EmptyTitle>Nenhuma unidade disponível para sua conta.</EmptyTitle></EmptyHeader></Empty>
         : analytics ? <NonconformityInsightsPanel unitId={scope.id} instrumentId={instrument.data} start={params.de} end={params.ate} />
-        : items === null ? <p role="alert">Não foi possível carregar as não conformidades.</p>
-          : items.length === 0 ? <p>{state === "open" ? "Não há ocorrências em aberto." : "Não há ocorrências encerradas."}</p>
+        : items === null ? <Alert variant="destructive"><AlertDescription>Não foi possível carregar as não conformidades.</AlertDescription></Alert>
+          : items.length === 0 ? <Empty className="border"><EmptyHeader><EmptyTitle>{state === "open" ? "Não há ocorrências em aberto." : "Não há ocorrências encerradas."}</EmptyTitle></EmptyHeader></Empty>
             : items.map((item) => <NonconformityCard key={item.id} item={item} unitId={scope.id} canEdit={scope.canEdit} canClose={scope.canManage} />)}
     </div>
   );

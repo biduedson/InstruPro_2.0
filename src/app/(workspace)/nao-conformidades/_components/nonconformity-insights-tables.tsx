@@ -1,3 +1,6 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import Link from "next/link";
 import { formatDateLabel } from "@/types/calibration";
 import type { NonconformityInsights } from "../_lib/nonconformity-insights";
@@ -10,81 +13,88 @@ const dimensions = [
 ] as const;
 const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
 const measurement = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 7 });
-const tableClass = "w-full min-w-max text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_tr]:border-b [&_tr]:border-border";
 
 export function NonconformityInsightsTables({ data, unitId }: Props) {
   const certificates = "/certificados?unidade=" + unitId + "&id=";
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2" aria-labelledby="failures-title">
-        <h2 id="failures-title" className="text-lg font-semibold">Reprovações por categoria</h2>
-        <p className="text-sm text-muted-foreground">
-          {data.failed} de {data.released} calibrações liberadas foram reprovadas.
+      <Card role="region" aria-labelledby="failures-title">
+        <CardHeader>
+          <CardTitle><h2 id="failures-title">Reprovações por categoria</h2></CardTitle>
+          <CardDescription>{data.failed} de {data.released} calibrações liberadas foram reprovadas.
           {data.released > 0 && " Taxa no período: " + percent.format(data.failed / data.released) + "."}
-          {" Modelo, fabricante e área vêm do cadastro registrado na calibração."}
-        </p>
-        {data.released > 0 && <div className="grid gap-3 xl:grid-cols-3">
-          {dimensions.map(({ key, label }) => <div key={key} className="overflow-x-auto rounded-md border">
-            <table className={tableClass}>
-              <caption className="px-3 pt-3 text-left font-semibold">{label}</caption>
-              <thead><tr><th scope="col">Categoria</th><th scope="col">Liberadas</th><th scope="col">Reprovadas</th><th scope="col">Taxa</th></tr></thead>
-              <tbody>
-                {data.breakdown.filter((row) => row.kind === key).map((row) => <tr key={row.label ?? ""}>
-                  <td>{row.label ?? "Sem registro"}</td><td>{row.total}</td><td>{row.failed}</td>
-                  <td>{percent.format(row.failed / row.total)}</td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>)}
-        </div>}
-      </section>
-      <section className="space-y-2" aria-labelledby="recurrence-title">
-        <h2 id="recurrence-title" className="text-lg font-semibold">Reincidência</h2>
-        <p className="text-sm text-muted-foreground">Instrumentos com duas ou mais não conformidades no período, incluindo casos encerrados.</p>
-        {data.recurrences.length ? <div className="overflow-x-auto rounded-md border">
-          <table className={tableClass} aria-labelledby="recurrence-title">
-            <thead><tr><th scope="col">Instrumento</th><th scope="col">Ocorrências</th><th scope="col">Última reprovação</th></tr></thead>
-            <tbody>
-              {data.recurrences.map((row) => <tr key={row.instrument_id}>
-                <td><Link className="underline" href={"/instrumentos/" + row.instrument_id}>{row.tag}</Link></td>
-                <td>{row.total}</td><td>{formatDateLabel(row.last_failure)}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div> : <p className="text-sm">Nenhum instrumento atingiu duas ocorrências no período.</p>}
-      </section>
-      <section className="space-y-2" aria-labelledby="drift-title">
-        <h2 id="drift-title" className="text-lg font-semibold">Deriva observada</h2>
-        <p className="text-sm text-muted-foreground">
-          A tabela mostra a maior variação do erro médio entre calibrações consecutivas de cada instrumento.
+          {" Modelo, fabricante e área vêm do cadastro registrado na calibração."}</CardDescription>
+        </CardHeader>
+        <CardContent className="min-w-0 space-y-2">
+          {data.released > 0 ? <div className="grid gap-3 xl:grid-cols-3">
+            {dimensions.map(({ key, label }) => <div key={key} className="min-w-0 rounded-md border">
+              <Table>
+                <TableCaption className="mt-0 caption-top border-b px-3 py-2 text-left font-medium text-foreground">{label}</TableCaption>
+                <TableHeader><TableRow><TableHead scope="col">Categoria</TableHead><TableHead scope="col">Liberadas</TableHead><TableHead scope="col">Reprovadas</TableHead><TableHead scope="col">Taxa</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {data.breakdown.filter((row) => row.kind === key).map((row) => <TableRow key={row.label ?? ""}>
+                    <TableCell>{row.label ?? "Sem registro"}</TableCell><TableCell>{row.total}</TableCell><TableCell>{row.failed}</TableCell>
+                    <TableCell>{percent.format(row.failed / row.total)}</TableCell>
+                  </TableRow>)}
+                </TableBody>
+              </Table>
+            </div>)}
+          </div> : <Empty className="border"><EmptyHeader><EmptyTitle>Nenhuma calibração liberada no período.</EmptyTitle></EmptyHeader></Empty>}
+        </CardContent>
+      </Card>
+      <Card role="region" aria-labelledby="recurrence-title">
+        <CardHeader>
+          <CardTitle><h2 id="recurrence-title">Reincidência</h2></CardTitle>
+          <CardDescription>Instrumentos com duas ou mais não conformidades no período, incluindo casos encerrados.</CardDescription>
+        </CardHeader>
+        <CardContent className="min-w-0 space-y-2">
+          {data.recurrences.length ? <div className="min-w-0 rounded-md border">
+            <Table aria-labelledby="recurrence-title">
+              <TableHeader><TableRow><TableHead scope="col">Instrumento</TableHead><TableHead scope="col">Ocorrências</TableHead><TableHead scope="col">Última reprovação</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {data.recurrences.map((row) => <TableRow key={row.instrument_id}>
+                  <TableCell><Link className="underline" href={"/instrumentos/" + row.instrument_id}>{row.tag}</Link></TableCell>
+                  <TableCell>{row.total}</TableCell><TableCell>{formatDateLabel(row.last_failure)}</TableCell>
+                </TableRow>)}
+              </TableBody>
+            </Table>
+          </div> : <Empty className="border"><EmptyHeader><EmptyTitle>Nenhum instrumento atingiu duas ocorrências no período.</EmptyTitle></EmptyHeader></Empty>}
+        </CardContent>
+      </Card>
+      <Card role="region" aria-labelledby="drift-title">
+        <CardHeader>
+          <CardTitle><h2 id="drift-title">Deriva observada</h2></CardTitle>
+          <CardDescription>A tabela mostra a maior variação do erro médio entre calibrações consecutivas de cada instrumento.
           Compara o As Found atual ao As Left anterior ou ao As Found anterior quando ele for o único disponível.
-          A comparação exige mesma unidade de medida, faixa, variável e procedimento, com referência e ciclo em comum.
-        </p>
-        {data.drift.length > 0 ? <>
-          <p className="text-sm text-muted-foreground">
-            {data.drift.length} de {data.drift_total} comparações, da mais recente para a mais antiga.
-          </p>
-          <div className="overflow-x-auto rounded-md border">
-            <table className={tableClass} aria-labelledby="drift-title">
-              <thead><tr><th scope="col">Instrumento</th><th scope="col">Anterior</th><th scope="col">Atual</th>
-                <th scope="col">Referência e ciclo</th><th scope="col">Erro anterior</th><th scope="col">Erro atual</th>
-                <th scope="col">Variação</th><th scope="col">Pontos comparados</th></tr></thead>
-              <tbody>
-                {data.drift.map((row) => <tr key={row.calibration_id}>
-                  <td>{row.tag ?? "Sem registro"}</td>
-                  <td><Link className="underline" href={certificates + row.previous_calibration_id}>{formatDateLabel(row.previous_date)}</Link></td>
-                  <td><Link className="underline" href={certificates + row.calibration_id}>{formatDateLabel(row.current_date)}</Link></td>
-                  <td>{measurement.format(row.reference)} {row.unit} · {row.cycle}</td>
-                  <td>{measurement.format(row.previous_error)} {row.unit}</td>
-                  <td>{measurement.format(row.current_error)} {row.unit}</td>
-                  <td>{measurement.format(row.delta)} {row.unit}</td><td>{row.comparable_points}</td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
-        </> : <p className="text-sm">Nenhum par de calibrações consecutivas tem pontos comparáveis no período.</p>}
-      </section>
+          A comparação exige mesma unidade de medida, faixa, variável e procedimento, com referência e ciclo em comum.</CardDescription>
+        </CardHeader>
+        <CardContent className="min-w-0 space-y-2">
+          {data.drift.length > 0 ? <>
+            <p className="text-sm text-muted-foreground">
+              {data.drift.length} de {data.drift_total} comparações, da mais recente para a mais antiga.
+            </p>
+            <div className="min-w-0 rounded-md border">
+              <Table aria-labelledby="drift-title">
+                <TableHeader><TableRow><TableHead scope="col">Instrumento</TableHead><TableHead scope="col">Anterior</TableHead><TableHead scope="col">Atual</TableHead>
+                  <TableHead scope="col">Referência e ciclo</TableHead><TableHead scope="col">Erro anterior</TableHead><TableHead scope="col">Erro atual</TableHead>
+                  <TableHead scope="col">Variação</TableHead><TableHead scope="col">Pontos comparados</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {data.drift.map((row) => <TableRow key={row.calibration_id}>
+                    <TableCell>{row.tag ?? "Sem registro"}</TableCell>
+                    <TableCell><Link className="underline" href={certificates + row.previous_calibration_id}>{formatDateLabel(row.previous_date)}</Link></TableCell>
+                    <TableCell><Link className="underline" href={certificates + row.calibration_id}>{formatDateLabel(row.current_date)}</Link></TableCell>
+                    <TableCell>{measurement.format(row.reference)} {row.unit} · {row.cycle}</TableCell>
+                    <TableCell>{measurement.format(row.previous_error)} {row.unit}</TableCell>
+                    <TableCell>{measurement.format(row.current_error)} {row.unit}</TableCell>
+                    <TableCell>{measurement.format(row.delta)} {row.unit}</TableCell><TableCell>{row.comparable_points}</TableCell>
+                  </TableRow>)}
+                </TableBody>
+              </Table>
+            </div>
+          </> : <Empty className="border"><EmptyHeader><EmptyTitle>Nenhum par de calibrações consecutivas tem pontos comparáveis no período.</EmptyTitle></EmptyHeader></Empty>}
+        </CardContent>
+      </Card>
     </div>
   );
 }

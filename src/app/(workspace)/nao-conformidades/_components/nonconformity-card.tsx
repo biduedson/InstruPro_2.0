@@ -1,3 +1,5 @@
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { AlertTriangle, FileCheck2, Gauge } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,13 +19,13 @@ export function NonconformityCard({ item, unitId, canEdit, canClose }: Props) {
     { name: "responsible", label: "Responsáveis afetados", value: item.affected_responsible, type: "textarea", maxLength: 1000 },
   ] as const;
   return (
-    <article className="dashboard-panel space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle aria-hidden="true" /> {item.instrument_tag}</h2>
-        <span className={item.state === "open" ? "dashboard-status dashboard-status-danger" : "dashboard-status dashboard-status-neutral"}>
+    <Card role="article" className="px-4">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-0">
+        <CardTitle><h2 className="flex items-center gap-2"><AlertTriangle size={18} aria-hidden="true" /> {item.instrument_tag}</h2></CardTitle>
+        <Badge variant={item.state === "open" ? "destructive" : "secondary"}>
           {item.state === "open" ? "Instrumento bloqueado" : "Ocorrência encerrada"}
-        </span>
-      </div>
+        </Badge>
+      </CardHeader>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div><dt className="text-muted-foreground">Última calibração válida anterior</dt>
           <dd>{item.impact_from ? formatDateLabel(item.impact_from) : "Nenhuma encontrada no histórico"}</dd></div>
@@ -47,6 +49,6 @@ export function NonconformityCard({ item, unitId, canEdit, canClose }: Props) {
           ))}
         </dl>}
       <NonconformityTreatmentPanel item={item} unitId={unitId} canEdit={canEdit} canClose={canClose} />
-    </article>
+    </Card>
   );
 }
