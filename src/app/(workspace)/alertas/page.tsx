@@ -1,3 +1,5 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,9 +56,9 @@ export default async function AlertsPage({ searchParams }: Props) {
           </Button>
         </nav>
       </>}
-      {!scope ? <p>Nenhuma unidade disponível para sua conta.</p>
-        : !result ? <p role="alert">Não foi possível carregar os alertas.</p>
-        : !result.items.length ? <p>{history ? "Nenhuma entrega registrada nesta página." : "Nenhum alerta na sua caixa nesta página."}</p>
+      {!scope ? <Empty className="border"><EmptyHeader><EmptyTitle>Nenhuma unidade disponível para sua conta.</EmptyTitle></EmptyHeader></Empty>
+        : !result ? <Alert variant="destructive"><AlertDescription>Não foi possível carregar os alertas.</AlertDescription></Alert>
+        : !result.items.length ? <Empty className="border"><EmptyHeader><EmptyTitle>{history ? "Nenhuma entrega registrada nesta página." : "Nenhum alerta na sua caixa nesta página."}</EmptyTitle></EmptyHeader></Empty>
         : <AlertDeliveryTable items={result.items} history={history} />}
       {scope && (pages > 1 || page > 1) && <nav className="flex flex-wrap items-center gap-2" aria-label="Páginas de alertas">
         {page > 1 && <Button variant="outline" render={<Link href={alertsHref(scope.id, history, Math.min(page - 1, pages))} />}>
