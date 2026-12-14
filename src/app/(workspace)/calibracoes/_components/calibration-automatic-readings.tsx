@@ -1,5 +1,8 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ClipboardCheck, Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -30,10 +33,10 @@ export function CalibrationAutomaticReadings({ points, unit, onApply }: Props) {
     <details className="mt-4 rounded-md border border-border p-3 text-sm">
       <summary className="cursor-pointer font-medium">Importar leituras capturadas</summary>
       <div className="mt-3 space-y-3">
-        <label htmlFor="calibration-capture-json" className="block text-sm">Captura em JSON</label>
-        <textarea id="calibration-capture-json" rows={5} value={input} maxLength={65536}
+        <FieldLabel htmlFor="calibration-capture-json">Captura em JSON</FieldLabel>
+        <Textarea id="calibration-capture-json" rows={5} value={input} maxLength={65536}
           onChange={(event) => { setInput(event.target.value); setReviewed(""); setNotice(""); }}
-          className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-sm" />
+          className="font-mono" />
         <details className="text-muted-foreground">
           <summary className="cursor-pointer">Ver formato para a grade atual</summary>
           <pre className="mt-2 overflow-auto rounded-md bg-muted p-3">{example}</pre>
@@ -41,7 +44,7 @@ export function CalibrationAutomaticReadings({ points, unit, onApply }: Props) {
         <Button type="button" variant="outline" disabled={!input.trim()} onClick={() => setReviewed(input)}>
           <ClipboardCheck aria-hidden="true" /> Revisar leituras
         </Button>
-        {review?.status === "error" && <p className="text-danger" role="alert">{review.message}</p>}
+        {review?.status === "error" && <Alert variant="destructive"><AlertDescription>{review.message}</AlertDescription></Alert>}
         {review?.status === "success" && (
           <div className="space-y-2">
             <ul className="max-h-48 list-disc space-y-1 overflow-auto pl-5">

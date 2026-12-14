@@ -1,3 +1,4 @@
+import { Card, CardTitle } from "@/components/ui/card";
 import { ClipboardCheck } from "lucide-react";
 import { RecordForm } from "@/components/shared/record-form";
 import { formatDateLabel } from "@/types/calibration";
@@ -26,10 +27,10 @@ export function CalibrationReviewPanel({ queue, role }: Props) {
   if (!queue.error && !queue.items.length && !queue.events.length) return null;
 
   return (
-    <section className="dashboard-panel space-y-4" aria-labelledby="calibration-review-title">
-      <h2 id="calibration-review-title" className="flex items-center gap-2 font-semibold">
+    <Card role="region" className="px-4" aria-labelledby="calibration-review-title">
+      <CardTitle><h2 id="calibration-review-title" className="flex items-center gap-2">
         <ClipboardCheck aria-hidden="true" /> Revisão e aprovação
-      </h2>
+      </h2></CardTitle>
       {queue.error && <p role="alert">Não foi possível carregar todos os dados da revisão.</p>}
       {queue.items.map((item) => {
         const preview = parseCertificate(item);
@@ -80,6 +81,6 @@ export function CalibrationReviewPanel({ queue, role }: Props) {
           </ul>
         </details>
       )}
-    </section>
+    </Card>
   );
 }

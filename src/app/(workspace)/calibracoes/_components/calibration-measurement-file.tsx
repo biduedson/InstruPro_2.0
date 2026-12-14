@@ -1,5 +1,9 @@
 "use client";
 
+import { Field, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Check, FileCheck } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +26,6 @@ type Props = {
   confirming: boolean;
   onConfirm: (batch: MeasurementFileConfirmation) => Promise<boolean>;
 };
-const SELECT_CLASS = "max-w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 
 export function CalibrationMeasurementFile({ points, unit, draftId, draftVersion, canConfirm, confirming, onConfirm }: Props) {
   const request = useRef(0);
@@ -105,37 +108,37 @@ export function CalibrationMeasurementFile({ points, unit, draftId, draftVersion
         Use CSV UTF-8 ou Excel (.xlsx), até 2 MB, com cabeçalhos na primeira linha. A prévia mantém as leituras do rascunho.
       </p>
       <div className="flex flex-wrap gap-3">
-        <label className="space-y-1 text-sm font-medium">
-          <span className="block">Arquivo de medições</span>
-          <input id="measurement-file" type="file" accept=".csv,.xlsx" className={"block " + SELECT_CLASS}
+        <Field className="w-full gap-2 sm:w-auto">
+          <FieldLabel htmlFor="measurement-file">Arquivo de medições</FieldLabel>
+          <Input id="measurement-file" type="file" accept=".csv,.xlsx"
             onChange={(event) => void selectFile(event.target.files?.[0])} />
-        </label>
+        </Field>
         {file && file.sheets.length > 1 && (
-          <label className="space-y-1 text-sm font-medium">
-            <span className="block">Aba do Excel</span>
-            <select id="measurement-sheet" value={sheetIndex} className={SELECT_CLASS}
+          <Field className="w-full gap-2 sm:w-auto">
+            <FieldLabel htmlFor="measurement-sheet">Aba do Excel</FieldLabel>
+            <NativeSelect id="measurement-sheet" value={sheetIndex} className="w-full"
               onChange={(event) => selectSheet(file, Number(event.target.value))}>
-              {file.sheets.map((name, index) => <option key={name} value={index}>{name}</option>)}
-            </select>
-          </label>
+              {file.sheets.map((name, index) => <NativeSelectOption key={name} value={index}>{name}</NativeSelectOption>)}
+            </NativeSelect>
+          </Field>
         )}
         {sheet && (
-          <label className="space-y-1 text-sm font-medium">
-            <span className="block">Fuso das datas sem deslocamento</span>
-            <select value={offset} className={SELECT_CLASS} onChange={(event) => {
+          <Field className="w-full gap-2 sm:w-auto">
+            <FieldLabel htmlFor="measurement-offset">Fuso das datas sem deslocamento</FieldLabel>
+            <NativeSelect id="measurement-offset" value={offset} className="w-full" onChange={(event) => {
               const next = MEASUREMENT_OFFSETS.find((option) => option === event.target.value);
               if (next) {
                 setOffset(next);
                 setShowPreview(false);
               }
             }}>
-              {MEASUREMENT_OFFSETS.map((option) => <option key={option} value={option}>UTC{option}</option>)}
-            </select>
-          </label>
+              {MEASUREMENT_OFFSETS.map((option) => <NativeSelectOption key={option} value={option}>UTC{option}</NativeSelectOption>)}
+            </NativeSelect>
+          </Field>
         )}
       </div>
       {busy && <p role="status" className="text-sm">Lendo arquivo…</p>}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       {sheet && <>
         <p className="text-sm text-muted-foreground">
           Use a unidade {unit}, datas em DD/MM/AAAA HH:mm ou ISO com fuso e números sem separador de milhar.

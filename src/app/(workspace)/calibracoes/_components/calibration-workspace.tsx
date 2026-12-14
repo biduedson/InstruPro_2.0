@@ -1,5 +1,11 @@
 "use client";
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldLabel, FieldSet } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import type { CalibrationRecord } from "@/app/_actions/calibration-actions";
 import type { Instrument } from "@/types/calibration";
 import type { ProcedureChoice } from "../_lib/procedure-choice";
@@ -77,7 +83,7 @@ export function CalibrationWorkspace({
           <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" workspaceUnitId={workspaceUnitId} />
         </div>
       </div>
-      {loadError && <div className="dashboard-empty" role="alert">{loadError}</div>}
+      {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
       {workspaceUnitId && (
         <p className="text-sm text-muted-foreground">
           {canWrite ? "Novas execuções usam leituras manuais. Rascunhos são visíveis apenas para quem os criou." : "Histórico da unidade disponível para consulta."}
@@ -86,88 +92,94 @@ export function CalibrationWorkspace({
       {canWrite && (
         <>
           <CalibrationDraftList drafts={drafts} instruments={instruments} activeId={draftIdentity?.id} busy={!online || job !== null} onOpen={openDraft} />
-          {notice && <p className="text-sm text-success" role="status">{notice}</p>}
-          {errorMessage && <p className="rounded-md border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">{errorMessage}</p>}
-          <form onSubmit={submit} className="calibration-form-panel space-y-5">
-            <div className="calibration-section-head">
-              <h2>
+          {notice && <Alert role="status"><AlertDescription>{notice}</AlertDescription></Alert>}
+          {errorMessage && <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>}
+          <form onSubmit={submit} className="mx-auto w-full max-w-[1000px] space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-base font-semibold">
                 <SlidersHorizontal size={16} className="text-primary" aria-hidden="true" />
                 {draftIdentity?.version && !saved ? "Rascunho de calibração" : "Nova calibração"}
               </h2>
               {draftIdentity?.version && !saved && <Button type="button" variant="outline" onClick={reset} disabled={job !== null}><Plus aria-hidden="true" /> Nova calibração</Button>}
             </div>
 
-            <fieldset disabled={job !== null || Boolean(saved)} className="min-w-0 space-y-5">
-              <section className="dashboard-panel">
-                <div className="dashboard-panel-head">
-                  <div>
-                    <h2 className="flex items-center gap-2">
+            <FieldSet disabled={job !== null || Boolean(saved)} className="min-w-0 gap-5">
+              <Card role="region" aria-labelledby="calibration-instrument-heading">
+                <CardHeader>
+                  <CardTitle>
+                    <h2 id="calibration-instrument-heading" className="flex items-center gap-2">
                       <Gauge size={16} className="text-primary" aria-hidden="true" />
                       Instrumento a calibrar
                     </h2>
-                    <p>O registro mantém um snapshot independente dos dados usados na decisão.</p>
-                  </div>
-                </div>
-                <label htmlFor="calibration-instrument" className="calibration-field-label">Instrumento / TAG</label>
-                <select id="calibration-instrument" value={instrumentId} disabled={hasCarriedEvidence} onChange={(event) => selectInstrument(event.target.value)} required className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
-                  <option value="">Selecione um instrumento</option>
-                  {instruments.map((item) => <option key={item.id} value={item.id}>{item.tag} · {item.description}</option>)}
-                </select>
-                {instrument && (
-                  <div className="calibration-instrument-summary">
-                    <div>
-                      <h3 className="calibration-tag">{instrument.tag}</h3>
-                      <p className="calibration-instrument-desc">{instrument.description} · {instrument.manufacturer} {instrument.model}</p>
+                  </CardTitle>
+                  <CardDescription>O registro mantém um snapshot independente dos dados usados na decisão.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Field className="gap-2">
+                    <FieldLabel htmlFor="calibration-instrument">Instrumento / TAG</FieldLabel>
+                    <NativeSelect id="calibration-instrument" value={instrumentId} disabled={hasCarriedEvidence}
+                      onChange={(event) => selectInstrument(event.target.value)} required className="w-full">
+                      <NativeSelectOption value="">Selecione um instrumento</NativeSelectOption>
+                      {instruments.map((item) => <NativeSelectOption key={item.id} value={item.id}>{item.tag} · {item.description}</NativeSelectOption>)}
+                    </NativeSelect>
+                  </Field>
+                  {instrument && (
+                    <div className="grid gap-4 border-t pt-4">
+                      <div>
+                        <h3 className="font-mono font-semibold text-primary">{instrument.tag}</h3>
+                        <p className="mt-1 break-words text-xs text-muted-foreground">{instrument.description} · {instrument.manufacturer} {instrument.model}</p>
+                      </div>
+                      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 [&_dd]:break-words [&_dd]:font-medium [&_dt]:mb-1 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-1.5 [&_dt]:text-xs [&_dt]:text-muted-foreground">
+                        <div>
+                          <dt><Waves size={11} aria-hidden="true" /> Faixa de medição</dt>
+                          <dd>{instrument.range_min} a {instrument.range_max} {instrument.unit}</dd>
+                        </div>
+                        <div>
+                          <dt><Target size={11} aria-hidden="true" /> Tolerância</dt>
+                          <dd>± {instrument.tolerance}% do span</dd>
+                        </div>
+                        <div>
+                          <dt><Gauge size={11} aria-hidden="true" /> Sinal de saída</dt>
+                          <dd>{instrument.output_signal}</dd>
+                        </div>
+                        <div>
+                          <dt><CalendarDays size={11} aria-hidden="true" /> Frequência</dt>
+                          <dd>{instrument.frequency_months} meses</dd>
+                        </div>
+                      </dl>
                     </div>
-                    <dl className="calibration-summary-meta">
-                      <div>
-                        <dt><Waves size={11} aria-hidden="true" /> Faixa de medição</dt>
-                        <dd>{instrument.range_min} a {instrument.range_max} {instrument.unit}</dd>
-                      </div>
-                      <div>
-                        <dt><Target size={11} aria-hidden="true" /> Tolerância</dt>
-                        <dd>± {instrument.tolerance}% do span</dd>
-                      </div>
-                      <div>
-                        <dt><Gauge size={11} aria-hidden="true" /> Sinal de saída</dt>
-                        <dd>{instrument.output_signal}</dd>
-                      </div>
-                      <div>
-                        <dt><CalendarDays size={11} aria-hidden="true" /> Frequência</dt>
-                        <dd>{instrument.frequency_months} meses</dd>
-                      </div>
-                    </dl>
-                  </div>
-                )}
-                {!instruments.length && (
-                  <div className="dashboard-empty">
-                    <Inbox size={35} className="mx-auto mb-3 text-primary" aria-hidden="true" />
-                    <h3 className="text-base font-semibold text-foreground">Cadastre um instrumento primeiro</h3>
-                    <p className="mt-2">O registro técnico será vinculado à TAG do instrumento.</p>
-                    <div className="mt-4 flex justify-center">
-                      <Button render={<Link href={workspaceUnitId ? "/instrumentos?unidade=" + workspaceUnitId : "/instrumentos"} />}>
-                        Ir para instrumentos <ArrowRight aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </section>
+                  )}
+                  {!instruments.length && (
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon"><Inbox aria-hidden="true" /></EmptyMedia>
+                        <EmptyTitle>Cadastre um instrumento primeiro</EmptyTitle>
+                        <EmptyDescription>O registro técnico será vinculado à TAG do instrumento.</EmptyDescription>
+                      </EmptyHeader>
+                      <EmptyContent>
+                        <Button render={<Link href={workspaceUnitId ? "/instrumentos?unidade=" + workspaceUnitId : "/instrumentos"} />}>
+                          Ir para instrumentos <ArrowRight aria-hidden="true" />
+                        </Button>
+                      </EmptyContent>
+                    </Empty>
+                  )}
+                </CardContent>
+              </Card>
               {instrument && <>
                 {hasCarriedEvidence && (
-                  <p className="dashboard-panel text-sm text-muted-foreground">
+                  <Alert role="note"><AlertDescription>
                     As referências e leituras já vinculadas vieram do inventário pessoal. Preencha os pontos restantes manualmente.
-                  </p>
+                  </AlertDescription></Alert>
                 )}
                 {exceptionRequired && (
-                  <div className="dashboard-panel space-y-2">
-                    <label htmlFor="calibration-reference-exception" className="block text-sm font-medium">
+                  <Card className="px-4"><Field className="gap-2">
+                    <FieldLabel htmlFor="calibration-reference-exception">
                       Justificativa para autorizar o certificado vencido
-                    </label>
-                    <textarea id="calibration-reference-exception" required minLength={10} maxLength={1000}
-                      value={exceptionReason} onChange={(event) => setExceptionReason(event.target.value)}
-                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
+                    </FieldLabel>
+                    <Textarea id="calibration-reference-exception" required minLength={10} maxLength={1000}
+                      value={exceptionReason} onChange={(event) => setExceptionReason(event.target.value)} />
                     <p className="text-xs text-muted-foreground">Ao salvar, sua conta será registrada como autorizadora.</p>
-                  </div>
+                  </Field></Card>
                 )}
                 <CalibrationMetadataFields metadata={metadata} setMetadata={setMetadata} today={today}
                   procedureId={procedureId} procedureChoices={compatibleProcedures} onProcedureChange={selectProcedure}
@@ -175,7 +187,7 @@ export function CalibrationWorkspace({
                     setReferenceId(id);
                     setExceptionReason("");
                   }} />
-                <section className="dashboard-panel">
+                <Card className="min-w-0 gap-0 px-4">
                   <CalibrationMeasurements
                     instrument={instrument}
                     points={points}
@@ -199,9 +211,9 @@ export function CalibrationWorkspace({
                       points={points} unit={instrument.unit} draftId={draftIdentity.id} draftVersion={draftIdentity.version}
                       canConfirm={online && canConfirmMeasurementFile} confirming={job === "import"} onConfirm={importMeasurementFile} />
                   )}
-                </section>
+                </Card>
               </>}
-            </fieldset>
+            </FieldSet>
             {instrument && (
               <CalibrationDecisionPanel
                 preview={preview}

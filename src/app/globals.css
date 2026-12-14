@@ -855,84 +855,9 @@
   min-height: 38px;
 }
 
-.calibration-form-panel,
 .dashboard-page > .dashboard-table-section {
   width: min(100%, 1000px);
-  margin-right: auto;
-  margin-left: auto;
-}
-
-.calibration-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 0 2px;
-}
-
-.calibration-section-head h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.calibration-step {
-  color: var(--muted-foreground);
-  font-size: 11px;
-  text-align: right;
-}
-
-.calibration-field-label {
-  display: block;
-  margin-top: 16px;
-  color: var(--muted-foreground);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.calibration-instrument-summary {
-  display: grid;
-  gap: 18px;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  margin-top: 18px;
-  padding: 18px 0;
-}
-
-.calibration-tag {
-  color: var(--primary);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.calibration-instrument-desc {
-  margin-top: 4px;
-  color: var(--muted-foreground);
-  font-size: 11px;
-}
-
-.calibration-summary-meta {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.calibration-summary-meta dt {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 5px;
-  color: var(--muted-foreground);
-  font-size: 10px;
-}
-
-.calibration-summary-meta dd {
-  font-size: 11px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  margin-inline: auto;
 }
 
 @media (max-width: 1180px) {
@@ -973,30 +898,5 @@
 
   .certificate-selector-row > button {
     width: 100%;
-  }
-
-  .calibration-form-panel,
-  .dashboard-page > .dashboard-table-section {
-    width: 100%;
-  }
-
-  .calibration-section-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .calibration-step {
-    text-align: left;
-  }
-
-  .calibration-summary-meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 380px) {
-  .calibration-summary-meta {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
