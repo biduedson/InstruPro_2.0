@@ -1,3 +1,6 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, ScrollText } from "lucide-react";
@@ -34,34 +37,38 @@ export default async function WorkspaceUnitsPage({ searchParams }: Props) {
         </Button>
       </div>
       {directory && (
-        <section className="dashboard-panel space-y-3">
-          <p className="text-sm">Para receber um convite, informe seu ID de conta ao administrador da unidade.</p>
-          <code className="break-all text-sm">{directory.accountId}</code>
-          <nav aria-label="Unidades disponíveis" className="flex flex-wrap gap-2">
-            {directory.units?.map((unit) => (
-              <Button key={unit.id} variant={unit.id === selected?.id ? "secondary" : "outline"}
-                className="h-auto min-h-10 max-w-full whitespace-normal break-words text-left"
-                render={<Link href={"/unidades?unidade=" + unit.id} aria-current={unit.id === selected?.id ? "page" : undefined} />}>
-                <Building2 aria-hidden="true" /> {unit.workspace_organizations.name} · {unit.name}
-              </Button>
-            ))}
-          </nav>
-          {directory.units?.length === 0 && <p className="text-sm">Sua conta ainda não tem unidades ou convites.</p>}
-        </section>
+        <Card>
+          <CardContent className="space-y-3">
+            <p className="text-sm">Para receber um convite, informe seu ID de conta ao administrador da unidade.</p>
+            <code className="break-all text-sm">{directory.accountId}</code>
+            <nav aria-label="Unidades disponíveis" className="flex flex-wrap gap-2">
+              {directory.units?.map((unit) => (
+                <Button key={unit.id} variant={unit.id === selected?.id ? "secondary" : "outline"}
+                  className="h-auto min-h-10 max-w-full whitespace-normal break-words text-left"
+                  render={<Link href={"/unidades?unidade=" + unit.id} aria-current={unit.id === selected?.id ? "page" : undefined} />}>
+                  <Building2 aria-hidden="true" /> {unit.workspace_organizations.name} · {unit.name}
+                </Button>
+              ))}
+            </nav>
+            {directory.units?.length === 0 && <Empty><EmptyHeader><EmptyTitle>Sua conta ainda não tem unidades ou convites.</EmptyTitle></EmptyHeader></Empty>}
+          </CardContent>
+        </Card>
       )}
-      {!directory?.units && <p role="alert">Não foi possível consultar as unidades.</p>}
-      {requested.success && directory?.units && !selected && <p role="alert">Unidade indisponível para sua conta.</p>}
+      {!directory?.units && <Alert variant="destructive"><AlertDescription>Não foi possível consultar as unidades.</AlertDescription></Alert>}
+      {requested.success && directory?.units && !selected && <Alert variant="destructive"><AlertDescription>Unidade indisponível para sua conta.</AlertDescription></Alert>}
       {selected && directory && <WorkspaceUnitDetails key={selected.id} unit={selected} accountId={directory.accountId} />}
       {profile?.role === "admin" && (
-        <section className="dashboard-panel space-y-3">
-          <h2 className="font-semibold">Cadastrar empresa</h2>
-          <RecordForm idPrefix="organization" submitLabel="Criar empresa e unidade"
-            action={changeUnitDirectory.bind(null, { command: "createOrganization" })}
-            fields={[
-              { name: "organization", label: "Nome da empresa", maxLength: 120 },
-              { name: "name", label: "Nome da primeira unidade", maxLength: 120 },
-            ]} />
-        </section>
+        <Card>
+          <CardHeader><CardTitle><h2>Cadastrar empresa</h2></CardTitle></CardHeader>
+          <CardContent>
+            <RecordForm idPrefix="organization" submitLabel="Criar empresa e unidade"
+              action={changeUnitDirectory.bind(null, { command: "createOrganization" })}
+              fields={[
+                { name: "organization", label: "Nome da empresa", maxLength: 120 },
+                { name: "name", label: "Nome da primeira unidade", maxLength: 120 },
+              ]} />
+          </CardContent>
+        </Card>
       )}
     </div>
   );

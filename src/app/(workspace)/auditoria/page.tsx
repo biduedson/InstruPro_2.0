@@ -1,3 +1,7 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -64,35 +68,40 @@ export default async function AuditoriaPage({ searchParams }: Props) {
           </Button>
         ))}
       </nav>
-      <section className="dashboard-panel space-y-3">
-        <h2 className="flex items-center gap-2 font-semibold"><ScrollText aria-hidden="true" /> {unit?.name ?? "Minha atividade"}</h2>
-        {error ? <p role="alert">Não foi possível consultar a trilha de auditoria.</p>
-          : events.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há eventos neste escopo.</p>
-            : <ul className="divide-y divide-border">
-              {events.map((event) => (
-                <li key={event.id} className="py-3 text-sm">
-                  <details>
-                    <summary className="cursor-pointer">
-                      <strong>{eventLabels[event.event_kind]}</strong>{" · "}
-                      {event.actor_name || event.actor_id}{" · "}<time dateTime={event.occurred_at}>{dateTime.format(new Date(event.occurred_at))}</time>
-                    </summary>
-                    <div className="mt-2 space-y-2">
-                      {event.entity_id && <p className="break-all">Registro {event.entity_id}</p>}
-                      {event.before_values !== null && <p className="break-words">Antes · {JSON.stringify(event.before_values)}</p>}
-                      {event.after_values !== null && <p className="break-words">Depois · {JSON.stringify(event.after_values)}</p>}
-                      {JSON.stringify(event.details) !== "{}" && <p className="break-words">Detalhes · {JSON.stringify(event.details)}</p>}
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ul>}
-        {nextCursor !== null && (
-          <Button variant="outline" render={<Link href={path + (unit ? "&" : "?") + "antes=" + nextCursor} />}>
-            <ChevronDown aria-hidden="true" /> Eventos anteriores
-          </Button>
-        )}
-        {before.success && <Button variant="ghost" render={<Link href={path} />}>Voltar aos eventos recentes</Button>}
-      </section>
+      <Card>
+        <CardHeader><CardTitle><h2 className="flex items-center gap-2"><ScrollText size={18} aria-hidden="true" /> {unit?.name ?? "Minha atividade"}</h2></CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {error ? <Alert variant="destructive"><AlertDescription>Não foi possível consultar a trilha de auditoria.</AlertDescription></Alert>
+            : events.length === 0 ? <Empty><EmptyHeader><EmptyTitle>Ainda não há eventos neste escopo.</EmptyTitle></EmptyHeader></Empty>
+              : <ul className="divide-y divide-border">
+                {events.map((event) => (
+                  <li key={event.id} className="py-3 text-sm">
+                    <Collapsible>
+                      <CollapsibleTrigger render={<Button type="button" variant="ghost" className="group h-auto min-h-8 w-full justify-start whitespace-normal text-left" />}>
+                        <ChevronDown aria-hidden="true" className="shrink-0 motion-safe:transition-transform group-aria-expanded:rotate-180" />
+                        <span className="min-w-0 break-words">
+                        <strong>{eventLabels[event.event_kind]}</strong>{" · "}
+                        {event.actor_name || event.actor_id}{" · "}<time dateTime={event.occurred_at}>{dateTime.format(new Date(event.occurred_at))}</time>
+                        </span>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="mt-2 space-y-2 px-3">
+                        {event.entity_id && <p className="break-all">Registro {event.entity_id}</p>}
+                        {event.before_values !== null && <p className="break-words">Antes · {JSON.stringify(event.before_values)}</p>}
+                        {event.after_values !== null && <p className="break-words">Depois · {JSON.stringify(event.after_values)}</p>}
+                        {JSON.stringify(event.details) !== "{}" && <p className="break-words">Detalhes · {JSON.stringify(event.details)}</p>}
+                      </CollapsibleContent>
+                    </Collapsible>
+                  </li>
+                ))}
+              </ul>}
+          {nextCursor !== null && (
+            <Button variant="outline" render={<Link href={path + (unit ? "&" : "?") + "antes=" + nextCursor} />}>
+              <ChevronDown aria-hidden="true" /> Eventos anteriores
+            </Button>
+          )}
+          {before.success && <Button variant="ghost" render={<Link href={path} />}>Voltar aos eventos recentes</Button>}
+        </CardContent>
+      </Card>
     </div>
   );
 }
