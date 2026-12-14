@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatReadingOrigin } from "../../calibracoes/_lib/calibration-reading-origin";
 import type { Certificate } from "../_lib/certificate-data";
 import { guardPercent } from "../_lib/certificate-data";
@@ -11,29 +13,27 @@ export function CertificateMeasurementTable({ certificate }: Props) {
   const span = certificate.snapshot.range_max - certificate.snapshot.range_min;
 
   return (
-    <div className="dashboard-table-frame">
-      <div className="dashboard-table-scroll">
-        <table className="dashboard-table">
-          <thead><tr><th>Fase</th><th>Ciclo</th><th>Ponto (%)</th><th>Referência</th><th>Indicação</th><th>Origem da indicação</th><th>Erro</th><th>U</th><th>|erro| + U (% span)</th><th>Resultado do ponto</th></tr></thead>
-          <tbody>
-            {certificate.points.map((point, index) => {
-              const guard = guardPercent(point, certificate.snapshot);
-              const approved = guard <= certificate.snapshot.tolerance;
-              const plannedPercent = point.point_index === undefined ? undefined : plannedPoints?.[point.point_index - 1];
-              return (
-                <tr key={`${certificate.id}-${index}`}>
-                  <td>{point.phase}</td><td>{point.cycle}{point.repetition !== undefined && <><br />Repetição {point.repetition}</>}</td>
-                  <td>{plannedPercent ?? Math.round(((point.reference - certificate.snapshot.range_min) / span) * 100)}%</td>
-                  <td>{point.reference}</td><td>{point.indicated}</td><td>{formatReadingOrigin(point.indication_origin)}</td>
-                  <td>{(point.indicated - point.reference).toFixed(4)}</td><td>{point.uncertainty}</td>
-                  <td>{guard.toFixed(3)}</td>
-                  <td><span className={`dashboard-status ${approved ? "dashboard-status-success" : "dashboard-status-danger"}`}>{approved ? "Aprovado" : "Reprovado"}</span></td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+    <div className="rounded-md border print:[&>[data-slot=table-container]]:overflow-visible">
+      <Table aria-label="Medições registradas" className="print:text-xs print:[&_th]:whitespace-normal print:[&_td]:whitespace-normal">
+        <TableHeader><TableRow><TableHead>Fase</TableHead><TableHead>Ciclo</TableHead><TableHead>Ponto (%)</TableHead><TableHead>Referência</TableHead><TableHead>Indicação</TableHead><TableHead>Origem da indicação</TableHead><TableHead>Erro</TableHead><TableHead>U</TableHead><TableHead>|erro| + U (% span)</TableHead><TableHead>Resultado do ponto</TableHead></TableRow></TableHeader>
+        <TableBody>
+          {certificate.points.map((point, index) => {
+            const guard = guardPercent(point, certificate.snapshot);
+            const approved = guard <= certificate.snapshot.tolerance;
+            const plannedPercent = point.point_index === undefined ? undefined : plannedPoints?.[point.point_index - 1];
+            return (
+              <TableRow key={`${certificate.id}-${index}`}>
+                <TableCell>{point.phase}</TableCell><TableCell>{point.cycle}{point.repetition !== undefined && <><br />Repetição {point.repetition}</>}</TableCell>
+                <TableCell>{plannedPercent ?? Math.round(((point.reference - certificate.snapshot.range_min) / span) * 100)}%</TableCell>
+                <TableCell>{point.reference}</TableCell><TableCell>{point.indicated}</TableCell><TableCell>{formatReadingOrigin(point.indication_origin)}</TableCell>
+                <TableCell>{(point.indicated - point.reference).toFixed(4)}</TableCell><TableCell>{point.uncertainty}</TableCell>
+                <TableCell>{guard.toFixed(3)}</TableCell>
+                <TableCell><Badge variant={approved ? "outline" : "destructive"} className={approved ? "border-success/30 bg-success-soft text-success" : undefined}>{approved ? "Aprovado" : "Reprovado"}</Badge></TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
     </div>
   );
 }

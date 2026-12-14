@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import type { MeasurementFilePreview } from "../_lib/measurement-file-preview";
@@ -7,9 +8,13 @@ const number = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 15 });
 
 export function CalibrationMeasurementFileResults({ preview }: Props) {
   if (preview.errors.length) return (
-    <ul role="alert" className="list-disc space-y-1 pl-5 text-sm text-danger">
-      {preview.errors.map((error, index) => <li key={index}>{error}</li>)}
-    </ul>
+    <Alert variant="destructive">
+      <AlertDescription>
+        <ul className="list-disc space-y-1 pl-5">
+          {preview.errors.map((error, index) => <li key={index}>{error}</li>)}
+        </ul>
+      </AlertDescription>
+    </Alert>
   );
 
   const valid = preview.rows.filter((row) => row.issues.length === 0).length;

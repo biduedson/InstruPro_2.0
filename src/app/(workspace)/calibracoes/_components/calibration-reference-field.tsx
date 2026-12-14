@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export function CalibrationReferenceField({ value, choices, date, onChange }: Pr
           : "A lista mostra revisões que cobrem toda a faixa na unidade do instrumento."}
         {" "}<Link href="/padroes" className="underline">Consultar padrões</Link>
       </p>
-      {!selectedAvailable && <p role="alert" className="text-sm text-danger">Escolha outra revisão ou use o registro em texto livre.</p>}
+      {!selectedAvailable && <Alert variant="destructive"><AlertDescription>Escolha outra revisão ou use o registro em texto livre.</AlertDescription></Alert>}
     </Field>
   );
 }

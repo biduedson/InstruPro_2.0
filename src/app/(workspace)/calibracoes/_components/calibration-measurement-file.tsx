@@ -1,10 +1,11 @@
 "use client";
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Check, FileCheck } from "lucide-react";
+import { Check, ChevronDown, FileCheck } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ImportColumnMapping } from "@/components/shared/import-column-mapping";
@@ -102,63 +103,70 @@ export function CalibrationMeasurementFile({ points, unit, draftId, draftVersion
   }
 
   return (
-    <details className="mt-4 space-y-3 rounded-md border border-border p-3">
-      <summary className="cursor-pointer font-medium">Prévia de medições em CSV ou Excel</summary>
-      <p className="text-sm text-muted-foreground">
-        Use CSV UTF-8 ou Excel (.xlsx), até 2 MB, com cabeçalhos na primeira linha. A prévia mantém as leituras do rascunho.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Field className="w-full gap-2 sm:w-auto">
-          <FieldLabel htmlFor="measurement-file">Arquivo de medições</FieldLabel>
-          <Input id="measurement-file" type="file" accept=".csv,.xlsx"
-            onChange={(event) => void selectFile(event.target.files?.[0])} />
-        </Field>
-        {file && file.sheets.length > 1 && (
-          <Field className="w-full gap-2 sm:w-auto">
-            <FieldLabel htmlFor="measurement-sheet">Aba do Excel</FieldLabel>
-            <NativeSelect id="measurement-sheet" value={sheetIndex} className="w-full"
-              onChange={(event) => selectSheet(file, Number(event.target.value))}>
-              {file.sheets.map((name, index) => <NativeSelectOption key={name} value={index}>{name}</NativeSelectOption>)}
-            </NativeSelect>
-          </Field>
-        )}
-        {sheet && (
-          <Field className="w-full gap-2 sm:w-auto">
-            <FieldLabel htmlFor="measurement-offset">Fuso das datas sem deslocamento</FieldLabel>
-            <NativeSelect id="measurement-offset" value={offset} className="w-full" onChange={(event) => {
-              const next = MEASUREMENT_OFFSETS.find((option) => option === event.target.value);
-              if (next) {
-                setOffset(next);
-                setShowPreview(false);
-              }
-            }}>
-              {MEASUREMENT_OFFSETS.map((option) => <NativeSelectOption key={option} value={option}>UTC{option}</NativeSelectOption>)}
-            </NativeSelect>
-          </Field>
-        )}
-      </div>
-      {busy && <p role="status" className="text-sm">Lendo arquivo…</p>}
-      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-      {sheet && <>
+    <Collapsible className="mt-4 rounded-md border border-border p-3">
+      <CollapsibleTrigger
+        render={<Button type="button" variant="ghost" className="group h-auto min-h-8 whitespace-normal w-full justify-start text-left" />}
+      >
+        <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+        Prévia de medições em CSV ou Excel
+      </CollapsibleTrigger>
+      <CollapsibleContent keepMounted className="mt-3 space-y-3">
         <p className="text-sm text-muted-foreground">
-          Use a unidade {unit}, datas em DD/MM/AAAA HH:mm ou ISO com fuso e números sem separador de milhar.
+          Use CSV UTF-8 ou Excel (.xlsx), até 2 MB, com cabeçalhos na primeira linha. A prévia mantém as leituras do rascunho.
         </p>
-        <ImportColumnMapping fields={measurementColumns(points)} headers={sheet.headers} mapping={mapping} onChange={(next) => {
-          setMapping(next);
-          setShowPreview(false);
-        }} />
-        <Button type="button" onClick={() => setShowPreview(true)}><FileCheck aria-hidden="true" /> Validar medições do arquivo</Button>
-      </>}
-      {result && <CalibrationMeasurementFileResults preview={result} />}
-      {readings.length > 0 && (
-        <div className="space-y-2">
-          {!canConfirm && <p className="text-sm text-muted-foreground">Salve as alterações do rascunho antes de confirmar.</p>}
-          <Button type="button" disabled={!canConfirm || confirming} onClick={() => void submit()}>
-            <Check aria-hidden="true" />
-            {confirming ? "Confirmando medições…" : "Confirmar medições (" + readings.length + ")"}
-          </Button>
+        <div className="flex flex-wrap gap-3">
+          <Field className="w-full gap-2 sm:w-auto">
+            <FieldLabel htmlFor="measurement-file">Arquivo de medições</FieldLabel>
+            <Input id="measurement-file" type="file" accept=".csv,.xlsx"
+              onChange={(event) => void selectFile(event.target.files?.[0])} />
+          </Field>
+          {file && file.sheets.length > 1 && (
+            <Field className="w-full gap-2 sm:w-auto">
+              <FieldLabel htmlFor="measurement-sheet">Aba do Excel</FieldLabel>
+              <NativeSelect id="measurement-sheet" value={sheetIndex} className="w-full"
+                onChange={(event) => selectSheet(file, Number(event.target.value))}>
+                {file.sheets.map((name, index) => <NativeSelectOption key={name} value={index}>{name}</NativeSelectOption>)}
+              </NativeSelect>
+            </Field>
+          )}
+          {sheet && (
+            <Field className="w-full gap-2 sm:w-auto">
+              <FieldLabel htmlFor="measurement-offset">Fuso das datas sem deslocamento</FieldLabel>
+              <NativeSelect id="measurement-offset" value={offset} className="w-full" onChange={(event) => {
+                const next = MEASUREMENT_OFFSETS.find((option) => option === event.target.value);
+                if (next) {
+                  setOffset(next);
+                  setShowPreview(false);
+                }
+              }}>
+                {MEASUREMENT_OFFSETS.map((option) => <NativeSelectOption key={option} value={option}>UTC{option}</NativeSelectOption>)}
+              </NativeSelect>
+            </Field>
+          )}
         </div>
-      )}
-    </details>
+        {busy && <p role="status" className="text-sm">Lendo arquivo…</p>}
+        {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+        {sheet && <>
+          <p className="text-sm text-muted-foreground">
+            Use a unidade {unit}, datas em DD/MM/AAAA HH:mm ou ISO com fuso e números sem separador de milhar.
+          </p>
+          <ImportColumnMapping fields={measurementColumns(points)} headers={sheet.headers} mapping={mapping} onChange={(next) => {
+            setMapping(next);
+            setShowPreview(false);
+          }} />
+          <Button type="button" onClick={() => setShowPreview(true)}><FileCheck aria-hidden="true" /> Validar medições do arquivo</Button>
+        </>}
+        {result && <CalibrationMeasurementFileResults preview={result} />}
+        {readings.length > 0 && (
+          <div className="space-y-2">
+            {!canConfirm && <p className="text-sm text-muted-foreground">Salve as alterações do rascunho antes de confirmar.</p>}
+            <Button type="button" disabled={!canConfirm || confirming} onClick={() => void submit()}>
+              <Check aria-hidden="true" />
+              {confirming ? "Confirmando medições…" : "Confirmar medições (" + readings.length + ")"}
+            </Button>
+          </div>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

@@ -1,10 +1,11 @@
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import Link from "next/link";
 import { z } from "zod";
-import { FileCheck2, History } from "lucide-react";
+import { ChevronDown, FileCheck2, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateLabel, type Instrument } from "@/types/calibration";
 import type { CalibrationRecord } from "@/app/_actions/calibration-actions";
@@ -55,16 +56,21 @@ export function CalibrationHistory({
               return (
                 <TableRow key={calibration.id}>
                   <TableCell>
-                    <details>
-                      <summary className="cursor-pointer font-mono text-xs text-primary">{calibration.certificate_number}</summary>
-                      <div className="min-w-[240px] py-2 text-xs text-muted-foreground">
+                    <Collapsible>
+                      <CollapsibleTrigger
+                        render={<Button type="button" variant="ghost" className="group h-auto min-h-8 whitespace-normal max-w-full justify-start font-mono text-xs text-primary" />}
+                      >
+                        <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+                        {calibration.certificate_number}
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="min-w-[240px] py-2 text-xs text-muted-foreground">
                         <p>Faixa registrada: {snapshot ? `${snapshot.range_min} a ${snapshot.range_max} ${snapshot.unit}` : "indisponível"}</p>
                         <p>Tolerância registrada: {snapshot ? `${snapshot.tolerance}%` : "indisponível"}</p>
                         <p>Instrumento à época: {snapshot ? `${snapshot.tag} · ${snapshot.description}` : "indisponível"}</p>
                         {calibration.procedure_snapshot && <p>Revisão executada · {calibration.procedure}</p>}
                         <p>Pontos registrados: {Array.isArray(calibration.points) ? calibration.points.length : 0}</p>
-                      </div>
-                    </details>
+                      </CollapsibleContent>
+                    </Collapsible>
                   </TableCell>
                   <TableCell>{snapshot?.tag ?? tags.get(calibration.instrument_id) ?? "—"}</TableCell>
                   <TableCell>{formatDateLabel(calibration.execution_date)}</TableCell>
