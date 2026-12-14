@@ -1,5 +1,9 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Save, UserRound } from "lucide-react";
@@ -40,38 +44,39 @@ export function ProfileForm({ profile }: Props) {
   }
 
   return (
-    <section className="profile-panel">
-      <div className="profile-identity">
-        <div className="profile-avatar">
+    <Card className="mx-auto w-full max-w-3xl">
+      <CardHeader className="flex items-center gap-3">
+        <div className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
           <UserRound size={20} aria-hidden="true" />
         </div>
-        <div>
-          <strong>{profile?.display_name || "Meu perfil"}</strong>
-          {profile?.email && <p>{profile.email}</p>}
+        <div className="min-w-0">
+          <CardTitle><h2>{profile?.display_name || "Meu perfil"}</h2></CardTitle>
+          {profile?.email && <CardDescription className="break-all">{profile.email}</CardDescription>}
         </div>
-      </div>
-      <form onSubmit={submit} className="profile-form">
-        <div className="profile-fields">
-          <div className="profile-field profile-field-wide">
-            <label htmlFor="profile-display-name">Nome completo *</label>
-            <input id="profile-display-name" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field className="gap-2 sm:col-span-2">
+              <FieldLabel htmlFor="profile-display-name">Nome completo *</FieldLabel>
+              <Input id="profile-display-name" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
+            </Field>
+            <Field className="gap-2">
+              <FieldLabel htmlFor="profile-job-title">Cargo</FieldLabel>
+              <Input id="profile-job-title" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} />
+            </Field>
+            <Field className="gap-2">
+              <FieldLabel htmlFor="profile-company">Empresa</FieldLabel>
+              <Input id="profile-company" value={company} onChange={(event) => setCompany(event.target.value)} />
+            </Field>
           </div>
-          <div className="profile-field">
-            <label htmlFor="profile-job-title">Cargo</label>
-            <input id="profile-job-title" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} />
-          </div>
-          <div className="profile-field">
-            <label htmlFor="profile-company">Empresa</label>
-            <input id="profile-company" value={company} onChange={(event) => setCompany(event.target.value)} />
-          </div>
-        </div>
-        {errorMessage && <p className="profile-message profile-error" role="alert">{errorMessage}</p>}
-        {successMessage && <p className="profile-message profile-success" role="status">{successMessage}</p>}
-        <Button type="submit" disabled={isSaving} className="profile-save-button">
-          <Save aria-hidden="true" />
-          {isSaving ? "Salvando…" : "Salvar perfil"}
-        </Button>
-      </form>
-    </section>
+          {errorMessage && <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>}
+          {successMessage && <Alert role="status"><AlertDescription className="text-success">{successMessage}</AlertDescription></Alert>}
+          <Button type="submit" disabled={isSaving}>
+            <Save aria-hidden="true" /> {isSaving ? "Salvando…" : "Salvar perfil"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
