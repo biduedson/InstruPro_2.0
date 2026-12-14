@@ -1,3 +1,5 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 const sections = [
   {
     title: "1. Acesso e requisitos",
@@ -59,19 +61,21 @@ const sections = [
 
 export function ManualContent() {
   return (
-    <article className="dashboard-panel space-y-6">
+    <article className="grid gap-4">
       {sections.map((section) => (
-        <section key={section.title}>
-          <h2 className="text-lg font-semibold">{section.title}</h2>
-          {"paragraphs" in section && section.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-2 text-sm leading-6 text-muted-foreground">{paragraph}</p>
-          ))}
-          {"ordered" in section && (
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
-              {section.ordered.map((item) => <li key={item}>{item}</li>)}
-            </ol>
-          )}
-        </section>
+        <Card key={section.title}>
+          <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {"paragraphs" in section && section.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="text-sm leading-6 text-muted-foreground">{paragraph}</p>
+            ))}
+            {"ordered" in section && (
+              <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
+                {section.ordered.map((item) => <li key={item}>{item}</li>)}
+              </ol>
+            )}
+          </CardContent>
+        </Card>
       ))}
     </article>
   );
