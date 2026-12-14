@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ClipboardCheck } from "lucide-react";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ export function ProcedureCommand({ action, label }: Props) {
   return (
     <form action={submit} className="space-y-2">
       <Button type="submit" variant="outline" disabled={pending}><ClipboardCheck aria-hidden="true" />{pending ? "Processando…" : label}</Button>
-      {feedback && <p role={feedback.status === "error" ? "alert" : "status"} className="text-sm">{feedback.message}</p>}
+      {feedback && <Alert role={feedback.status === "error" ? "alert" : "status"} variant={feedback.status === "error" ? "destructive" : "default"}><AlertDescription>{feedback.message}</AlertDescription></Alert>}
     </form>
   );
 }
