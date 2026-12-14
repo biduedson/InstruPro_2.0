@@ -1,3 +1,6 @@
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 type Field<Key extends string> = { key: Key; label: string; required: boolean };
@@ -36,10 +39,17 @@ export function ImportColumnMapping<Key extends string>({ fields, headers, mappi
   return (
     <>
       <div className={grid}>{renderFields(required)}</div>
-      {optional.length > 0 && <details className="rounded-md border border-border p-3">
-        <summary className="cursor-pointer text-sm font-medium">Campos opcionais</summary>
-        <div className={"mt-3 " + grid}>{renderFields(optional)}</div>
-      </details>}
+      {optional.length > 0 && (
+        <Collapsible className="rounded-md border border-border p-3">
+          <CollapsibleTrigger render={<Button type="button" variant="ghost" className="group w-full justify-start" />}>
+            <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+            Campos opcionais
+          </CollapsibleTrigger>
+          <CollapsibleContent keepMounted className={"mt-3 " + grid}>
+            {renderFields(optional)}
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </>
   );
 }
