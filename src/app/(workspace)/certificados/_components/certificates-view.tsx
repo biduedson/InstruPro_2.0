@@ -1,15 +1,17 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { ReactNode } from "react";
 import type { CertificateSignature } from "../_lib/certificate-edition";
 import Link from "next/link";
 import type { CertificateVerificationLink } from "../_lib/certificate-verification-link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuditedPrintButton } from "@/components/shared/audited-print-button";
 import type { Certificate } from "../_lib/certificate-data";
 import type { CertificateChoice } from "../_lib/certificate-access-data";
+import { CertificateSelector } from "./certificate-selector";
 import { CertificateList } from "./certificate-list";
 import { CertificateDocument } from "./certificate-document";
 import { CertificateEmpty } from "./certificate-empty";
@@ -56,29 +58,9 @@ export function CertificatesView({ certificates, certificate, selectedId, worksp
       </div>
 
       {scopeNavigation}
-      {errorMessage && <div className="dashboard-empty" role="alert">{errorMessage}</div>}
+      {errorMessage && <Alert variant="destructive" className="no-print"><AlertDescription>{errorMessage}</AlertDescription></Alert>}
 
-      <div className="filterbar no-print certificate-selector-row">
-        <select
-          aria-label="Selecionar certificado"
-          value={selectedId}
-          onChange={(event) => select(event.target.value)}
-          className="certificate-select w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">Selecione um certificado</option>
-          {certificates.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.certificate_number} · {item.snapshot.tag}
-            </option>
-          ))}
-        </select>
-        {certificate && (
-          <Button type="button" variant="ghost" onClick={() => select("")}>
-            <ArrowLeft aria-hidden="true" />
-            Todos os certificados
-          </Button>
-        )}
-      </div>
+      <CertificateSelector certificates={certificates} selectedId={selectedId} hasCertificate={!!certificate} onSelect={select} />
 
       {revisionControls}
       {verificationControls}

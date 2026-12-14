@@ -26,7 +26,7 @@ export function WorkspaceShell({ children, email, roleLabel, readOnly }: Props) 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <div className="min-h-svh bg-background md:pl-[210px] xl:pl-[238px]">
+    <div data-slot="workspace-shell" className="min-h-svh bg-background md:pl-[210px] xl:pl-[238px]">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[210px] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex xl:w-[238px]">
         <WorkspaceSidebar pathname={pathname} onNavigate={closeMobileMenu} />
       </aside>

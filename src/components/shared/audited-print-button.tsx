@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Printer } from "lucide-react";
 import { authorizeAuditedExport } from "@/app/_actions/audit-access-actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 type Props = { target: { kind: "certificate"; certificateId: string; unitId?: string; revision?: number }
@@ -32,7 +33,7 @@ export function AuditedPrintButton({ target, label }: Props) {
         <Printer aria-hidden="true" />
         {busy ? "Preparando impressão…" : label}
       </Button>
-      {error && <p role="alert" className="text-sm text-danger">Não foi possível autorizar a impressão.</p>}
+      {error && <Alert variant="destructive" className="mt-2"><AlertDescription>Não foi possível autorizar a impressão.</AlertDescription></Alert>}
     </div>
   );
 }

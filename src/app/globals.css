@@ -759,6 +759,50 @@
     display: none !important;
   }
 
+  [data-slot="workspace-shell"]:has([data-print-certificate]) {
+    padding: 0;
+  }
+
+  [data-slot="workspace-shell"]:has([data-print-certificate]) > aside,
+  [data-slot="workspace-shell"]:has([data-print-certificate]) > div > header,
+  [data-slot="workspace-shell"]:has([data-print-certificate]) > div > div > footer,
+  [data-slot="workspace-shell"]:has([data-print-certificate]) main > :not(.dashboard-page),
+  .dashboard-page:has(> [data-print-certificate]) > :not([data-print-certificate]) {
+    display: none !important;
+  }
+
+  [data-slot="workspace-shell"]:has([data-print-certificate]) main {
+    overflow: visible;
+    padding: 0;
+  }
+
+  [data-print-certificate] {
+    display: block;
+    overflow: visible;
+    padding: 0;
+  }
+
+  [data-print-certificate] [data-slot="table"] {
+    table-layout: fixed;
+  }
+
+  [data-print-certificate] [data-slot="table-head"]:nth-child(2),
+  [data-print-certificate] [data-slot="table-head"]:last-child {
+    width: 13%;
+  }
+
+  [data-print-certificate] [data-slot="table-head"]:nth-child(6) {
+    width: 15%;
+  }
+
+  [data-print-certificate] [data-slot="table-head"],
+  [data-print-certificate] [data-slot="table-cell"] {
+    height: auto;
+    overflow-wrap: anywhere;
+    padding: 0.25rem;
+    white-space: normal;
+  }
+
   .report-overview-grid {
     display: none !important;
   }
@@ -818,43 +862,6 @@
   }
 }
 
-.certificate-empty-state {
-  display: flex;
-  min-height: 260px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 36px 20px;
-  text-align: center;
-}
-
-.certificate-empty-icon {
-  color: var(--primary);
-}
-
-.certificate-empty-state h2 {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.certificate-empty-state p {
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-
-.certificate-selector-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.certificate-selector-row .certificate-select {
-  flex: 0 1 168px;
-  width: auto;
-  min-height: 38px;
-}
-
 .dashboard-page > .dashboard-table-section {
   width: min(100%, 1000px);
   margin-inline: auto;
@@ -879,24 +886,5 @@
 
   .reports-heading {
     align-items: flex-start;
-  }
-
-  .certificate-empty-state {
-    min-height: 220px;
-    padding: 28px 16px;
-  }
-
-  .certificate-selector-row {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .certificate-selector-row .certificate-select {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
-  .certificate-selector-row > button {
-    width: 100%;
   }
 }
