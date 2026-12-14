@@ -1,3 +1,10 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardContent } from "@/components/ui/card";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -46,35 +53,34 @@ export default async function WorkOrdersPage({ searchParams }: Props) {
         </Button>)}
       </nav>}
       {scope?.canEdit && <WorkOrderCreateForm key={scope.id} unitId={scope.id} today={today} />}
-      {scope && <form method="get" action="/ordens-servico" className="flex flex-wrap items-end gap-2">
+      {scope && <Card className="px-4"><form method="get" action="/ordens-servico" aria-label="Filtros de ordens" className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="unidade" value={scope.id} />
-        <label className="grid gap-1 text-sm">Estado
-          <select key={state ?? "all"} name="estado" defaultValue={state ?? ""} className="instrument-filter-select">
-            <option value="">Todos</option>
-            {workOrderState.options.map((option) => <option key={option} value={option}>{stateLabels[option]}</option>)}
-          </select>
-        </label>
+        <Field className="min-w-0 gap-2">
+          <FieldLabel htmlFor="work-order-estado">Estado</FieldLabel>
+          <NativeSelect id="work-order-estado" key={state ?? "all"} name="estado" defaultValue={state ?? ""} className="w-full">
+            <NativeSelectOption value="">Todos</NativeSelectOption>
+            {workOrderState.options.map((option) => <NativeSelectOption key={option} value={option}>{stateLabels[option]}</NativeSelectOption>)}
+          </NativeSelect>
+        </Field>
         <Button type="submit"><Filter aria-hidden="true" /> Filtrar</Button>
-      </form>}
-      {!scope ? <p>Nenhuma unidade disponível para sua conta.</p>
-        : !result ? <p role="alert">Não foi possível consultar as ordens.</p>
-        : result.items.length ? <div className="dashboard-table-frame">
-          <div className="dashboard-table-scroll">
-            <table className="dashboard-table">
-              <thead><tr><th scope="col">Ordem</th><th scope="col">Instrumento</th><th scope="col">Executor</th>
-                <th scope="col">Prioridade</th><th scope="col">Prazo</th><th scope="col">Estado</th></tr></thead>
-              <tbody>
-                {result.items.map((item) => <tr key={item.id}>
-                  <td><Link className="dashboard-tag" href={"/ordens-servico/" + item.id}>OS {item.number} · {item.title}</Link></td>
-                  <td>{item.instrument_tag}</td><td>{item.executor_name ?? "A definir"}</td><td>{priorityLabels[item.priority]}</td>
-                  <td>{formatDateLabel(item.due_on)}{item.due_on < today && item.state !== "completed" && item.state !== "canceled"
-                    && <span className="ml-2 dashboard-status dashboard-status-danger">Em atraso</span>}</td>
-                  <td>{stateLabels[item.state]}</td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
-        </div> : <p>Nenhuma ordem nesta página.</p>}
+      </form></Card>}
+      {!scope ? <Empty className="border"><EmptyHeader><EmptyTitle>Nenhuma unidade disponível para sua conta.</EmptyTitle></EmptyHeader></Empty>
+        : !result ? <Alert variant="destructive"><AlertDescription>Não foi possível consultar as ordens.</AlertDescription></Alert>
+        : result.items.length ? <Card><CardContent>
+            <Table aria-label="Ordens da unidade">
+              <TableHeader><TableRow><TableHead scope="col">Ordem</TableHead><TableHead scope="col">Instrumento</TableHead><TableHead scope="col">Executor</TableHead>
+                <TableHead scope="col">Prioridade</TableHead><TableHead scope="col">Prazo</TableHead><TableHead scope="col">Estado</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {result.items.map((item) => <TableRow key={item.id}>
+                  <TableCell><Link className="font-medium text-primary underline-offset-4 hover:underline" href={"/ordens-servico/" + item.id}>OS {item.number} · {item.title}</Link></TableCell>
+                  <TableCell>{item.instrument_tag}</TableCell><TableCell>{item.executor_name ?? "A definir"}</TableCell><TableCell>{priorityLabels[item.priority]}</TableCell>
+                  <TableCell>{formatDateLabel(item.due_on)}{item.due_on < today && item.state !== "completed" && item.state !== "canceled"
+                    && <Badge variant="destructive" className="ml-2">Em atraso</Badge>}</TableCell>
+                  <TableCell><Badge variant={item.state === "completed" ? "secondary" : "outline"}>{stateLabels[item.state]}</Badge></TableCell>
+                </TableRow>)}
+              </TableBody>
+            </Table>
+          </CardContent></Card> : <Empty className="border"><EmptyHeader><EmptyTitle>Nenhuma ordem nesta página.</EmptyTitle></EmptyHeader></Empty>}
       {scope && (pages > 1 || page > 1) && <nav aria-label="Páginas de ordens" className="flex flex-wrap items-center gap-2">
         {page > 1 && <Button variant="outline" render={<Link href={pageLink(page > pages ? pages : page - 1)} />}>
           <ChevronLeft aria-hidden="true" /> Anterior
