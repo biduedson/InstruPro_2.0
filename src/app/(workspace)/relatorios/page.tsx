@@ -1,3 +1,5 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getOperationalDate } from "@/lib/operational-date";
@@ -60,9 +62,9 @@ export default async function RelatoriosPage({ searchParams }: Props) {
         <div><h1>Relatórios e histórico</h1><p className="dashboard-subtitle">Filtre os registros, confira os totais e exporte em PDF ou Excel.</p></div>
       </div>
       <ReportFilters key={JSON.stringify(selected)} values={selected} scopes={scopes ?? []} areas={areas} variables={variables} />
-      {!parsed.success ? <p role="alert">Confira os filtros. A data inicial deve ser anterior ou igual à final.</p>
-        : needsUnit ? <p>Selecione uma unidade para consultar ordens de serviço.</p>
-        : !report ? <p role="alert">{loadError ?? "Alguns registros têm dados históricos inválidos. A exportação ficou indisponível."}</p>
+      {!parsed.success ? <Alert variant="destructive"><AlertDescription>Confira os filtros. A data inicial deve ser anterior ou igual à final.</AlertDescription></Alert>
+        : needsUnit ? <Empty><EmptyHeader><EmptyTitle>Selecione uma unidade para consultar ordens de serviço.</EmptyTitle></EmptyHeader></Empty>
+        : !report ? <Alert variant="destructive"><AlertDescription>{loadError ?? "Alguns registros têm dados históricos inválidos. A exportação ficou indisponível."}</AlertDescription></Alert>
         : <>
           <ReportCard report={report} context={context} unitId={scope?.id} />
           <ReportPreview report={report} selected={selected} />
