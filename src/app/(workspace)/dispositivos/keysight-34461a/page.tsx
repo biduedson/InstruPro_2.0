@@ -1,3 +1,4 @@
+import { Card, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -17,13 +18,13 @@ export default function Keysight34461aPage() {
         <Button variant="outline" render={<Link href="/dispositivos/catalogo" />}><ArrowLeft aria-hidden="true" /> Voltar ao catálogo</Button>
       </div>
       <KeysightDiagnostics />
-      <section className="dashboard-panel space-y-2 text-sm">
-        <h2 className="font-semibold">Configuração simulada</h2>
+      <Card className="gap-2 px-4">
+        <CardTitle><h2>Configuração simulada</h2></CardTitle>
         <p>O multímetro está configurado para uma amostra em tensão contínua. A resposta de <code>READ?</code> contém um valor em volts e termina em quebra de linha.</p>
         <a className="dashboard-inline-link" href="https://www.keysight.com/pk/en/assets/9018-03876/service-manuals/9018-03876.pdf#page=202">
           Guia de programação da Keysight
         </a>
-      </section>
+      </Card>
     </div>
   );
 }

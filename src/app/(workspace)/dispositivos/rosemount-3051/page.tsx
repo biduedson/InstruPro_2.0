@@ -1,3 +1,4 @@
+import { Card, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -19,10 +20,10 @@ export default function Rosemount3051Page() {
         </Button>
       </div>
       <Rosemount3051Diagnostics />
-      <section className="dashboard-panel space-y-2 text-sm">
-        <h2 className="font-semibold">Escopo da simulação</h2>
+      <Card className="gap-2 px-4">
+        <CardTitle><h2>Escopo da simulação</h2></CardTitle>
         <p>A bancada interpreta a resposta do comando 1, que lê a variável primária de pressão. As leituras simuladas ficam nesta tela. A identificação pelo comando 0, os quadros HART completos e a comunicação com o modem dependem da integração física.</p>
-      </section>
+      </Card>
     </div>
   );
 }

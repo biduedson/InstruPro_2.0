@@ -1,3 +1,4 @@
+import { Card, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -17,13 +18,13 @@ export default function Pew1000Page() {
         <Button variant="outline" render={<Link href="/dispositivos/catalogo" />}><ArrowLeft aria-hidden="true" /> Voltar ao catálogo</Button>
       </div>
       <Pew1000Diagnostics />
-      <section className="dashboard-panel space-y-2 text-sm">
-        <h2 className="font-semibold">Leituras e ordem dos bytes</h2>
+      <Card className="gap-2 px-4">
+        <CardTitle><h2>Leituras e ordem dos bytes</h2></CardTitle>
         <p>O simulador oferece big-endian e little-endian. A leitura normal mostra 1,25 bar nas duas opções. A ordem usada pelo equipamento físico precisa ser confirmada para a variante e o firmware.</p>
         <a className="dashboard-inline-link" href="https://www.wika.com/media/Operating-instructions/Operating-instructions/Pressure/Pressure-sensors/sd_pew_ble_en.pdf#page=16">
           Mapa oficial das características GATT
         </a>
-      </section>
+      </Card>
     </div>
   );
 }

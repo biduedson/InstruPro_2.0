@@ -1,5 +1,10 @@
 "use client";
 
+import { Card, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Badge } from "@/components/ui/badge";
 import { Gauge, Plug, RefreshCw, Unplug } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -50,17 +55,17 @@ export function Rosemount3051Diagnostics() {
   }
 
   return (
-    <section className="dashboard-panel space-y-4" aria-labelledby="rosemount-diagnostics">
-      <div className="dashboard-panel-head">
-        <h2 id="rosemount-diagnostics">Diagnóstico HART</h2>
-        <span role="status" className={"dashboard-status " + (connected ? "dashboard-status-success" : "dashboard-status-neutral")}>
+    <Card role="region" className="px-4" aria-labelledby="rosemount-diagnostics">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <CardTitle><h2 id="rosemount-diagnostics">Diagnóstico HART</h2></CardTitle>
+        <Badge role="status" variant="outline" className={connected ? "border-success/30 bg-success-soft text-success" : "text-muted-foreground"}>
           {busy ? "Operação em andamento" : connected ? "Conectado (simulado)" : "Desconectado"}
-        </span>
+        </Badge>
       </div>
-      <label className="block max-w-sm space-y-1 text-sm font-medium">
-        <span>Cenário de leitura</span>
-        <select id="rosemount-scenario" value={scenario} disabled={busy}
-          className="block w-full rounded-md border border-border bg-background px-3 py-2 focus-visible:ring-2 focus-visible:ring-ring"
+      <Field className="max-w-sm gap-2">
+          <FieldLabel htmlFor="rosemount-scenario">Cenário de leitura</FieldLabel>
+          <NativeSelect id="rosemount-scenario" value={scenario} disabled={busy}
+          className="w-full"
           onChange={(event) => {
             const next = Object.keys(ROSEMOUNT_SCENARIOS).find((key): key is RosemountScenario => key === event.target.value);
             if (next) {
@@ -70,22 +75,22 @@ export function Rosemount3051Diagnostics() {
               setError("");
             }
           }}>
-          {Object.entries(ROSEMOUNT_SCENARIOS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>
+          {Object.entries(ROSEMOUNT_SCENARIOS).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+        </NativeSelect>
+        </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={busy || connected} onClick={() => void run("connect")}><Plug aria-hidden="true" /> Simular conexão</Button>
         <Button type="button" variant="outline" disabled={busy || !connected} onClick={() => void run("read")}><Gauge aria-hidden="true" /> Ler pressão</Button>
         <Button type="button" variant="outline" disabled={busy || status !== "disconnected"} onClick={() => void run("reconnect")}><RefreshCw aria-hidden="true" /> Reconectar</Button>
         <Button type="button" variant="outline" disabled={busy || !connected} onClick={() => void run("disconnect")}><Unplug aria-hidden="true" /> Desconectar</Button>
       </div>
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       {reading && (
         <dl className="grid grid-cols-2 gap-4 text-sm" aria-live="polite">
           <div><dt className="text-muted-foreground">Leitura original</dt><dd>{formatDeviceMeasurement(reading.original)}</dd></div>
           <div><dt className="text-muted-foreground">Leitura em kPa</dt><dd>{formatDeviceMeasurement(reading.normalized)}</dd></div>
         </dl>
       )}
-    </section>
+    </Card>
   );
 }

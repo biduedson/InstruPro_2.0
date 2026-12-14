@@ -1,3 +1,7 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { ArrowLeft, FlaskConical, Search } from "lucide-react";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -33,45 +37,48 @@ export default async function EquipmentCatalogPage({ searchParams }: Props) {
           <Button render={<Link href="/dispositivos/keysight-34461a" />}><FlaskConical aria-hidden="true" /> Bancada Keysight 34461A</Button>
         </div>
       </div>
-      <form action="/dispositivos/catalogo" method="get" className="dashboard-panel">
-        <label htmlFor="equipment-search" className="block text-sm font-medium">Buscar modelo, grandeza ou protocolo</label>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <input id="equipment-search" name="q" defaultValue={query} maxLength={100} type="search"
-            className="min-w-[12rem] flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring" />
-          <Button type="submit"><Search aria-hidden="true" /> Buscar</Button>
-          {query && <Link href="/dispositivos/catalogo" className="dashboard-inline-link">Limpar</Link>}
-        </div>
-        {query && <p className="mt-2 text-sm text-muted-foreground" role="status">Resultados encontrados ({matches})</p>}
-      </form>
-      {groups.length === 0 && <div className="dashboard-empty">Nenhum equipamento corresponde à busca.</div>}
+      <Card className="px-4">
+        <form action="/dispositivos/catalogo" method="get" className="space-y-2">
+          <FieldLabel htmlFor="equipment-search">Buscar modelo, grandeza ou protocolo</FieldLabel>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Input id="equipment-search" name="q" defaultValue={query} maxLength={100} type="search" className="min-w-44 flex-1" />
+            <Button type="submit"><Search aria-hidden="true" /> Buscar</Button>
+            {query && <Button variant="outline" render={<Link href="/dispositivos/catalogo" />}>Limpar</Button>}
+          </div>
+          {query && <p className="mt-2 text-sm text-muted-foreground" role="status">Resultados encontrados ({matches})</p>}
+        </form>
+      </Card>
+      {groups.length === 0 && <Empty className="border"><EmptyHeader><EmptyTitle>Nenhum equipamento corresponde à busca.</EmptyTitle></EmptyHeader></Empty>}
       {groups.map((group) => (
-        <section className="dashboard-panel" key={group.title}>
-          <div className="dashboard-panel-head"><h2>{group.title}</h2></div>
-          <ul className="mt-2 divide-y divide-border">
-            {group.models.map((equipment) => (
-              <li className="space-y-1 py-3" key={equipment.name}>
-                <h3 className="text-sm font-medium">{equipment.name}</h3>
-                <p className="text-sm text-muted-foreground">{equipment.description}</p>
-                <div className="flex flex-wrap gap-x-3 gap-y-1">
-                  {equipment.name === "WIKA PEW-1000" && (
-                    <Link href="/dispositivos/pew-1000" className="dashboard-inline-link">Bancada PEW-1000</Link>
-                  )}
-                  {equipment.name === "Vaisala Indigo520 com BARO-1" && (
-                    <Link href="/dispositivos/indigo-520" className="dashboard-inline-link">Bancada Indigo520</Link>
-                  )}
-                  {equipment.name === "Emerson Rosemount 3051" && (
-                    <Button size="sm" variant="outline" render={<Link href="/dispositivos/rosemount-3051" />}>
-                      <FlaskConical aria-hidden="true" /> Bancada Rosemount 3051
-                    </Button>
-                  )}
-                  {equipment.sources.map((source) => (
-                    <a key={source.url} href={source.url} className="dashboard-inline-link">{source.label}</a>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Card key={group.title}>
+          <CardHeader><CardTitle><h2>{group.title}</h2></CardTitle></CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {group.models.map((equipment) => (
+                <li className="space-y-1 py-3" key={equipment.name}>
+                  <h3 className="text-sm font-medium">{equipment.name}</h3>
+                  <p className="text-sm text-muted-foreground">{equipment.description}</p>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1">
+                    {equipment.name === "WIKA PEW-1000" && (
+                      <Button size="sm" variant="outline" render={<Link href="/dispositivos/pew-1000" />}><FlaskConical aria-hidden="true" /> Bancada PEW-1000</Button>
+                    )}
+                    {equipment.name === "Vaisala Indigo520 com BARO-1" && (
+                      <Button size="sm" variant="outline" render={<Link href="/dispositivos/indigo-520" />}><FlaskConical aria-hidden="true" /> Bancada Indigo520</Button>
+                    )}
+                    {equipment.name === "Emerson Rosemount 3051" && (
+                      <Button size="sm" variant="outline" render={<Link href="/dispositivos/rosemount-3051" />}>
+                        <FlaskConical aria-hidden="true" /> Bancada Rosemount 3051
+                      </Button>
+                    )}
+                    {equipment.sources.map((source) => (
+                      <Button key={source.url} size="sm" variant="link" render={<a href={source.url} />}>{source.label}</Button>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       ))}
     </div>
   );

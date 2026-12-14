@@ -1,5 +1,10 @@
 "use client";
 
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Badge } from "@/components/ui/badge";
 import { Gauge, Plug, RefreshCw, Unplug } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,7 +16,6 @@ import type { DeviceReading } from "@/lib/device-bridge/reading";
 import type { DeviceSession } from "@/lib/device-bridge/session";
 import { formatDeviceMeasurement } from "../../_lib/device-workspace";
 
-const SELECT_CLASS = "block w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring";
 
 export function Pew1000Diagnostics() {
   const session = useRef<DeviceSession | null>(null);
@@ -60,20 +64,20 @@ export function Pew1000Diagnostics() {
   }
 
   return (
-    <section className="dashboard-panel space-y-4" aria-labelledby="pew-diagnostics">
-      <div className="dashboard-panel-head">
+    <Card role="region" className="px-4" aria-labelledby="pew-diagnostics">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="pew-diagnostics">Diagnóstico BLE simulado</h2>
-          <p>As leituras desta bancada ficam no painel de diagnóstico.</p>
+          <CardTitle><h2 id="pew-diagnostics">Diagnóstico BLE simulado</h2></CardTitle>
+          <CardDescription className="mt-1">As leituras desta bancada ficam no painel de diagnóstico.</CardDescription>
         </div>
-        <span role="status" className={"dashboard-status " + (connected ? "dashboard-status-success" : "dashboard-status-neutral")}>
+        <Badge role="status" variant="outline" className={connected ? "border-success/30 bg-success-soft text-success" : "text-muted-foreground"}>
           {busy ? "Operação em andamento" : connected ? "Conectado (simulado)" : "Desconectado"}
-        </span>
+        </Badge>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
-        <label className="space-y-1 text-sm font-medium">
-          <span>Ordem dos bytes</span>
-          <select id="pew-byte-order" className={SELECT_CLASS} value={byteOrder} disabled={busy || connected}
+        <Field className="gap-2">
+          <FieldLabel htmlFor="pew-byte-order">Ordem dos bytes</FieldLabel>
+          <NativeSelect id="pew-byte-order" className="w-full" value={byteOrder} disabled={busy || connected}
             onChange={(event) => {
               const next = Object.keys(PEW_BYTE_ORDERS).find((key): key is PewByteOrder => key === event.target.value);
               if (next) {
@@ -83,12 +87,12 @@ export function Pew1000Diagnostics() {
                 setError("");
               }
             }}>
-            {Object.entries(PEW_BYTE_ORDERS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm font-medium">
-          <span>Cenário de conexão</span>
-          <select id="pew-connection-scenario" className={SELECT_CLASS} value={connectionScenario} disabled={busy || connected}
+            {Object.entries(PEW_BYTE_ORDERS).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+          </NativeSelect>
+        </Field>
+        <Field className="gap-2">
+          <FieldLabel htmlFor="pew-connection-scenario">Cenário de conexão</FieldLabel>
+          <NativeSelect id="pew-connection-scenario" className="w-full" value={connectionScenario} disabled={busy || connected}
             onChange={(event) => {
               const next = Object.keys(PEW_CONNECTION_SCENARIOS).find((key): key is PewConnectionScenario => key === event.target.value);
               if (next) {
@@ -96,12 +100,12 @@ export function Pew1000Diagnostics() {
                 setConnectionScenario(next);
               }
             }}>
-            {Object.entries(PEW_CONNECTION_SCENARIOS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm font-medium">
-          <span>Cenário de leitura</span>
-          <select id="pew-reading-scenario" className={SELECT_CLASS} value={readingScenario} disabled={busy}
+            {Object.entries(PEW_CONNECTION_SCENARIOS).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+          </NativeSelect>
+        </Field>
+        <Field className="gap-2">
+          <FieldLabel htmlFor="pew-reading-scenario">Cenário de leitura</FieldLabel>
+          <NativeSelect id="pew-reading-scenario" className="w-full" value={readingScenario} disabled={busy}
             onChange={(event) => {
               const next = Object.keys(PEW_READING_SCENARIOS).find((key): key is PewReadingScenario => key === event.target.value);
               if (next) {
@@ -110,9 +114,9 @@ export function Pew1000Diagnostics() {
                 setReading(null);
               }
             }}>
-            {Object.entries(PEW_READING_SCENARIOS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
+            {Object.entries(PEW_READING_SCENARIOS).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+          </NativeSelect>
+        </Field>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={busy || connected} onClick={() => void run("connect")}><Plug aria-hidden="true" /> Simular conexão</Button>
@@ -120,13 +124,13 @@ export function Pew1000Diagnostics() {
         <Button type="button" variant="outline" disabled={busy || connected || !canReconnect} onClick={() => void run("reconnect")}><RefreshCw aria-hidden="true" /> Reconectar</Button>
         <Button type="button" variant="outline" disabled={busy || !connected} onClick={() => void run("disconnect")}><Unplug aria-hidden="true" /> Desconectar</Button>
       </div>
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       {reading && (
         <dl className="grid grid-cols-2 gap-4 text-sm" aria-live="polite">
           <div><dt className="text-muted-foreground">Leitura original</dt><dd>{formatDeviceMeasurement(reading.original)}</dd></div>
           <div><dt className="text-muted-foreground">Leitura em bar</dt><dd>{formatDeviceMeasurement(reading.normalized)}</dd></div>
         </dl>
       )}
-    </section>
+    </Card>
   );
 }
