@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertTitle, AlertAction } from "@/components/ui/alert";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
@@ -57,24 +60,25 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
       </div>
 
       {instrument.workspace_unit_id && instrument.operational_status === "Bloqueado" && (
-        <div className="dashboard-panel flex flex-wrap items-center justify-between gap-3">
-          <p className="font-medium text-danger">Instrumento bloqueado para operação.</p>
-          <Button variant="outline" render={<Link href={"/nao-conformidades?unidade=" + instrument.workspace_unit_id + "&instrumento=" + instrument.id} />}>
+        <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 has-data-[slot=alert-action]:pr-3">
+          <AlertTitle>Instrumento bloqueado para operação.</AlertTitle>
+          <AlertAction className="static"><Button variant="outline" render={<Link href={"/nao-conformidades?unidade=" + instrument.workspace_unit_id + "&instrumento=" + instrument.id} />}>
             <AlertTriangle aria-hidden="true" /> Consultar não conformidades
-          </Button>
-        </div>
+          </Button></AlertAction>
+        </Alert>
       )}
-      <section className="dashboard-panel" aria-label="Dados do instrumento">
-        <div className="dashboard-panel-head">
-          <div>
-            <h2>Dados do instrumento</h2>
-            <p>Visão dos campos cadastrados para este instrumento.</p>
-          </div>
-          <span className={`dashboard-status ${status === "Em dia" ? "dashboard-status-success" : status === "Próximo do vencimento" ? "dashboard-status-warning" : status === "Sem calibração" ? "dashboard-status-neutral" : "dashboard-status-danger"}`}>
-            {status}
-          </span>
-        </div>
-        <dl className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2">
+      <Card aria-label="Dados do instrumento">
+        <CardHeader>
+          <CardTitle><h2 className="font-semibold">Dados do instrumento</h2></CardTitle>
+          <CardDescription>Visão dos campos cadastrados para este instrumento.</CardDescription>
+          <CardAction><Badge variant="secondary" className={
+            status === "Em dia" ? "bg-success-soft text-success"
+              : status === "Próximo do vencimento" ? "bg-warning-soft text-warning"
+              : status === "Sem calibração" ? undefined : "bg-danger-soft text-danger"
+          }>{status}</Badge></CardAction>
+        </CardHeader>
+        <CardContent>
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&_dt]:text-xs [&_dt]:font-medium [&_dt]:text-muted-foreground [&_dd]:break-words">
           <div><dt>Tag</dt><dd>{instrument.tag}</dd></div>
           <div><dt>Variável</dt><dd>{instrument.variable}</dd></div>
           <div><dt>Fabricante</dt><dd>{instrument.manufacturer || "—"}</dd></div>
@@ -99,7 +103,8 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
           <div><dt>Sinal de saída</dt><dd>{instrument.output_signal || "—"}</dd></div>
           <div><dt>Último resultado</dt><dd>{instrument.last_result || "—"}</dd></div>
         </dl>
-      </section>
+        </CardContent>
+      </Card>
       <InstrumentQrCard id={instrument.id} tag={instrument.tag} />
       <InstrumentCalibrationHistory id={instrument.id} unitId={instrument.workspace_unit_id} page={calibrationPage} />
       {!!transferScopes?.length && <InstrumentTransferForm instrumentId={instrument.id} scopes={transferScopes} />}

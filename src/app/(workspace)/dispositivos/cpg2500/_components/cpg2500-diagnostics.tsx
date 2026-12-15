@@ -1,5 +1,10 @@
 "use client";
 
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Badge } from "@/components/ui/badge";
 import { Cable, Gauge, Play, RefreshCw, Unplug } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -108,20 +113,20 @@ export function Cpg2500Diagnostics() {
   }
 
   return (
-    <section className="dashboard-panel space-y-4" aria-labelledby="cpg2500-diagnostics">
-      <div className="dashboard-panel-head">
+    <Card role="region" className="px-4" aria-labelledby="cpg2500-diagnostics">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="cpg2500-diagnostics">Diagnóstico de conexão</h2>
-          <p>As leituras desta bancada ficam na tela de diagnóstico.</p>
+          <CardTitle><h2 id="cpg2500-diagnostics">Diagnóstico de conexão</h2></CardTitle>
+          <CardDescription className="mt-1">As leituras desta bancada ficam na tela de diagnóstico.</CardDescription>
         </div>
-        <span role="status" className={`dashboard-status ${connected ? "dashboard-status-success" : "dashboard-status-neutral"}`}>
+        <Badge role="status" variant="outline" className={connected ? "border-success/30 bg-success-soft text-success" : "text-muted-foreground"}>
           {connected ? "Conectado" : "Desconectado"}
-        </span>
+        </Badge>
       </div>
-      <div className="max-w-sm space-y-1">
-        <label className="block text-sm font-medium" htmlFor="cpg2500-scenario">Cenário da simulação</label>
-        <select id="cpg2500-scenario" value={scenario} disabled={busy || (mode === "serial" && connected)}
-          className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+      <Field className="max-w-sm gap-2">
+        <FieldLabel htmlFor="cpg2500-scenario">Cenário da simulação</FieldLabel>
+        <NativeSelect id="cpg2500-scenario" value={scenario} disabled={busy || (mode === "serial" && connected)}
+          className="w-full"
           onChange={(event) => {
             const next = Object.keys(CPG2500_SIMULATED_SCENARIOS).find((key): key is Cpg2500Scenario => key === event.target.value);
             if (next) {
@@ -129,9 +134,9 @@ export function Cpg2500Diagnostics() {
               setScenario(next);
             }
           }}>
-          {Object.entries(CPG2500_SIMULATED_SCENARIOS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </div>
+          {Object.entries(CPG2500_SIMULATED_SCENARIOS).map(([value, label]) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+        </NativeSelect>
+      </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={busy || (mode === "serial" && connected)} onClick={simulate}><Play aria-hidden="true" /> Simular leitura</Button>
         <Button type="button" variant="outline" disabled={busy || connected} onClick={selectPort}><Cable aria-hidden="true" /> Selecionar porta serial</Button>
@@ -144,8 +149,8 @@ export function Cpg2500Diagnostics() {
       {busy && <p className="text-sm text-muted-foreground" role="status">Operação em andamento…</p>}
       {error && (
         <div className="space-y-1">
-          <p className="text-sm text-danger" role="alert">{error}</p>
-          <Link href="/calibracoes" className="dashboard-inline-link">Continuar com entrada manual</Link>
+          <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>
+          <Button variant="link" className="px-0" render={<Link href="/calibracoes" />}>Continuar com entrada manual</Button>
         </div>
       )}
       {sample && reading && (
@@ -154,11 +159,11 @@ export function Cpg2500Diagnostics() {
           <div><dt className="text-muted-foreground">Leitura original</dt><dd>{formatDeviceMeasurement(reading.original)}</dd></div>
           <div><dt className="text-muted-foreground">Leitura em bar</dt><dd>{formatDeviceMeasurement(reading.normalized)}</dd></div>
           <div><dt className="text-muted-foreground">Tempo de resposta</dt><dd>{sample.durationMs} ms</dd></div>
-          {reading.quality === "invalid" && <div className="col-span-full text-danger" role="alert">
+          {reading.quality === "invalid" && <Alert variant="destructive" className="col-span-full"><AlertDescription>
             Resposta inválida. Confira se o formato de saída 2 e a unidade suportada estão configurados.
-          </div>}
+          </AlertDescription></Alert>}
         </dl>
       )}
-    </section>
+    </Card>
   );
 }

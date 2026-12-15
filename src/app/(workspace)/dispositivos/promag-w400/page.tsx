@@ -1,3 +1,4 @@
+import { Card, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -17,13 +18,13 @@ export default function PromagW400Page() {
         <Button variant="outline" render={<Link href="/dispositivos/catalogo" />}><ArrowLeft aria-hidden="true" /> Voltar ao catálogo</Button>
       </div>
       <PromagDiagnostics />
-      <section className="dashboard-panel space-y-2 text-sm">
-        <h2 className="font-semibold">Configuração simulada</h2>
+      <Card className="gap-2 px-4">
+        <CardTitle><h2>Configuração simulada</h2></CardTitle>
         <p>Endereço 1, função 03, ordem de bytes 1–0–3–2. O simulador consulta a unidade e a vazão volumétrica em registros separados.</p>
         <a className="dashboard-inline-link" href="https://bdih-download.endress.com/file/d23e2286b7982532075e2633d6597bbf/GP01045DEN_0221-00.pdf#page=185">
           Mapa oficial de registros
         </a>
-      </section>
+      </Card>
     </div>
   );
 }

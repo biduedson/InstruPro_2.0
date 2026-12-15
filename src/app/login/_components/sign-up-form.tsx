@@ -1,14 +1,14 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { LogIn, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { signUpWithEmail } from "../_actions/authenticate";
-
-const inputClassName =
-  "w-full rounded-lg border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition-colors focus:border-[#2f8fe0]/70 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-[#2f8fe0]/30";
 
 const signUpSchema = z.object({
   email: z.email("Informe um e-mail válido."),
@@ -38,7 +38,7 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
     event.preventDefault();
     const parsed = signUpSchema.safeParse(form);
     if (!parsed.success) {
-      setErrorMessage(parsed.error.issues[0]?.message ?? "Invalid data.");
+      setErrorMessage(parsed.error.issues[0]?.message ?? "Confira os dados informados.");
       return;
     }
     if (parsed.data.password !== parsed.data.confirmPassword) {
@@ -74,11 +74,11 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
 
   return (
     <form onSubmit={signUp} className="space-y-4">
-      <div className="space-y-1.5">
-        <label htmlFor="email" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+      <Field className="gap-2">
+        <FieldLabel htmlFor="email">
           E-mail
-        </label>
-        <input
+        </FieldLabel>
+        <Input
           id="email"
           type="email"
           autoComplete="email"
@@ -87,15 +87,15 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
           onChange={(event) =>
             setForm((current) => ({ ...current, email: event.target.value }))
           }
-          className={inputClassName}
+          className="h-10"
         />
-      </div>
+      </Field>
 
-      <div className="space-y-1.5">
-        <label htmlFor="password" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+      <Field className="gap-2">
+        <FieldLabel htmlFor="password">
           Senha
-        </label>
-        <input
+        </FieldLabel>
+        <Input
           id="password"
           type="password"
           autoComplete="new-password"
@@ -104,18 +104,15 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
           onChange={(event) =>
             setForm((current) => ({ ...current, password: event.target.value }))
           }
-          className={inputClassName}
+          className="h-10"
         />
-      </div>
+      </Field>
 
-      <div className="space-y-1.5">
-        <label
-          htmlFor="confirmPassword"
-          className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50"
-        >
+      <Field className="gap-2">
+        <FieldLabel htmlFor="confirmPassword">
           Confirmar senha
-        </label>
-        <input
+        </FieldLabel>
+        <Input
           id="confirmPassword"
           type="password"
           autoComplete="new-password"
@@ -127,40 +124,39 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
               confirmPassword: event.target.value,
             }))
           }
-          className={inputClassName}
+          className="h-10"
         />
-      </div>
+      </Field>
 
       {errorMessage ? (
-        <p className="rounded-lg border border-[#e06868]/30 bg-[#e06868]/10 p-3 text-sm text-[#ff9b9b]" role="alert">
+        <Alert variant="destructive"><AlertDescription>
           {errorMessage}
-        </p>
+        </AlertDescription></Alert>
       ) : null}
 
       {successMessage ? (
-        <p className="rounded-lg border border-[#39c483]/30 bg-[#39c483]/10 p-3 text-sm text-[#7fe0b4]" role="status">
+        <Alert role="status"><AlertDescription className="text-success">
           {successMessage}
-        </p>
+        </AlertDescription></Alert>
       ) : null}
 
       <Button
         type="submit"
         size="lg"
         disabled={isLoading}
-        className="mt-1 w-full rounded-lg bg-gradient-to-b from-[#3a9df0] to-[#1e6fc4] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(46,143,224,0.8)] transition-all hover:from-[#48a6f5] hover:to-[#2479cf] focus-visible:ring-2 focus-visible:ring-[#4aa3e8]/60 focus-visible:outline-none disabled:opacity-60"
+        className="mt-1 h-10 w-full"
       >
         <UserPlus aria-hidden="true" />
         {isLoading ? "Criando conta…" : "Criar conta"}
       </Button>
 
-      <p className="pt-1 text-center text-xs text-white/40">
+      <p className="text-center text-sm text-muted-foreground">
         Já tem uma conta?{" "}
         <Button
           type="button"
           variant="link"
           size="sm"
           onClick={onSwitchToSignIn}
-          className="text-sm font-medium text-[#5cb0f0] underline-offset-4 hover:underline"
         >
           <LogIn aria-hidden="true" />
           Entrar

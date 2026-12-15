@@ -1,3 +1,5 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,7 +28,7 @@ export default async function IntegrationsPage({ searchParams }: Props) {
       <div className="dashboard-page-heading">
         <div><h1>Integrações</h1><p className="dashboard-subtitle">Gerencie as credenciais e chamadas da API de leitura por unidade.</p></div>
       </div>
-      {!scope ? <p>A gestão da API está disponível para administradores de unidade.</p> : <>
+      {!scope ? <Empty className="border"><EmptyHeader><EmptyTitle>A gestão da API está disponível para administradores de unidade.</EmptyTitle></EmptyHeader></Empty> : <>
         <nav className="flex flex-wrap gap-2" aria-label="Unidades administradas">
           {managed.map((unit) => <Button key={unit.id} variant={unit.id === scope.id ? "secondary" : "outline"}
             render={<Link href={"/integracoes?unidade=" + unit.id} aria-current={unit.id === scope.id ? "page" : undefined} />}>
@@ -39,7 +41,7 @@ export default async function IntegrationsPage({ searchParams }: Props) {
         {data ? <>
           <IntegrationCredentialForm unitId={scope.id} key={scope.id} />
           <IntegrationRecords unitId={scope.id} credentials={data.credentials} calls={data.calls} asOf={data.asOf} />
-        </> : <p role="alert">Não foi possível carregar as credenciais e o histórico da unidade.</p>}
+        </> : <Alert variant="destructive"><AlertDescription>Não foi possível carregar as credenciais e o histórico da unidade.</AlertDescription></Alert>}
       </>}
     </div>
   );

@@ -1,3 +1,8 @@
+import { Card, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Field, FieldLabel } from "@/components/ui/field";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
@@ -24,28 +29,28 @@ export default async function VerifyCertificatePage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto grid min-h-svh w-full max-w-2xl content-center gap-5 px-4 py-10 sm:px-8">
-      <section className="dashboard-panel space-y-4">
-        <h1 className="text-2xl font-semibold">Verificar certificado</h1>
+      <Card className="px-4 sm:px-6">
+        <CardTitle><h1 className="text-2xl font-semibold">Verificar certificado</h1></CardTitle>
         <p className="text-sm text-muted-foreground">Informe o código impresso no certificado para consultar a revisão registrada.</p>
         <form action="/verificar-certificado" method="get" className="flex flex-wrap items-end gap-3">
-          <label className="grid min-w-48 flex-1 gap-1 text-sm">Código de verificação
-            <input name="codigo" defaultValue={input.slice(0, 64)} maxLength={64} required autoComplete="off" spellCheck={false}
-              className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
-          </label>
+          <Field className="min-w-48 flex-1 gap-2">
+            <FieldLabel htmlFor="certificate-verification-code">Código de verificação</FieldLabel>
+            <Input id="certificate-verification-code" name="codigo" defaultValue={input.slice(0, 64)} maxLength={64} required autoComplete="off" spellCheck={false} />
+          </Field>
           <Button type="submit"><Search aria-hidden="true" /> Verificar</Button>
         </form>
         {params.codigo !== undefined && !record && (
-          <p role="status" className="text-sm">
+          <Alert role="status"><AlertDescription>
             {result?.unavailable ? "O serviço de verificação está indisponível. Tente novamente."
               : "Não foi possível confirmar um certificado com este código."}
-          </p>
+          </AlertDescription></Alert>
         )}
-      </section>
-      {record && <section aria-labelledby="verified-certificate" className="dashboard-panel space-y-3">
-        <h2 id="verified-certificate" className="text-lg font-semibold">{record.certificate_number} · Revisão {record.revision}</h2>
-        <p className={"dashboard-status " + (substituted ? "dashboard-status-warning" : "dashboard-status-success")}>
+      </Card>
+      {record && <Card role="region" aria-labelledby="verified-certificate" className="px-4 sm:px-6">
+        <CardTitle><h2 id="verified-certificate">{record.certificate_number} · Revisão {record.revision}</h2></CardTitle>
+        <Badge variant="outline" className={substituted ? "border-warning/30 bg-warning-soft text-warning" : "border-success/30 bg-success-soft text-success"}>
           {substituted ? "Revisão substituída" : "Revisão atual"}
-        </p>
+        </Badge>
         {substituted && <p className="text-sm">Existe uma revisão mais recente deste certificado.</p>}
         <dl className="space-y-3 text-sm">
           <div><dt className="text-muted-foreground">Data da assinatura</dt><dd>{formatDateLabel(record.signed_on)}</dd></div>
@@ -53,7 +58,7 @@ export default async function VerifyCertificatePage({ searchParams }: Props) {
             <dd><code className="break-all">{record.fingerprint}</code></dd></div>
         </dl>
         <p className="text-xs text-muted-foreground">Compare a impressão digital exibida aqui com a do certificado recebido.</p>
-      </section>}
+      </Card>}
       <div><Button variant="ghost" render={<Link href="/login" />}><ArrowRight aria-hidden="true" /> Entrar no CalibSys</Button></div>
     </main>
   );

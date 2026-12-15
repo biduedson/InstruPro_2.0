@@ -1,5 +1,10 @@
 "use client";
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import type { Dispatch, SetStateAction } from "react";
 import { ClipboardCheck } from "lucide-react";
 import type { ProcedureChoice } from "../_lib/procedure-choice";
@@ -36,59 +41,55 @@ type Props = {
 
 export function CalibrationMetadataFields({ metadata, setMetadata, today, procedureId, procedureChoices, onProcedureChange, referenceId, referenceChoices, onReferenceChange }: Props) {
   return (
-    <section className="dashboard-panel">
-      <div className="dashboard-panel-head">
-        <div>
-          <h2 className="flex items-center gap-2"><ClipboardCheck size={16} className="text-primary" aria-hidden="true" />Dados de execução e rastreabilidade</h2>
-          <p>Campos marcados com * são obrigatórios.</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+    <Card role="region" aria-labelledby="calibration-metadata-heading">
+      <CardHeader>
+        <CardTitle><h2 id="calibration-metadata-heading" className="flex items-center gap-2"><ClipboardCheck size={16} className="text-primary" aria-hidden="true" />Dados de execução e rastreabilidade</h2></CardTitle>
+        <CardDescription>Campos marcados com * são obrigatórios.</CardDescription>
+      </CardHeader>
+      <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <CalibrationReferenceField value={referenceId} choices={referenceChoices} date={metadata.execution_date} onChange={onReferenceChange} />
-        <div className="space-y-1.5">
-          <label htmlFor="calibration-procedure-revision" className="text-xs font-medium text-muted-foreground">Revisão do procedimento</label>
-          <select id="calibration-procedure-revision" value={procedureId} onChange={(event) => onProcedureChange(event.target.value)}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
-            <option value="">Informar procedimento manualmente</option>
+        <Field className="gap-2">
+          <FieldLabel htmlFor="calibration-procedure-revision">Revisão do procedimento</FieldLabel>
+          <NativeSelect id="calibration-procedure-revision" value={procedureId} onChange={(event) => onProcedureChange(event.target.value)}
+            className="w-full">
+            <NativeSelectOption value="">Informar procedimento manualmente</NativeSelectOption>
             {procedureId && !procedureChoices?.some((choice) => choice.id === procedureId) &&
-              <option value={procedureId} disabled>Revisão salva indisponível</option>}
+              <NativeSelectOption value={procedureId} disabled>Revisão salva indisponível</NativeSelectOption>}
             {procedureChoices?.map((choice) => (
-              <option key={choice.id} value={choice.id}>{choice.procedure.code} · rev. {choice.revision} · {choice.title}</option>
+              <NativeSelectOption key={choice.id} value={choice.id}>{choice.procedure.code} · rev. {choice.revision} · {choice.title}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
           {procedureChoices === null && <p className="text-xs text-muted-foreground">Não foi possível carregar as revisões publicadas.</p>}
           {procedureChoices?.length === 0 && <p className="text-xs text-muted-foreground">Nenhuma revisão publicada com plano cobre este instrumento.</p>}
-        </div>
+        </Field>
         {fields.filter((field) =>
           (!procedureId || field.key !== "procedure") &&
           (!referenceId || (field.key !== "standard" && field.key !== "traceability")),
         ).map((field) => (
-          <div className="space-y-1.5" key={field.key}>
-            <label htmlFor={`calibration-${field.key}`} className="text-xs font-medium text-muted-foreground">
+          <Field className="gap-2" key={field.key}>
+            <FieldLabel htmlFor={`calibration-${field.key}`}>
               {field.label}{field.required ? " *" : ""}
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id={`calibration-${field.key}`}
               type={field.type ?? "text"}
               required={field.required}
               max={field.type === "date" ? today : undefined}
               value={metadata[field.key]}
               onChange={(event) => setMetadata((current) => ({ ...current, [field.key]: event.target.value }))}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring"
             />
-          </div>
+          </Field>
         ))}
-        <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
-          <label htmlFor="calibration-observations" className="text-xs font-medium text-muted-foreground">Observações técnicas / ajuste realizado</label>
-          <textarea
+        <Field className="gap-2 sm:col-span-2 lg:col-span-3">
+          <FieldLabel htmlFor="calibration-observations">Observações técnicas / ajuste realizado</FieldLabel>
+          <Textarea
             id="calibration-observations"
             rows={3}
             value={metadata.observations}
             onChange={(event) => setMetadata((current) => ({ ...current, observations: event.target.value }))}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring"
           />
-        </div>
-      </div>
-    </section>
+        </Field>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,3 +1,4 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Instrument } from "@/types/calibration";
@@ -20,21 +21,23 @@ export function CalibrationDraftList({ drafts, instruments, activeId, busy, onOp
   if (drafts.length === 0) return null;
   const tags = new Map(instruments.map(({ id, tag }) => [id, tag]));
   return (
-    <section className="dashboard-panel" aria-labelledby="calibration-drafts-heading">
-      <div className="dashboard-panel-head">
-        <h2 id="calibration-drafts-heading">Rascunhos de execução</h2>
-      </div>
-      <ul className="mt-3 divide-y divide-border">
-        {drafts.map((draft) => (
-          <li className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm" key={draft.id}>
-            <span><strong>{tags.get(draft.instrument_id) ?? "Instrumento"}</strong> · <time dateTime={draft.updated_at}>{updatedAt.format(new Date(draft.updated_at))}</time></span>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => onOpen(draft.id)}>
-              <FolderOpen aria-hidden="true" />
-              {activeId === draft.id ? "Reabrir versão salva" : "Retomar rascunho"}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Card role="region" aria-labelledby="calibration-drafts-heading">
+      <CardHeader>
+        <CardTitle><h2 id="calibration-drafts-heading">Rascunhos de execução</h2></CardTitle>
+      </CardHeader>
+      <CardContent className="pt-0">
+        <ul className="divide-y divide-border">
+          {drafts.map((draft) => (
+            <li className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm" key={draft.id}>
+              <span><strong>{tags.get(draft.instrument_id) ?? "Instrumento"}</strong> · <time dateTime={draft.updated_at}>{updatedAt.format(new Date(draft.updated_at))}</time></span>
+              <Button type="button" variant="outline" disabled={busy} onClick={() => onOpen(draft.id)}>
+                <FolderOpen aria-hidden="true" />
+                {activeId === draft.id ? "Reabrir versão salva" : "Retomar rascunho"}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { formatDateLabel } from "@/types/calibration";
@@ -25,15 +30,16 @@ export default async function ReferenceStandardPage({ params }: Props) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div><h1>{standard.code}</h1><p className="dashboard-subtitle">{standard.description}</p></div>
-        <Link className="dashboard-inline-link" href="/padroes">Voltar aos padrões</Link>
+        <Button variant="outline" render={<Link href="/padroes" />}><ArrowLeft aria-hidden="true" /> Voltar aos padrões</Button>
       </div>
-      <section className="dashboard-panel space-y-4">
-        <h2 className="font-semibold">Dados do padrão</h2>
-        <ReferenceStandardForm standard={standard} />
-      </section>
-      <section className="dashboard-panel space-y-4">
-        <h2 className="font-semibold">Revisões de certificados</h2>
-        {certificates === null && <p role="alert">Não foi possível consultar os certificados.</p>}
+      <Card>
+        <CardHeader><CardTitle><h2 className="font-semibold">Dados do padrão</h2></CardTitle></CardHeader>
+        <CardContent><ReferenceStandardForm standard={standard} /></CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle><h2 className="font-semibold">Revisões de certificados</h2></CardTitle></CardHeader>
+        <CardContent>
+        {certificates === null && <Alert variant="destructive"><AlertDescription>Não foi possível consultar os certificados.</AlertDescription></Alert>}
         {certificates?.length === 0 && <p>Nenhum certificado registrado.</p>}
         {!!certificates?.length && (
           <ul className="space-y-3">
@@ -41,7 +47,7 @@ export default async function ReferenceStandardPage({ params }: Props) {
               <li key={certificate.id} className="space-y-2 rounded-md border border-border p-3 text-sm">
                 <h3 className="font-semibold">{certificate.certificate_number} · Revisão {certificate.revision}</h3>
                 <p>{certificate.issuer} · {formatDateLabel(certificate.issued_on)} a {formatDateLabel(certificate.valid_until)}</p>
-                {!certificate.invalidation && <p>{today < certificate.issued_on ? "Emissão futura" : today > certificate.valid_until ? "Vencido" : "No período de validade"}</p>}
+                {!certificate.invalidation && <Badge variant={today > certificate.valid_until ? "destructive" : "secondary"}>{today < certificate.issued_on ? "Emissão futura" : today > certificate.valid_until ? "Vencido" : "No período de validade"}</Badge>}
                 <p>{certificate.quantity} · {certificate.range_min} a {certificate.range_max} {certificate.unit} · Incerteza: {certificate.uncertainty} {certificate.unit}</p>
                 <p className="whitespace-pre-wrap break-words">Escopo: {certificate.scope}</p>
                 {certificate.results && <p className="whitespace-pre-wrap break-words">Resultados: {certificate.results}</p>}
@@ -59,11 +65,12 @@ export default async function ReferenceStandardPage({ params }: Props) {
             ))}
           </ul>
         )}
-      </section>
-      <section className="dashboard-panel space-y-4">
-        <h2 className="font-semibold">Registrar certificado ou nova revisão</h2>
-        <ReferenceCertificateForm standard={standard} />
-      </section>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle><h2 className="font-semibold">Registrar certificado ou nova revisão</h2></CardTitle></CardHeader>
+        <CardContent><ReferenceCertificateForm standard={standard} /></CardContent>
+      </Card>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { notFound } from "next/navigation";
 import { InstrumentForm } from "../../_components/instrument-form";
 import { getInstrumentOperator } from "../../_lib/instrument-access";
@@ -61,17 +62,15 @@ export default async function EditInstrumentPage({ params }: Props) {
           <p className="dashboard-subtitle">Atualize os dados mestres de {instrument.tag}.</p>
         </div>
       </div>
-      <section className="dashboard-panel">
-        <div className="dashboard-panel-head">
-          <div>
-            <h2>Dados do instrumento</h2>
-            <p>Campos obrigatórios marcados com *.</p>
-          </div>
-        </div>
-        <div className="pt-4">
+      <Card>
+        <CardHeader>
+          <CardTitle><h2 className="font-semibold">Dados do instrumento</h2></CardTitle>
+          <CardDescription>Campos obrigatórios marcados com *.</CardDescription>
+        </CardHeader>
+        <CardContent>
           <InstrumentForm mode="edit" id={instrument.id} workspaceUnitId={instrument.workspace_unit_id ?? undefined} initial={initial} />
-        </div>
-      </section>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Download, QrCode } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPublicSupabaseEnvironment } from "@/lib/env";
 import { generateInstrumentQr } from "../_lib/instrument-qr";
@@ -13,11 +14,11 @@ export async function InstrumentQrCard({ id, tag }: Props) {
   const { url, png } = qr;
 
   return (
-    <section className="dashboard-panel space-y-3" aria-labelledby="instrument-qr-title">
-      <h2 id="instrument-qr-title" className="flex items-center gap-2 font-semibold">
+    <Card aria-labelledby="instrument-qr-title">
+      <CardHeader><CardTitle><h2 id="instrument-qr-title" className="flex items-center gap-2 font-semibold">
         <QrCode aria-hidden="true" size={18} /> QR Code do instrumento
-      </h2>
-      <div className="flex flex-wrap items-center gap-4">
+      </h2></CardTitle></CardHeader>
+      <CardContent className="flex flex-wrap items-center gap-4">
         <Image src={png} unoptimized width={176} height={176} className="rounded-md bg-white"
           alt={"QR Code para abrir a ficha do instrumento " + tag} />
         <div className="min-w-0 space-y-3">
@@ -29,7 +30,7 @@ export async function InstrumentQrCard({ id, tag }: Props) {
             <Download aria-hidden="true" /> Baixar QR Code
           </Button>
         </div>
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 }

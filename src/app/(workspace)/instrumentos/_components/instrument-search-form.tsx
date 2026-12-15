@@ -1,13 +1,13 @@
 "use client";
 
-import { CALIBRATION_VARIABLES } from "@/types/calibration";
-
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CALIBRATION_STATUSES } from "@/types/calibration";
-
+import { CALIBRATION_STATUSES, CALIBRATION_VARIABLES } from "@/types/calibration";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 type Props = {
   initialQuery: string;
@@ -58,44 +58,44 @@ export function InstrumentSearchForm({
   }
 
   return (
-    <section className="dashboard-panel">
-      <div className="dashboard-panel-head">
-        <div><h2>Buscar e filtrar instrumentos</h2></div>
-      </div>
-      <form onSubmit={submitSearch} className="instrument-filter-form pt-4">
-        <div className="instrument-filter-search">
+    <Card>
+      <CardHeader><CardTitle><h2 className="font-semibold">Buscar e filtrar instrumentos</h2></CardTitle></CardHeader>
+      <CardContent>
+        <form onSubmit={submitSearch} className="grid gap-3">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="relative min-w-0">
             <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <input
+            <Input
               id="instrument-search"
               aria-label="Buscar instrumentos"
               placeholder="Buscar por TAG, descrição, fabricante, local ou área..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="w-full min-w-0 rounded-md border border-border bg-background py-2 pr-3 pl-9 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 pr-3 pl-9"
             />
           </div>
           <Button type="submit" variant="outline"><Search aria-hidden="true" /> Buscar</Button>
         </div>
-        <div className="instrument-filter-controls">
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
           <label className="sr-only" htmlFor="instrument-variable">Variável</label>
-          <select id="instrument-variable" value={variable} onChange={(event) => { setVariable(event.target.value); navigate({ q: query.trim(), variable: event.target.value, status, area }); }} className="instrument-filter-select">
-            <option value="Todas">Todas as variáveis</option>
-            {CALIBRATION_VARIABLES.map((item) => <option key={item}>{item}</option>)}
-          </select>
+          <NativeSelect id="instrument-variable" value={variable} onChange={(event) => { setVariable(event.target.value); navigate({ q: query.trim(), variable: event.target.value, status, area }); }} className="w-full [&>select]:h-11">
+            <NativeSelectOption value="Todas">Todas as variáveis</NativeSelectOption>
+            {CALIBRATION_VARIABLES.map((item) => <NativeSelectOption key={item}>{item}</NativeSelectOption>)}
+          </NativeSelect>
           <label className="sr-only" htmlFor="instrument-status">Situação</label>
-          <select id="instrument-status" value={status} onChange={(event) => { setStatus(event.target.value); navigate({ q: query.trim(), variable, status: event.target.value, area }); }} className="instrument-filter-select">
-            <option value="Todas">Todas as situações</option>
-            {CALIBRATION_STATUSES.map((item) => <option key={item}>{item}</option>)}
-          </select>
+          <NativeSelect id="instrument-status" value={status} onChange={(event) => { setStatus(event.target.value); navigate({ q: query.trim(), variable, status: event.target.value, area }); }} className="w-full [&>select]:h-11">
+            <NativeSelectOption value="Todas">Todas as situações</NativeSelectOption>
+            {CALIBRATION_STATUSES.map((item) => <NativeSelectOption key={item}>{item}</NativeSelectOption>)}
+          </NativeSelect>
           <label className="sr-only" htmlFor="instrument-area">Área</label>
-          <select id="instrument-area" value={area} onChange={(event) => { setArea(event.target.value); navigate({ q: query.trim(), variable, status, area: event.target.value }); }} className="instrument-filter-select">
-            <option value="Todas">Todas as áreas</option>
-            {areas.map((item) => <option key={item}>{item}</option>)}
-          </select>
+          <NativeSelect id="instrument-area" value={area} onChange={(event) => { setArea(event.target.value); navigate({ q: query.trim(), variable, status, area: event.target.value }); }} className="w-full [&>select]:h-11">
+            <NativeSelectOption value="Todas">Todas as áreas</NativeSelectOption>
+            {areas.map((item) => <NativeSelectOption key={item}>{item}</NativeSelectOption>)}
+          </NativeSelect>
           <Button type="button" variant="outline" onClick={clearFilters}><X aria-hidden="true" /> Limpar</Button>
         </div>
-      </form>
-    </section>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,3 +1,5 @@
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowLeft, FileCheck2 } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -26,12 +28,12 @@ export default async function WorkOrderPage({ params }: Props) {
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
-        <div><h1>OS {item.number} · {item.title}</h1><p className="dashboard-subtitle">{stateLabels[item.state]}</p></div>
+        <div><h1>OS {item.number} · {item.title}</h1><Badge variant="outline" className="mt-2">{stateLabels[item.state]}</Badge></div>
         <Button variant="outline" render={<Link href={"/ordens-servico?unidade=" + item.workspace_unit_id} />}>
           <ArrowLeft aria-hidden="true" /> Ordens da unidade
         </Button>
       </div>
-      <section className="dashboard-panel space-y-3">
+      <Card className="gap-3 px-4">
         <p className="whitespace-pre-wrap break-words">{item.description}</p>
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div><dt className="text-muted-foreground">Instrumento</dt><dd>
@@ -45,7 +47,7 @@ export default async function WorkOrderPage({ params }: Props) {
         {item.calibration_id && <Button variant="outline" render={<Link href={certificates + item.calibration_id} />}>
           <FileCheck2 aria-hidden="true" /> Certificado vinculado
         </Button>}
-      </section>
+      </Card>
       <WorkOrderWorkflow key={item.version} item={item} actorId={records.actorId}
         canEdit={scope?.canEdit ?? false} canManage={scope?.canManage ?? false} />
       <WorkOrderRecords id={id} unitId={item.workspace_unit_id} records={records} canAttach={canAttach} />

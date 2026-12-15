@@ -1,3 +1,6 @@
+import { ChevronDown } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { formatDateLabel } from "@/types/calibration";
 import { recordReferenceImpact } from "../_actions/reference-standard-actions";
@@ -44,17 +47,22 @@ export function ReferenceImpactReview({ calibration, standardId, certificateId, 
         </ol>
       )}
       {!closed && (
-        <details>
-          <summary className="cursor-pointer font-medium">Registrar tratativa</summary>
-          <RecordForm idPrefix={`impact-${calibration.id}`} submitLabel="Salvar tratativa"
-            action={recordReferenceImpact.bind(null, standardId, certificateId, calibration.id)}
-            fields={[
-              { name: "outcome", label: "Decisão da revisão", options: canConclude ? REFERENCE_IMPACT_OUTCOMES : [REFERENCE_IMPACT_OUTCOMES[0]] },
-              { name: "responsible", label: "Responsável pela análise", value: current?.responsible, maxLength: 120 },
-              { name: "notes", label: "Tratativa e justificativa", type: "textarea", maxLength: 2000 },
-              { name: "evidenceUrl", label: "Link HTTPS da evidência", type: "url", optional: true, maxLength: 2048 },
-            ]} />
-        </details>
+        <Collapsible>
+          <CollapsibleTrigger render={<Button type="button" variant="ghost" className="group h-auto min-h-8 w-full justify-start whitespace-normal text-left" />}>
+            <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+            Registrar tratativa
+          </CollapsibleTrigger>
+          <CollapsibleContent keepMounted className="mt-2 space-y-3">
+            <RecordForm idPrefix={`impact-${calibration.id}`} submitLabel="Salvar tratativa"
+              action={recordReferenceImpact.bind(null, standardId, certificateId, calibration.id)}
+              fields={[
+                { name: "outcome", label: "Decisão da revisão", options: canConclude ? REFERENCE_IMPACT_OUTCOMES : [REFERENCE_IMPACT_OUTCOMES[0]] },
+                { name: "responsible", label: "Responsável pela análise", value: current?.responsible, maxLength: 120 },
+                { name: "notes", label: "Tratativa e justificativa", type: "textarea", maxLength: 2000 },
+                { name: "evidenceUrl", label: "Link HTTPS da evidência", type: "url", optional: true, maxLength: 2048 },
+              ]} />
+          </CollapsibleContent>
+        </Collapsible>
       )}
     </li>
   );

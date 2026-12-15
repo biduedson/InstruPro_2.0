@@ -1,3 +1,5 @@
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
 import type { InventoryOutcome } from "../_lib/inventory-receipt";
 
@@ -13,32 +15,26 @@ const OUTCOME_LABELS: Record<InventoryOutcome["status"], string> = {
 export function InventoryReceipt({ id, outcomes, historic = false }: Props) {
   const imported = outcomes.filter((row) => row.status === "imported").length;
   return (
-    <section className="dashboard-table-section" aria-labelledby="inventory-receipt-label">
-      <div className="dashboard-panel-head">
-        <div>
-          <h2 id="inventory-receipt-label">Resultado do lote</h2>
-          <p role="status">{imported} cadastradas · {outcomes.length - imported} não cadastradas</p>
+    <Card aria-labelledby="inventory-receipt-label" className="min-w-0">
+      <CardHeader>
+        <CardTitle><h2 id="inventory-receipt-label" className="font-semibold">Resultado do lote</h2></CardTitle>
+        <CardDescription role="status">{imported} cadastradas · {outcomes.length - imported} não cadastradas</CardDescription>
           {!historic && <Link href={"/instrumentos/importar?lote=" + id} className="dashboard-inline-link">Abrir comprovante do lote</Link>}
-        </div>
-      </div>
-      <div className="dashboard-table-frame">
-        <div className="dashboard-table-scroll">
-          <table className="dashboard-table">
-            <thead>
-              <tr><th scope="col">Linha</th><th scope="col">Tag</th><th scope="col">Resultado</th></tr>
-            </thead>
-            <tbody>
+      </CardHeader>
+      <Table className="min-w-[30rem]">
+            <TableHeader className="bg-muted/60">
+              <TableRow><TableHead scope="col">Linha</TableHead><TableHead scope="col">Tag</TableHead><TableHead scope="col">Resultado</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
               {outcomes.map((row) => (
-                <tr key={row.line}>
-                  <td>{row.line}</td>
-                  <td>{row.tag || "—"}</td>
-                  <td>{OUTCOME_LABELS[row.status]}</td>
-                </tr>
+                <TableRow key={row.line}>
+                  <TableCell>{row.line}</TableCell>
+                  <TableCell>{row.tag || "—"}</TableCell>
+                  <TableCell>{OUTCOME_LABELS[row.status]}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+            </TableBody>
+      </Table>
+    </Card>
   );
 }

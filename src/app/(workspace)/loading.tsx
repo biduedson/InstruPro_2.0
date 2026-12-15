@@ -1,15 +1,17 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 export default function WorkspaceLoading() {
   return (
-    <div className="dashboard-page" aria-busy="true" aria-live="polite">
-      <div className="dashboard-stats">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <article className="dashboard-stat-card" key={index}>
-            <div className="dashboard-stat-label">Carregando</div>
-            <p className="dashboard-stat-value">--</p>
-            <p className="dashboard-stat-foot">Aguarde...</p>
-          </article>
-        ))}
-      </div>
+    <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4" aria-busy="true" aria-live="polite">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <Card key={index}>
+          <CardHeader><CardTitle>Carregando</CardTitle></CardHeader>
+          <CardContent>
+            <p className="font-mono text-3xl font-semibold">--</p>
+            <CardDescription>Aguarde...</CardDescription>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

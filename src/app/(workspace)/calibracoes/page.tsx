@@ -52,9 +52,9 @@ export default async function CalibracoesPage({ searchParams }: Props) {
   };
 
   return (
-    <>
+    <div className="dashboard-page">
       {!!scopes?.length && (
-        <nav aria-label="Escopo das calibrações" className="mb-4 flex flex-wrap gap-2">
+        <nav aria-label="Escopo das calibrações" className="flex flex-wrap gap-2">
           <Button variant={scope ? "outline" : "secondary"} render={<Link href="/calibracoes" aria-current={scope ? undefined : "page"} />}>
             <UserRound aria-hidden="true" /> Calibrações pessoais
           </Button>
@@ -85,6 +85,6 @@ export default async function CalibracoesPage({ searchParams }: Props) {
         calibrationReport={calibrationReport}
         exportContext={exportContext}
       />
-    </>
+    </div>
   );
 }

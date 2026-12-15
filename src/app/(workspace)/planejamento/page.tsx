@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -105,7 +106,7 @@ export default async function PlanejamentoPage({ searchParams }: Props) {
       </nav>
       <PlanningFilters key={planningHref(params, unitId)} params={params} areas={areas} unitId={unitId}
         resetHref={planningHref(parsePlanningParams({ visao: params.visao, mes: params.mes }, today), unitId)} />
-      {errorMessage ? <div className="dashboard-empty" role="alert">{errorMessage}</div>
+      {errorMessage ? <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>
         : calendar ? <PlanningCalendarView calendar={calendar} month={params.mes} today={today}
           previousHref={previous ? planningHref({ ...params, mes: previous }, unitId) : null}
           nextHref={next ? planningHref({ ...params, mes: next }, unitId) : null}

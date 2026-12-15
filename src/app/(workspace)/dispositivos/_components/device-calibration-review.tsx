@@ -1,5 +1,10 @@
 "use client";
 
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 import { Check, ClipboardCheck, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -19,7 +24,6 @@ type Props = {
   reviews: DeviceReview[] | null;
 };
 
-const fieldClass = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring";
 
 export function DeviceCalibrationReview({ reading, drafts, reviews }: Props) {
   const router = useRouter();
@@ -53,34 +57,33 @@ export function DeviceCalibrationReview({ reading, drafts, reviews }: Props) {
   }
 
   return (
-    <section className="dashboard-panel space-y-4" aria-labelledby="device-review-heading">
-      <div className="dashboard-panel-head">
+    <Card role="region" className="px-4" aria-labelledby="device-review-heading">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="device-review-heading">Revisão para calibração</h2>
-          <p>Use leituras sintéticas em rascunhos de homologação.</p>
+          <CardTitle><h2 id="device-review-heading">Revisão para calibração</h2></CardTitle>
+          <CardDescription className="mt-1">Use leituras sintéticas em rascunhos de homologação.</CardDescription>
         </div>
-        <Link className="dashboard-inline-link" href="/calibracoes">Abrir calibrações</Link>
+        <Button variant="outline" render={<Link href="/calibracoes" />}>Abrir calibrações</Button>
       </div>
-      {drafts === null && <p className="text-sm text-danger" role="alert">Não foi possível consultar os rascunhos.</p>}
+      {drafts === null && <Alert variant="destructive"><AlertDescription>Não foi possível consultar os rascunhos.</AlertDescription></Alert>}
       {drafts?.length === 0 && <p className="text-sm text-muted-foreground">Salve um rascunho em Calibrações para revisar uma leitura aqui.</p>}
       {!!drafts?.length && (
         <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1 space-y-1">
-            <label className="block text-sm font-medium" htmlFor="device-review-draft">Rascunho de destino</label>
-            <select id="device-review-draft" className={fieldClass} value={target} disabled={busy}
+          <Field className="min-w-0 flex-1 gap-2">
+            <FieldLabel htmlFor="device-review-draft">Rascunho de destino</FieldLabel>
+            <NativeSelect id="device-review-draft" className="w-full" value={target} disabled={busy}
               onChange={(event) => { setDraftId(event.target.value); setActive(null); setReason(""); setMessage(null); }}>
-              <option value="">Selecione um rascunho</option>
-              {drafts.map(({ id, tag, updatedAt }) => <option key={id} value={id}>{tag} · {formatDeviceTime(updatedAt)}</option>)}
-            </select>
-          </div>
+              <NativeSelectOption value="">Selecione um rascunho</NativeSelectOption>
+              {drafts.map(({ id, tag, updatedAt }) => <NativeSelectOption key={id} value={id}>{tag} · {formatDeviceTime(updatedAt)}</NativeSelectOption>)}
+            </NativeSelect>
+          </Field>
           <Button type="button" variant="outline" disabled={!reading || !target || busy}
             onClick={() => reading && run(() => stageDeviceReading(target, reading))}><ClipboardCheck aria-hidden="true" /> Revisar última leitura</Button>
         </div>
       )}
-      {message && <p role={message.kind === "error" ? "alert" : "status"}
-        className={message.kind === "error" ? "text-sm text-danger" : "text-sm text-muted-foreground"}>{message.text}</p>}
+      {message && <Alert role={message.kind === "error" ? "alert" : "status"} variant={message.kind === "error" ? "destructive" : "default"}><AlertDescription>{message.text}</AlertDescription></Alert>}
       {active && (
-        <div className="space-y-3 rounded-md border border-border p-3 text-sm">
+        <Card size="sm" className="px-3 ring-border">
           <p><strong>Captura em revisão</strong> · {active.device_id} · {formatDeviceMeasurement(active.reading.normalized)}</p>
           <p><strong>Rascunho vinculado</strong> · {reviewDraft ? <>{reviewDraft.tag} · {formatDeviceTime(reviewDraft.updatedAt)}</> : active.execution_id}</p>
           {point && <p><strong>Ponto sugerido</strong> · {formatDeviceMeasurement({ value: point.reference, unit: active.reading.normalized?.unit ?? "" })}
@@ -92,11 +95,11 @@ export function DeviceCalibrationReview({ reading, drafts, reviews }: Props) {
                 <Check aria-hidden="true" /> Usar esta leitura
               </Button>
               <div className="flex flex-wrap items-end gap-2">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <label htmlFor="device-reject-reason" className="block text-sm font-medium">Motivo da rejeição</label>
-                  <input id="device-reject-reason" value={reason} onChange={(event) => setReason(event.target.value)}
-                    maxLength={500} disabled={busy} className={fieldClass} />
-                </div>
+                <Field className="min-w-0 flex-1 gap-2">
+                  <FieldLabel htmlFor="device-reject-reason">Motivo da rejeição</FieldLabel>
+                  <Input id="device-reject-reason" value={reason} onChange={(event) => setReason(event.target.value)}
+                    maxLength={500} disabled={busy} className="w-full" />
+                </Field>
                 <Button type="button" variant="outline" disabled={busy || !reason.trim()}
                   onClick={() => run(() => decideDeviceReading({ action: "reject", id: active.id, reason }))}><X aria-hidden="true" /> Rejeitar leitura</Button>
               </div>
@@ -104,9 +107,9 @@ export function DeviceCalibrationReview({ reading, drafts, reviews }: Props) {
           ) : active.status === "confirmed" ? (
             <p className="text-success" role="status">Leitura confirmada no rascunho.</p>
           ) : <p role="status">{active.status === "rejected" ? "Leitura rejeitada. " : "Leitura bloqueada. "}{formatReviewReason(active)}</p>}
-        </div>
+        </Card>
       )}
       <DeviceReviewHistory reviews={reviews} busy={busy} onOpen={(review) => { setDraftId(review.execution_id); setActive(review); setReason(""); setMessage(null); }} />
-    </section>
+    </Card>
   );
 }

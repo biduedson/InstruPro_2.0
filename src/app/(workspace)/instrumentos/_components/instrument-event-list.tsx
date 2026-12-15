@@ -1,4 +1,6 @@
 import type { InstrumentEvent } from "../_lib/instrument-events";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MaintenanceForm } from "./maintenance-form";
 
 const titles: Record<InstrumentEvent["kind"], string> = {
@@ -37,10 +39,11 @@ type Props = { instrumentId: string; events: InstrumentEvent[] | null; canEdit: 
 
 export function InstrumentEventList({ instrumentId, events, canEdit }: Props) {
   return (
-    <section className="dashboard-panel space-y-4" aria-labelledby="instrument-event-heading">
-      <h2 id="instrument-event-heading" className="font-semibold">Histórico do instrumento</h2>
+    <Card aria-labelledby="instrument-event-heading">
+      <CardHeader><CardTitle><h2 id="instrument-event-heading" className="font-semibold">Histórico do instrumento</h2></CardTitle></CardHeader>
+      <CardContent className="space-y-4">
       {canEdit && <MaintenanceForm instrumentId={instrumentId} />}
-      {events === null && <p role="alert">Não foi possível carregar o histórico.</p>}
+      {events === null && <Alert variant="destructive"><AlertDescription>Não foi possível carregar o histórico.</AlertDescription></Alert>}
       {events?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum evento registrado.</p>}
       {!!events?.length && (
         <ol className="space-y-3">
@@ -67,6 +70,7 @@ export function InstrumentEventList({ instrumentId, events, canEdit }: Props) {
           ))}
         </ol>
       )}
-    </section>
+      </CardContent>
+    </Card>
   );
 }

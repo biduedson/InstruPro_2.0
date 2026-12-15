@@ -1,5 +1,9 @@
 "use client";
 
+import { Card, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { FieldLabel } from "@/components/ui/field";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CloudUpload, HardDrive, Lock, LockOpen, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -113,15 +117,15 @@ export function CalibrationOfflinePanel({
   }
 
   return (
-    <section className="dashboard-panel space-y-3" aria-labelledby="offline-drafts-heading">
-      <h2 id="offline-drafts-heading" className="font-semibold">Rascunhos offline</h2>
+    <Card role="region" className="gap-3 px-4" aria-labelledby="offline-drafts-heading">
+      <CardTitle><h2 id="offline-drafts-heading">Rascunhos offline</h2></CardTitle>
       <p className="text-sm text-muted-foreground">{online ? "Conexão disponível. Sincronize as cópias pendentes." : "Sem conexão. Mantenha esta tela aberta para trabalhar."}</p>
       {!allowed ? <p className="text-sm text-muted-foreground">Sua conta está sem permissão de edição neste inventário. Você pode limpar os dados locais.</p> : !key ? (
         <form onSubmit={unlock} className="space-y-2">
           <p className="text-sm text-muted-foreground">Use em dispositivo particular. Crie ou informe a mesma frase secreta para abrir a fila deste inventário. Use pelo menos 16 caracteres e uma frase diferente da senha de login.</p>
-          <label className="block text-sm" htmlFor="offline-secret">Frase secreta do navegador</label>
+          <FieldLabel htmlFor="offline-secret">Frase secreta do navegador</FieldLabel>
           <div className="flex flex-wrap gap-2">
-            <input id="offline-secret" name="secret" type="password" minLength={16} maxLength={256} required autoComplete="new-password" className="h-10 w-full max-w-sm rounded-md border bg-background px-3 text-sm focus-visible:outline-primary" />
+            <Input id="offline-secret" name="secret" type="password" minLength={16} maxLength={256} required autoComplete="new-password" className="max-w-sm" />
             <Button type="submit" variant="outline" disabled={busy}><LockOpen aria-hidden="true" /> Desbloquear fila</Button>
           </div>
         </form>
@@ -137,7 +141,7 @@ export function CalibrationOfflinePanel({
               const issue = issues[entry.draft.operationId];
               return <li key={entry.key} className="space-y-2 rounded-md border p-3">
                 <p className="text-sm font-medium">{labelInstrument(entry.draft.payload.instrument_id)} · {new Date(entry.draft.queuedAt).toLocaleString("pt-BR")}</p>
-                {issue && <p role="alert" className="text-sm text-danger">{issue.message}</p>}
+                {issue && <Alert variant="destructive"><AlertDescription>{issue.message}</AlertDescription></Alert>}
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" size="sm" disabled={busy || !online} onClick={() => sync(entry)}><CloudUpload aria-hidden="true" /> Sincronizar</Button>
                   <Button type="button" size="sm" variant="outline" disabled={busy || issue?.access} onClick={() => {
@@ -165,6 +169,6 @@ export function CalibrationOfflinePanel({
         }, "Não foi possível limpar o armazenamento offline.");
       }}><Trash2 aria-hidden="true" /> Limpar dados offline deste inventário</Button>
       {message && <p className="text-sm" role="status">{message}</p>}
-    </section>
+    </Card>
   );
 }

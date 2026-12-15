@@ -1,3 +1,8 @@
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+
 type Field<Key extends string> = { key: Key; label: string; required: boolean };
 type Mapping<Key extends string> = Partial<Record<Key, number>>;
 
@@ -16,16 +21,16 @@ export function ImportColumnMapping<Key extends string>({ fields, headers, mappi
     return columns.map(({ key, label, required }) => (
       <label key={key} className="space-y-1 text-sm font-medium">
         <span className="block">{label}{required ? " *" : ""}</span>
-        <select value={mapping[key] ?? ""} className="w-full rounded-md border border-border bg-background px-2 py-2 text-sm"
+        <NativeSelect value={mapping[key] ?? ""} className="w-full [&>select]:h-10"
           onChange={(event) => {
             const next = { ...mapping };
             if (event.target.value === "") delete next[key];
             else next[key] = Number(event.target.value);
             onChange(next);
           }}>
-          <option value="">{required ? "Selecione a coluna" : "Ignorar campo"}</option>
-          {headers.map((header, index) => <option key={index} value={index}>{index + 1} · {header || "Sem título"}</option>)}
-        </select>
+          <NativeSelectOption value="">{required ? "Selecione a coluna" : "Ignorar campo"}</NativeSelectOption>
+          {headers.map((header, index) => <NativeSelectOption key={index} value={index}>{index + 1} · {header || "Sem título"}</NativeSelectOption>)}
+        </NativeSelect>
       </label>
     ));
   }
@@ -34,10 +39,17 @@ export function ImportColumnMapping<Key extends string>({ fields, headers, mappi
   return (
     <>
       <div className={grid}>{renderFields(required)}</div>
-      {optional.length > 0 && <details className="rounded-md border border-border p-3">
-        <summary className="cursor-pointer text-sm font-medium">Campos opcionais</summary>
-        <div className={"mt-3 " + grid}>{renderFields(optional)}</div>
-      </details>}
+      {optional.length > 0 && (
+        <Collapsible className="rounded-md border border-border p-3">
+          <CollapsibleTrigger render={<Button type="button" variant="ghost" className="group w-full justify-start" />}>
+            <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+            Campos opcionais
+          </CollapsibleTrigger>
+          <CollapsibleContent keepMounted className={"mt-3 " + grid}>
+            {renderFields(optional)}
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </>
   );
 }
