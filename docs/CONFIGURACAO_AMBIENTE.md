@@ -46,6 +46,14 @@ docker compose --env-file .env.production -f compose.prod.yaml up -d --wait --no
 
 O migrador espera o Auth preparar o esquema. O restante da pilha só inicia após o término das migrations. Configure SMTP no Auth para confirmação de cadastro e recuperação. O Resend do worker é independente. Valide login, ações autenticadas e entrega de e-mail antes de liberar o domínio ao público.
 
+## CI do InstruPro
+
+PRs e atualizações de `develop` e `main` executam a validação da aplicação, as migrations em banco descartável e o teste do agente Windows. O check `CI obrigatorio` agrega os três resultados. No GitHub, configure esse check como obrigatório nas duas branches para que um PR com falha fique bloqueado.
+
+O job de publicação roda após um push em `main` com CI aprovado e `PUBLISH_PRODUCTION_IMAGES=true` nas variáveis do repositório. Configure ali também `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O workflow usa o token temporário do GitHub Actions para publicar no GHCR.
+
+O prefixo de imagem é `ghcr.io/<proprietário>/<repositório>` em minúsculas. As três imagens recebem a tag completa do commit. Preencha essa tag em `INSTRUPRO_IMAGE_TAG` na VPS. Os segredos de banco, Auth e e-mail ficam no ambiente da VPS. O job atual termina no registro de imagens. [Registro de contêineres do GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+
 ## Alertas de calibração
 
 O serviço `calibration-alert-worker` do Compose gera os avisos uma vez por minuto. Sem parâmetros de e-mail, o serviço continua preenchendo a caixa do CalibSys. Para ativar e-mail, preencha as duas variáveis abaixo no `.env`, recrie o serviço e habilite o canal para a unidade em **Alertas**.
