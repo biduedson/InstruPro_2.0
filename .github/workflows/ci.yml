@@ -209,12 +209,15 @@ jobs:
           done
           docker logout ghcr.io
 
+  # Confere a conexão com a Hostinger usando o comando SSH check.
   ssh_producao:
     name: Testar SSH da Hostinger
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Aguarda o CI passar no commit que entrou na main.
     needs: ci_obrigatorio
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # O ambiente production fornece o segredo SSH e as variáveis da VPS.
     environment: production
 
     steps:
@@ -224,6 +227,7 @@ jobs:
           VPS_USER: ${{ vars.VPS_USER }}
           VPS_SSH_KNOWN_HOSTS: ${{ vars.VPS_SSH_KNOWN_HOSTS }}
           VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+        # Usa arquivos temporários e confere a identidade do servidor antes do teste.
         run: |
           ssh_dir="$(mktemp -d)"
           trap 'rm -rf "$ssh_dir"' EXIT
