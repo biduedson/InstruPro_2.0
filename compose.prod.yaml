@@ -1,6 +1,9 @@
+# Produção. Use com o .env.production da VPS e com as imagens publicadas no GHCR.
+# A tag do commit identifica a versão do app, do migrador e do worker.
 name: instrupro-prod
 
 services:
+  # PostgreSQL persistente de produção. Somente serviços da rede Docker o acessam.
   db:
     image: supabase/postgres:17.6.1.136
     restart: unless-stopped
@@ -17,6 +20,7 @@ services:
       start_period: 30s
     networks: [backend]
 
+  # Etapa única que configura as senhas dos papéis do Auth e do PostgREST.
   auth-db-init:
     image: supabase/postgres:17.6.1.136
     restart: "no"
@@ -32,6 +36,7 @@ services:
     entrypoint: ["sh", "/configure-auth-db.sh"]
     networks: [backend]
 
+  # GoTrue cuida de login, usuários e tokens. O SMTP entrega as mensagens do Auth.
   auth:
     image: supabase/gotrue:v2.199.0
     restart: unless-stopped
@@ -73,6 +78,7 @@ services:
       retries: 20
     networks: [backend]
 
+  # A imagem do migrador aplica as migrations do Prisma depois que o Auth responde.
   migrate:
     image: ${INSTRUPRO_IMAGE_PREFIX:?Configure INSTRUPRO_IMAGE_PREFIX}-migrator:${INSTRUPRO_IMAGE_TAG:?Configure INSTRUPRO_IMAGE_TAG}
     restart: "no"
@@ -83,6 +89,7 @@ services:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}@db:5432/postgres?schema=public
     networks: [backend]
 
+  # Expõe as tabelas pela API REST depois que as migrations terminam com sucesso.
   rest:
     image: postgrest/postgrest:v14.18
     restart: unless-stopped
@@ -97,6 +104,7 @@ services:
       PGRST_JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET}
     networks: [backend]
 
+  # Encaminha Auth e REST dentro do Docker. O Next.js acessa o Supabase por ele.
   kong:
     image: kong:2.8.1
     restart: unless-stopped
@@ -119,6 +127,7 @@ services:
       retries: 10
     networks: [backend]
 
+  # Next.js pronto para rodar. A verificação em /login libera a subida do proxy.
   app:
     image: ${INSTRUPRO_IMAGE_PREFIX:?Configure INSTRUPRO_IMAGE_PREFIX}-app:${INSTRUPRO_IMAGE_TAG:?Configure INSTRUPRO_IMAGE_TAG}
     restart: unless-stopped
@@ -137,6 +146,7 @@ services:
       retries: 10
     networks: [backend]
 
+  # Processa alertas de calibração em segundo plano. O e-mail de alertas usa Resend.
   calibration-alert-worker:
     image: ${INSTRUPRO_IMAGE_PREFIX:?Configure INSTRUPRO_IMAGE_PREFIX}-alert-worker:${INSTRUPRO_IMAGE_TAG:?Configure INSTRUPRO_IMAGE_TAG}
     restart: unless-stopped
@@ -151,6 +161,7 @@ services:
       ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
     networks: [backend]
 
+  # Entrada pública. O Caddy termina o HTTPS e encaminha o tráfego para o app ou Kong.
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -159,6 +170,7 @@ services:
         condition: service_healthy
     environment:
       CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-${NEXT_PUBLIC_SITE_URL:?Configure NEXT_PUBLIC_SITE_URL}}
+    # HTTP e HTTPS são as únicas portas publicadas no host por este Compose.
     ports:
       - "${WEB_BIND_IP:-0.0.0.0}:${WEB_HTTP_PORT:-80}:80"
       - "${WEB_BIND_IP:-0.0.0.0}:${WEB_HTTPS_PORT:-443}:443"
@@ -169,9 +181,11 @@ services:
     networks: [backend]
 
 volumes:
+  # Volumes próprios da produção para os dados do banco e o estado do Caddy.
   db_data:
   caddy_data:
   caddy_config:
 
 networks:
+  # Rede compartilhada para comunicação entre os serviços pelo nome no Docker.
   backend:

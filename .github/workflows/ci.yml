@@ -1,11 +1,15 @@
 name: CI do InstruPro
 
 on:
+  # Dispara a verificação dos PRs destinados à develop e à main.
   pull_request:
     branches: [develop, main]
+  # Também verifica o commit que entrou na branch após o merge.
+  # O bloqueio de push direto é configurado nas proteções do repositório.
   push:
     branches: [develop, main]
 
+# Os jobs de validação só precisam de leitura do código.
 permissions:
   contents: read
 
@@ -14,6 +18,7 @@ defaults:
     shell: bash
 
 jobs:
+  # Verifica a aplicação em Linux, com Node 24 e configuração descartável.
   qualidade:
     name: Aplicação e testes Node
     runs-on: ubuntu-latest
@@ -28,16 +33,20 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      # Instala as versões exatas do package-lock.json.
       - run: npm ci
       - name: Preparar configuração descartável
         run: node scripts/prepare-docker-env.mjs
+      # Gera o cliente Prisma e os tipos de rotas antes da checagem do TypeScript.
       - run: npm run db:generate
       - run: npm run lint
       - run: npx --no-install next typegen
       - run: npx --no-install tsc --noEmit --incremental false
+      # Executa a suíte automatizada e confirma que o Next.js compila para produção.
       - run: node --test "scripts/*.test.mjs"
       - run: npm run build
 
+  # O agente local usa PowerShell. O teste de instalação e reversão roda no Windows.
   agente_windows:
     name: Agente Windows
     runs-on: windows-latest
@@ -52,10 +61,12 @@ jobs:
           package-manager-cache: false
       - name: Testar ciclo de atualização e reversão
         shell: powershell
+        # A política vale apenas para este processo do runner.
         run: |
           Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
           node --test scripts/device-agent-release.test.mjs
 
+  # Confere o Compose de produção e testa as migrations em um PostgreSQL novo no runner.
   banco:
     name: Migrations e Docker Compose
     runs-on: ubuntu-latest
@@ -79,6 +90,7 @@ jobs:
           AUTH_DB_PASSWORD: auth-db-fixture
           POSTGREST_DB_PASSWORD: rest-db-fixture
         run: docker compose --env-file .env -f compose.prod.yaml config --quiet
+      # Aguarda o migrador e compara o total gravado no banco com os arquivos do Git.
       - name: Aplicar migrations em banco vazio
         run: |
           docker compose up -d --build migrate
@@ -97,10 +109,12 @@ jobs:
       - name: Mostrar estado dos serviços em caso de falha
         if: failure()
         run: docker compose ps --all
+      # Remove o volume de teste mesmo se alguma verificação falhar.
       - name: Remover o banco descartável
         if: always()
         run: docker compose down --volumes
 
+  # Este é o check a exigir nas proteções. Ele falha se algum dos três jobs falhar.
   ci_obrigatorio:
     name: CI obrigatorio
     runs-on: ubuntu-latest
@@ -118,6 +132,8 @@ jobs:
           test "$AGENTE_WINDOWS" = success
           test "$BANCO" = success
 
+  # Publica somente após o CI passar na main e a publicação ser habilitada no GitHub.
+  # GHCR é o registro de imagens. A atualização da VPS será configurada em outra etapa.
   publicar:
     name: Publicar imagens no GHCR
     runs-on: ubuntu-latest
@@ -135,6 +151,7 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
+      # O build do app incorpora as URLs e a chave pública do Supabase.
       - name: Validar os valores públicos de produção
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
@@ -159,6 +176,7 @@ jobs:
             process.exit(1);
           }
           NODE
+      # As três imagens recebem a mesma tag com o hash do commit.
       - name: Construir imagens do commit
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
@@ -179,6 +197,7 @@ jobs:
           docker build --target alert-worker \
             --label "org.opencontainers.image.source=$source" \
             --tag "$prefix-alert-worker:$GITHUB_SHA" .
+      # Usa o token temporário do Actions para publicar no registro.
       - name: Enviar as três imagens
         env:
           GHCR_TOKEN: ${{ github.token }}
