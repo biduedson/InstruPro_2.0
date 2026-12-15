@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Building2, Upload, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -113,9 +114,7 @@ export default async function InstrumentosPage({ searchParams }: Props) {
       />
 
       {errorMessage ? (
-        <div className="dashboard-empty" role="alert">
-          {errorMessage}
-        </div>
+        <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>
       ) : (
         <InstrumentList today={today} instruments={filteredInstruments} totalCount={instruments.length}
           canEdit={canEdit} workspaceUnitId={scope?.id} />

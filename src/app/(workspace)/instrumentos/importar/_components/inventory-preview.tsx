@@ -1,3 +1,6 @@
+import { ChevronDown } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -29,20 +32,25 @@ export function InventoryPreview({ rows }: Props) {
                       {row.status === "invalid"
                         ? <ul className="list-disc space-y-1 pl-4 text-danger">{row.errors.map((issue, index) => <li key={index}>{issue}</li>)}</ul>
                         : <Badge variant="secondary" className="bg-success-soft text-success">Válida</Badge>}
-                      <details className="mt-2">
-                        <summary className="cursor-pointer">Ver dados da linha {row.line}</summary>
-                        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
-                          {FIELD_KEYS.filter((key) => data[key] != null && data[key] !== "").map((key) => {
-                            const value = data[key];
-                            return (
-                              <div key={key}>
-                                <dt className="text-muted-foreground">{INVENTORY_FIELDS[key].label}</dt>
-                                <dd className="whitespace-pre-wrap break-words">{value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : String(value)}</dd>
-                              </div>
-                            );
-                          })}
-                        </dl>
-                      </details>
+                      <Collapsible className="mt-2">
+                        <CollapsibleTrigger render={<Button type="button" variant="ghost" className="group h-auto min-h-8 w-full justify-start whitespace-normal text-left" />}>
+                          <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+                          Ver dados da linha {row.line}
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="mt-2 space-y-3">
+                          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+                            {FIELD_KEYS.filter((key) => data[key] != null && data[key] !== "").map((key) => {
+                              const value = data[key];
+                              return (
+                                <div key={key}>
+                                  <dt className="text-muted-foreground">{INVENTORY_FIELDS[key].label}</dt>
+                                  <dd className="whitespace-pre-wrap break-words">{value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : String(value)}</dd>
+                                </div>
+                              );
+                            })}
+                          </dl>
+                        </CollapsibleContent>
+                      </Collapsible>
                     </TableCell>
                   </TableRow>
                 );

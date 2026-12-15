@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { z } from "zod";
@@ -45,7 +46,7 @@ export default async function ImportInstrumentsPage({ searchParams }: Props) {
         </div>
         {id.success && receipt.success
           ? <InventoryReceipt id={id.data} outcomes={receipt.data} historic />
-          : <p role="alert" className="dashboard-empty">Comprovante indisponível.</p>}
+          : <Alert variant="destructive"><AlertDescription>Comprovante indisponível.</AlertDescription></Alert>}
       </div>
     );
   }
@@ -61,7 +62,7 @@ export default async function ImportInstrumentsPage({ searchParams }: Props) {
       </div>
       {tags
         ? <InventoryImport existingTags={tags} />
-        : <p role="alert" className="dashboard-empty">Não foi possível consultar as tags cadastradas. Recarregue a página para tentar novamente.</p>}
+        : <Alert variant="destructive"><AlertDescription>Não foi possível consultar as tags cadastradas. Recarregue a página para tentar novamente.</AlertDescription></Alert>}
     </div>
   );
 }

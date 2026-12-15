@@ -1,3 +1,6 @@
+import { ChevronDown } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ReferenceImpactReview } from "./reference-impact-review";
@@ -37,12 +40,17 @@ export function ReferenceCertificateReview({ certificate, standardId, isAdminist
   }
   if (!isAdministrator) return null;
   return (
-    <Card size="sm" className="mt-3"><CardContent><details>
-      <summary className="cursor-pointer font-medium">Invalidar revisão</summary>
-      <p className="my-2 text-muted-foreground">Bloqueia novas utilizações e lista as calibrações já vinculadas.</p>
-      <RecordForm idPrefix={`invalidate-${certificate.id}`} submitLabel="Confirmar invalidação"
-        fields={[{ name: "reason", label: "Motivo da invalidação", type: "textarea", maxLength: 1000 }]}
-        action={invalidateReferenceCertificate.bind(null, standardId, certificate.id)} />
-    </details></CardContent></Card>
+    <Card size="sm" className="mt-3"><CardContent><Collapsible>
+      <CollapsibleTrigger render={<Button type="button" variant="ghost" className="group h-auto min-h-8 w-full justify-start whitespace-normal text-left" />}>
+        <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+        Invalidar revisão
+      </CollapsibleTrigger>
+      <CollapsibleContent keepMounted className="mt-2 space-y-3">
+        <p className="my-2 text-muted-foreground">Bloqueia novas utilizações e lista as calibrações já vinculadas.</p>
+        <RecordForm idPrefix={`invalidate-${certificate.id}`} submitLabel="Confirmar invalidação"
+          fields={[{ name: "reason", label: "Motivo da invalidação", type: "textarea", maxLength: 1000 }]}
+          action={invalidateReferenceCertificate.bind(null, standardId, certificate.id)} />
+      </CollapsibleContent>
+    </Collapsible></CardContent></Card>
   );
 }
