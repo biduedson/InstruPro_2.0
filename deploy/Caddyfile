@@ -1,0 +1,10 @@
+{$CADDY_SITE_ADDRESS} {
+	@supabase path /auth/v1 /auth/v1/* /rest/v1 /rest/v1/*
+	handle @supabase {
+		reverse_proxy kong:8000
+	}
+
+	handle {
+		reverse_proxy app:3000
+	}
+}

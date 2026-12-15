@@ -1,3 +1,5 @@
+# Desenvolvimento. Use com o .env local para rodar o InstruPro no PC.
+# O Compose de produção usa imagens prontas e fica em compose.prod.yaml.
 services:
   # Banco local persistido no volume db_data.
   db:
@@ -10,6 +12,7 @@ services:
       PGPORT: 5432
       PGPASSWORD: ${POSTGRES_PASSWORD}
       PGDATABASE: postgres
+    # O Prisma no PC acessa o PostgreSQL pela porta 55322.
     ports:
       - "55322:5432"
     volumes:
@@ -118,6 +121,7 @@ services:
   kong:
     image: kong:2.8.1
     restart: unless-stopped
+    # O navegador usa esta porta para acessar o Supabase local.
     ports:
       - "8000:8000"
     depends_on:
@@ -140,6 +144,7 @@ services:
   studio:
     image: supabase/studio:2026.11.30-sha-2135b29
     restart: unless-stopped
+    # O painel administrativo local abre em http://localhost:3001.
     ports:
       - "3001:3000"
     depends_on:
@@ -195,6 +200,7 @@ services:
       NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Configure NEXT_PUBLIC_SUPABASE_URL in .env}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Execute scripts/start-docker.ps1}
       SUPABASE_INTERNAL_URL: http://kong:8000
+    # A aplicação local abre em http://localhost:3000.
     ports:
       - "3000:3000"
     depends_on:
@@ -204,6 +210,7 @@ services:
     networks:
       - internal_net
 
+  # Processa vencimentos em segundo plano. O envio por e-mail depende do Resend.
   calibration-alert-worker:
     build:
       context: .
@@ -224,9 +231,11 @@ services:
       - internal_net
 
 volumes:
+  # Utiliza o mesmo banco de desenvolvimento ao recriar os contêineres.
   db_data:
     name: instrupro_20_db_data_v17
 
 networks:
+  # Os serviços se comunicam pelo nome no Docker, como db e kong.
   internal_net:
     driver: bridge

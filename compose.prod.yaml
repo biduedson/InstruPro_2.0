@@ -1,0 +1,191 @@
+# Produção. Use com o .env.production da VPS e com as imagens publicadas no GHCR.
+# A tag do commit identifica a versão do app, do migrador e do worker.
+name: instrupro-prod
+
+services:
+  # PostgreSQL persistente de produção. Somente serviços da rede Docker o acessam.
+  db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks: [backend]
+
+  # Etapa única que configura as senhas dos papéis do Auth e do PostgREST.
+  auth-db-init:
+    image: supabase/postgres:17.6.1.136
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Configure AUTH_DB_PASSWORD}
+      POSTGREST_DB_PASSWORD: ${POSTGREST_DB_PASSWORD:?Configure POSTGREST_DB_PASSWORD}
+    volumes:
+      - ./scripts/configure-auth-db.sh:/configure-auth-db.sh:ro
+    entrypoint: ["sh", "/configure-auth-db.sh"]
+    networks: [backend]
+
+  # GoTrue cuida de login, usuários e tokens. O SMTP entrega as mensagens do Auth.
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    depends_on:
+      auth-db-init:
+        condition: service_completed_successfully
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Configure NEXT_PUBLIC_SUPABASE_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_DB_PASSWORD:?Configure AUTH_DB_PASSWORD}@db:5432/postgres?sslmode=disable
+      GOTRUE_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Configure NEXT_PUBLIC_SITE_URL}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: ${GOTRUE_DISABLE_SIGNUP:-false}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: ${GOTRUE_MAILER_AUTOCONFIRM:-false}
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_SMTP_HOST: ${GOTRUE_SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${GOTRUE_SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${GOTRUE_SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${GOTRUE_SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${GOTRUE_SMTP_ADMIN_EMAIL:-}
+      GOTRUE_SMTP_SENDER_NAME: CalibSys
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_AUTH_ENABLED:-false}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET:-}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${NEXT_PUBLIC_SUPABASE_URL:?Configure NEXT_PUBLIC_SUPABASE_URL}/auth/v1/callback
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+
+  # A imagem do migrador aplica as migrations do Prisma depois que o Auth responde.
+  migrate:
+    image: ${INSTRUPRO_IMAGE_PREFIX:?Configure INSTRUPRO_IMAGE_PREFIX}-migrator:${INSTRUPRO_IMAGE_TAG:?Configure INSTRUPRO_IMAGE_TAG}
+    restart: "no"
+    depends_on:
+      auth:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}@db:5432/postgres?schema=public
+    networks: [backend]
+
+  # Expõe as tabelas pela API REST depois que as migrations terminam com sucesso.
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGREST_DB_PASSWORD:?Configure POSTGREST_DB_PASSWORD}@db:5432/postgres?sslmode=disable
+      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET}
+    networks: [backend]
+
+  # Encaminha Auth e REST dentro do Docker. O Next.js acessa o Supabase por ele.
+  kong:
+    image: kong:2.8.1
+    restart: unless-stopped
+    depends_on:
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_started
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
+      KONG_DNS_RESOLVER: 127.0.0.11
+      KONG_DNS_ORDER: LAST,A,CNAME
+    volumes:
+      - ./deploy/kong.prod.yml:/var/lib/kong/kong.yml:ro
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+
+  # Next.js pronto para rodar. A verificação em /login libera a subida do proxy.
+  app:
+    image: ${INSTRUPRO_IMAGE_PREFIX:?Configure INSTRUPRO_IMAGE_PREFIX}-app:${INSTRUPRO_IMAGE_TAG:?Configure INSTRUPRO_IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      kong:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Configure NEXT_PUBLIC_SITE_URL}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Configure NEXT_PUBLIC_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Configure NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_INTERNAL_URL: http://kong:8000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+
+  # Processa alertas de calibração em segundo plano. O e-mail de alertas usa Resend.
+  calibration-alert-worker:
+    image: ${INSTRUPRO_IMAGE_PREFIX:?Configure INSTRUPRO_IMAGE_PREFIX}-alert-worker:${INSTRUPRO_IMAGE_TAG:?Configure INSTRUPRO_IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      kong:
+        condition: service_healthy
+    environment:
+      SUPABASE_INTERNAL_URL: http://kong:8000
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?Configure SERVICE_ROLE_KEY}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Configure NEXT_PUBLIC_SITE_URL}
+      ALERT_EMAIL_RESEND_API_KEY: ${ALERT_EMAIL_RESEND_API_KEY:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+    networks: [backend]
+
+  # Entrada pública. O Caddy termina o HTTPS e encaminha o tráfego para o app ou Kong.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-${NEXT_PUBLIC_SITE_URL:?Configure NEXT_PUBLIC_SITE_URL}}
+    # HTTP e HTTPS são as únicas portas publicadas no host por este Compose.
+    ports:
+      - "${WEB_BIND_IP:-0.0.0.0}:${WEB_HTTP_PORT:-80}:80"
+      - "${WEB_BIND_IP:-0.0.0.0}:${WEB_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [backend]
+
+volumes:
+  # Volumes próprios da produção para os dados do banco e o estado do Caddy.
+  db_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  # Rede compartilhada para comunicação entre os serviços pelo nome no Docker.
+  backend:
