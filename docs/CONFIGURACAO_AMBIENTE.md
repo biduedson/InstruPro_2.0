@@ -23,6 +23,29 @@ O runtime controla `NODE_ENV`. Portas, regras do Kong e opções de Auth ficam n
 
 O `.gitignore` protege os arquivos `.env*` e permite o `.env.example`. Valores antigos identificados no histórico do editor devem ser tratados como credenciais reais e acessados por um canal seguro. Um ambiente local novo funciona sem credenciais do Google.
 
+## Docker de produção na Hostinger
+
+O [modelo de produção](../.env.production.example) serve de base para um `.env.production` local na VPS. Preencha o arquivo fora do Git e restrinja a leitura ao usuário de deploy. Gere senhas hexadecimais independentes para PostgreSQL, Auth e PostgREST. Use um JWT de produção próprio e gere as chaves `anon` e `service_role` com o mesmo segredo. O gerador de desenvolvimento grava `.env` no projeto e se destina ao ambiente local.
+
+As duas URLs `NEXT_PUBLIC_*` devem apontar para a mesma origem HTTPS, sem barra final. A chave pública `anon` completa os três argumentos do build do app. O Compose usa a mesma versão nas imagens `-app`, `-migrator` e `-alert-worker`. Informe o prefixo do registro e a tag imutável do commit. Autorize o download das imagens privadas no Docker da VPS, quando aplicável.
+
+O [Compose de produção](../compose.prod.yaml) usa volumes próprios. O Caddy encaminha `/auth/v1` e `/rest/v1` para o Kong e as demais rotas para o Next.js. Banco e gateway ficam na rede Docker. Para emitir certificados, o DNS deve apontar para a VPS e o Caddy do InstruPro precisa ter acesso às portas 80 e 443 durante a publicação. Confira antes qual serviço já ocupa essas portas. [HTTPS automático no Caddy](https://caddyserver.com/docs/automatic-https)
+
+Valide o arquivo sem exibir os valores interpolados:
+
+```sh
+docker compose --env-file .env.production -f compose.prod.yaml config --quiet
+```
+
+Depois de validar as imagens e liberar a janela da troca, execute:
+
+```sh
+docker compose --env-file .env.production -f compose.prod.yaml pull
+docker compose --env-file .env.production -f compose.prod.yaml up -d --wait --no-build
+```
+
+O migrador espera o Auth preparar o esquema. O restante da pilha só inicia após o término das migrations. Configure SMTP no Auth para confirmação de cadastro e recuperação. O Resend do worker é independente. Valide login, ações autenticadas e entrega de e-mail antes de liberar o domínio ao público.
+
 ## Alertas de calibração
 
 O serviço `calibration-alert-worker` do Compose gera os avisos uma vez por minuto. Sem parâmetros de e-mail, o serviço continua preenchendo a caixa do CalibSys. Para ativar e-mail, preencha as duas variáveis abaixo no `.env`, recrie o serviço e habilite o canal para a unidade em **Alertas**.

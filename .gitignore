@@ -33,6 +33,7 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+!.env.production.example
 /INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md
 /PLANO_PARTES_DA_APLICACAO.md
 /PLANO_IMPLEMENTACAO_INSTRUPRO_4.0.md
