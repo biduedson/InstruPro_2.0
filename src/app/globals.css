@@ -216,6 +216,7 @@
 .dashboard-page {
   display: flex;
   flex-direction: column;
+  gap: calc(var(--spacing) * 5);
 }
 
 .dashboard-page-heading {
@@ -223,7 +224,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 27px;
 }
 
 .dashboard-eyebrow {
@@ -319,10 +319,13 @@
 }
 
 @media (max-width: 680px) {
+  .dashboard-page {
+    gap: calc(var(--spacing) * 4);
+  }
+
   .dashboard-page-heading {
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: 20px;
   }
 
   .dashboard-page-heading h1 {

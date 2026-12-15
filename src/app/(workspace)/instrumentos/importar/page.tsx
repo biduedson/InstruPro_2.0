@@ -52,7 +52,7 @@ export default async function ImportInstrumentsPage({ searchParams }: Props) {
   }
   const tags = await getRegisteredTags();
   return (
-    <div className="dashboard-page gap-5 [&>.dashboard-page-heading]:mb-0">
+    <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
           <h1>Prévia de importação de instrumentos</h1>

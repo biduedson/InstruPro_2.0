@@ -50,7 +50,7 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
   );
 
   return (
-    <div className="dashboard-page gap-5 [&>.dashboard-page-heading]:mb-0">
+    <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
           <p className="dashboard-eyebrow">CALIBSYS</p>

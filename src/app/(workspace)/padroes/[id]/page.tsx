@@ -27,7 +27,7 @@ export default async function ReferenceStandardPage({ params }: Props) {
   const today = getOperationalDate();
 
   return (
-    <div className="dashboard-page gap-5 [&>.dashboard-page-heading]:mb-0">
+    <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div><h1>{standard.code}</h1><p className="dashboard-subtitle">{standard.description}</p></div>
         <Button variant="outline" render={<Link href="/padroes" />}><ArrowLeft aria-hidden="true" /> Voltar aos padrões</Button>
