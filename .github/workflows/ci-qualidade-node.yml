@@ -1,0 +1,39 @@
+name: CI - Qualidade Node
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  qualidade:
+    name: Aplicação e testes Node
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      # Instala as versões exatas do package-lock.json.
+      - run: npm ci
+      - name: Preparar configuração descartável
+        run: node scripts/prepare-docker-env.mjs
+      # Gera o cliente Prisma e os tipos de rotas antes da checagem do TypeScript.
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npx --no-install next typegen
+      - run: npx --no-install tsc --noEmit --incremental false
+      # Executa a suíte automatizada e confirma que o Next.js compila para produção.
+      - run: node --test "scripts/*.test.mjs"
+      - run: npm run build

@@ -1,0 +1,86 @@
+name: CD - Publicar imagens no GHCR
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publicar:
+    name: Publicar imagens no GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      # O build do app incorpora as URLs e a chave pública do Supabase.
+      - name: Validar os valores públicos de produção
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const { NEXT_PUBLIC_SITE_URL: site, NEXT_PUBLIC_SUPABASE_URL: supabase,
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publicKey } = process.env;
+
+          try {
+            const parsed = new URL(site);
+            if (parsed.protocol !== "https:" || parsed.origin !== site || site !== supabase) {
+              throw new Error();
+            }
+            const [, payload, signature] = publicKey.split(".");
+            if (!signature || JSON.parse(Buffer.from(payload, "base64url")).role !== "anon") {
+              throw new Error();
+            }
+          } catch {
+            console.error("Configure a mesma origem HTTPS nas duas URLs e uma chave pública com o papel anon.");
+            process.exit(1);
+          }
+          NODE
+      # As três imagens recebem a mesma tag com o hash do commit.
+      - name: Construir imagens do commit
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          source="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          docker build --target runner \
+            --build-arg NEXT_PUBLIC_SITE_URL \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            --label "org.opencontainers.image.source=$source" \
+            --tag "$prefix-app:$GITHUB_SHA" .
+          docker build --target migrator \
+            --label "org.opencontainers.image.source=$source" \
+            --tag "$prefix-migrator:$GITHUB_SHA" .
+          docker build --target alert-worker \
+            --label "org.opencontainers.image.source=$source" \
+            --tag "$prefix-alert-worker:$GITHUB_SHA" .
+      # Usa o token temporário do Actions para publicar no registro.
+      - name: Enviar as três imagens
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for image in app migrator alert-worker; do
+            docker push "$prefix-$image:$GITHUB_SHA"
+          done
+          docker logout ghcr.io

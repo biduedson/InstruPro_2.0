@@ -1,0 +1,64 @@
+name: CD - Comando SSH na VPS
+
+on:
+  workflow_call:
+    inputs:
+      comando:
+        description: "Comando enviado à VPS (ex.: check ou deploy <sha>)"
+        type: string
+        required: true
+      resposta_esperada:
+        description: "Resposta exata esperada para o teste de conexão."
+        type: string
+        default: ""
+      timeout_minutes:
+        description: "Tempo máximo de execução em minutos."
+        type: number
+        default: 5
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ssh:
+    name: Executar comando na Hostinger
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    # O ambiente production fornece o segredo SSH e as variáveis da VPS.
+    environment: production
+    steps:
+      - name: Executar comando via SSH
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_SSH_KNOWN_HOSTS: ${{ vars.VPS_SSH_KNOWN_HOSTS }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          COMANDO: ${{ inputs.comando }}
+          ESPERADO: ${{ inputs.resposta_esperada }}
+        run: |
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          chmod 700 "$ssh_dir"
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$ssh_dir/deploy_key"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/deploy_key"
+
+          ssh_args=(
+            -i "$ssh_dir/deploy_key"
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$ssh_dir/known_hosts"
+            "$VPS_USER@$VPS_HOST" "$COMANDO"
+          )
+
+          # Confere a resposta do check e mantém a saída do deploy em tempo real.
+          if [[ -n "$ESPERADO" ]]; then
+            result="$(ssh "${ssh_args[@]}")"
+            test "$result" = "$ESPERADO"
+          else
+            ssh "${ssh_args[@]}"
+          fi
