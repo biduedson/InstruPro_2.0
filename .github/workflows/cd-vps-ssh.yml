@@ -55,7 +55,7 @@ jobs:
             "$VPS_USER@$VPS_HOST" "$COMANDO"
           )
 
-          # Confere a resposta do check e mant?m a saída do deploy em tempo real.
+          # Confere a resposta do check e mantém a saída do deploy em tempo real.
           if [[ -n "$ESPERADO" ]]; then
             result="$(ssh "${ssh_args[@]}")"
             test "$result" = "$ESPERADO"
