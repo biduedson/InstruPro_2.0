@@ -50,6 +50,12 @@ jobs:
           test "$expected" -gt 0
           printf 'Migrations esperadas: %s. Migrations aplicadas: %s.\n' "$expected" "$applied"
           test "$applied" -eq "$expected"
+      - name: Testar permissões dos convites por e-mail
+        run: |
+          docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            < scripts/workspace-unit-email-invitations.sql
+      - name: Testar ativação do primeiro responsável
+        run: docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/workspace-owner-bootstrap.sql
       - name: Mostrar estado dos serviços em caso de falha
         if: failure()
         run: docker compose ps --all
