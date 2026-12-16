@@ -1,0 +1,434 @@
+[
+  {
+    "title": "Pressão",
+    "models": [
+      {
+        "name": "WIKA/Mensor CPG2500",
+        "description": "Indicador de precisão. Consultas por RS-232 ou USB serial, com conjuntos Mensor e SCPI selecionáveis.",
+        "sources": [
+          {
+            "label": "Manual, capítulo 7",
+            "url": "https://www.wika.com/media/Operating-instructions/Operating-instructions/Calibration/Digital-pressure-gauges/oi_cpg2500_en_um.pdf#page=52"
+          }
+        ]
+      },
+      {
+        "name": "Additel ADT761",
+        "description": "Calibrador automático. RS-232 DB9; o guia de comandos diferencia leitura de pressão, faixa e estabilidade.",
+        "sources": [
+          {
+            "label": "Manual de comandos",
+            "url": "https://additel.com/download/programming_commands/761/Programming%20Commands%20for%20761.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 2271A",
+        "description": "Calibrador industrial. Manual de programação com consultas e comandos de controle. A faixa depende do módulo de pressão instalado.",
+        "sources": [
+          {
+            "label": "Manual de programação",
+            "url": "https://media.fluke.com/b07c4e04-0b90-4c57-b9ae-b10a004d60f2_original%20file.pdf"
+          },
+          {
+            "label": "Opções de módulos",
+            "url": "https://www.fluke.com/en-gb/product/calibration-tools/pressure-calibrators/fluke-2271a"
+          }
+        ]
+      },
+      {
+        "name": "WIKA CPG1500",
+        "description": "Manômetro digital. A configuração documentada distingue Bluetooth clássico de BLE. Confirmar o perfil de comunicação da unidade antes de projetar a leitura direta.",
+        "sources": [
+          {
+            "label": "Manual, Bluetooth",
+            "url": "https://www.wika.com/media/Operating-instructions/Operating-instructions/Calibration/Digital-pressure-gauges/oi_cpg1500_en_de.pdf#page=20"
+          }
+        ]
+      },
+      {
+        "name": "WIKA PEW-1000",
+        "description": "Sensor industrial de pressão com BLE e documentação GATT. Candidato ao piloto de leitura, com ordem dos bytes a confirmar por firmware.",
+        "sources": [
+          {
+            "label": "Produto",
+            "url": "https://www.wika.com/pt-br/pew_1000.WIKA"
+          },
+          {
+            "label": "Protocolo BLE",
+            "url": "https://www.wika.com/media/Operating-instructions/Operating-instructions/Pressure/Pressure-sensors/sd_pew_ble_en.pdf#page=16"
+          }
+        ]
+      },
+      {
+        "name": "Vaisala Indigo520 com BARO-1",
+        "description": "Transmissor Ethernet na variante com módulo barométrico opcional. Candidato a leitura de pressão absoluta por Modbus TCP, com mapa publicado pelo fabricante.",
+        "sources": [
+          {
+            "label": "Módulo BARO-1",
+            "url": "https://docs.vaisala.com/r/M212290EN-L/en-US/GUID-4AB2BA40-7AC3-408B-9D98-33600011BA67/GUID-C4A3825D-786D-405B-A54A-361D138F0D99"
+          },
+          {
+            "label": "Mapa dos registradores",
+            "url": "https://docs.vaisala.com/r/M212287EN-AJ/en-US/GUID-04EFD27A-4F40-461F-BED8-021C8B7971F6/GUID-ACC3FE13-F195-4948-87E6-7ED4AF0E577A/GUID-1C3CF7FA-0375-40C6-8616-2F2FEB00F196?contentId=94p3snVQYTckcS4hBx_iXw"
+          }
+        ]
+      },
+      {
+        "name": "Emerson Rosemount 3051",
+        "description": "Variante de transmissor 4–20 mA com HART. Candidato para leitura com interface HART de bancada. Conferir revisão do dispositivo e do protocolo.",
+        "sources": [
+          {
+            "label": "Manual HART",
+            "url": "https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051-00809-0100-4001.pdf"
+          }
+        ]
+      },
+      {
+        "name": "ifm PN7094",
+        "description": "Sensor de pressão IO-Link. O IODD documenta os dados de processo que podem ser lidos através de um mestre compatível.",
+        "sources": [
+          {
+            "label": "IODD",
+            "url": "https://www.ifm.com/download/files/ifm-PN7094%20Status%20B-20190307-IODD11-en/%24file/ifm-PN7094%20Status%20B-20190307-IODD11-en.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Presys PCON-Y17",
+        "description": "Controlador e calibrador de pressão. O fabricante documenta Ethernet e comunicação serial SCPI via adaptador USB.",
+        "sources": [
+          {
+            "label": "Ficha técnica em português",
+            "url": "https://presys.com.br/pdf/pt/folder_pcon_y17.pdf#page=2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Temperatura",
+    "models": [
+      {
+        "name": "Fluke 1524",
+        "description": "Termômetro de referência com dois canais. RS-232, comandos textuais e formato de dados no guia técnico.",
+        "sources": [
+          {
+            "label": "Guia técnico",
+            "url": "https://assets.fluke.com/manuals/1523-24_tgeng0200.pdf#page=52"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 9144",
+        "description": "Calibrador de bloco seco. O guia da série cobre a interface e a programação remota. Priorizar consultas de temperatura na integração.",
+        "sources": [
+          {
+            "label": "Guia da série",
+            "url": "https://assets.fluke.com/manuals/9142_43_rgeng0000.pdf"
+          },
+          {
+            "label": "Produto",
+            "url": "https://www.fluke.com/en-us/product/calibration-tools/temperature-calibrators/fluke-calibration-9144"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 4181",
+        "description": "Calibrador infravermelho, com interface RS-232. Candidato para leitura de um padrão de temperatura por radiação.",
+        "sources": [
+          {
+            "label": "Especificações e manuais",
+            "url": "https://www.fluke.com/en-us/product/calibration-tools/temperature-calibrators/fluke-calibration-4180-4181"
+          }
+        ]
+      },
+      {
+        "name": "NOVUS N1200",
+        "description": "Controlador de processos. Modbus RTU por USB CDC e por RS-485 na variante correspondente. Candidato para leitura da variável de processo.",
+        "sources": [
+          {
+            "label": "Manual, comunicação serial",
+            "url": "https://cdn.novusautomation.com/downloads/manual_n1200_v20x_n_en.pdf#page=25"
+          }
+        ]
+      },
+      {
+        "name": "Full Gauge MT-512E Log",
+        "description": "Controlador de refrigeração com comunicação RS-485 para o software Sitrad. A leitura direta depende de confirmar a documentação do protocolo.",
+        "sources": [
+          {
+            "label": "Manual em português",
+            "url": "https://www.fullgauge.com.br/public/uploads/files/products/manual-de-produto-148-110.pdf#page=4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Grandezas elétricas e frequência",
+    "models": [
+      {
+        "name": "Keysight 34461A",
+        "description": "Multímetro de bancada. SCPI por USB ou LAN, documentado no guia de migração do 34401A.",
+        "sources": [
+          {
+            "label": "Guia de comunicação",
+            "url": "https://www.keysight.com/zz/en/assets/7018-05179/technical-overviews/5992-1455.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Keithley DMM6500",
+        "description": "Multímetro de bancada. USB e LAN, com SCPI e TSP. Selecionar a linguagem usada pela unidade de teste.",
+        "sources": [
+          {
+            "label": "Manual de referência",
+            "url": "https://download.tek.com/manual/DMM6500-901-01B_Sept_2019_Ref.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 5522A",
+        "description": "Calibrador de múltiplas grandezas, com controle remoto por RS-232 ou IEEE-488. Para os primeiros testes, limitar a comunicação a consultas.",
+        "sources": [
+          {
+            "label": "Manual de operação",
+            "url": "https://media.fluke.com/841a8540-b353-4771-97ac-b10800c1f117_original%20file.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 754",
+        "description": "Calibrador de processos com HART. A Fluke documenta a conexão USB como porta COM no Windows e o fluxo de transferência com DPCTrack2. O protocolo de leitura direta ainda precisa ser confirmado para o InstruPro.",
+        "sources": [
+          {
+            "label": "Produto e manuais",
+            "url": "https://www.fluke.com/en-us/product/calibration-tools/multifunction-calibrators/fluke-754"
+          },
+          {
+            "label": "Driver oficial",
+            "url": "https://www.fluke.com/en-ca/support/software-downloads/fluke-753-process-calibrator-firmware-update-software-download"
+          }
+        ]
+      },
+      {
+        "name": "Keysight 53220A",
+        "description": "Contador universal de frequência e tempo. Controle por USB ou LAN com SCPI.",
+        "sources": [
+          {
+            "label": "Suporte e manuais",
+            "url": "https://www.keysight.com/gb/en/support/53220A/350-mhz-universal-frequency-counter-timer-12-digits-s-100-ps.html"
+          },
+          {
+            "label": "Guia de programação",
+            "url": "https://www.keysight.com/nl/en/assets/7018-02717/technical-overviews/5990-6570.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Vazão",
+    "models": [
+      {
+        "name": "Endress+Hauser Proline Promag W 400",
+        "description": "Medidor eletromagnético na variante Modbus RS-485. Consultar a revisão do manual e o mapa de registros da configuração escolhida.",
+        "sources": [
+          {
+            "label": "Produto e manuais",
+            "url": "https://www.endress.com/en/field-instruments-overview/flow-measurement-product-overview/electromagnetic-flowmeter-promag-w400-5w4c"
+          }
+        ]
+      },
+      {
+        "name": "Emerson Micro Motion 5700",
+        "description": "Transmissor Coriolis. A opção de I/O compatível disponibiliza Modbus RS-485; a porta de serviço USB documentada tem finalidade temporária.",
+        "sources": [
+          {
+            "label": "Ficha técnica, comunicação digital",
+            "url": "https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/flow-coriolis/documents/dl-mmi-ps-001885.pdf#page=21"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Nível",
+    "models": [
+      {
+        "name": "VEGA VEGAPULS C 21",
+        "description": "Radar na variante Modbus. Manual com conexão RS-485, parâmetros de comunicação e registros.",
+        "sources": [
+          {
+            "label": "Manual Modbus",
+            "url": "https://www.vega.com/api/sitecore/DocumentDownload/Handler?documentContainerId=1006651&documentGroupId=58343&fileExtension=pdf&languageId=2&softwareVersion=&version=30-10-2026"
+          }
+        ]
+      },
+      {
+        "name": "Siemens SITRANS LR150",
+        "description": "Transmissor radar na variante 4–20 mA/HART. Candidato para leitura com modem HART e confirmação da configuração da unidade.",
+        "sources": [
+          {
+            "label": "Manual HART",
+            "url": "https://cache.industry.siemens.com/dl/files/370/109781370/att_1028932/v1/A5E50352155-AAen_LR150_Hart_OI.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Umidade e condições ambientais",
+    "models": [
+      {
+        "name": "Vaisala HMP155",
+        "description": "Sonda de umidade e temperatura na variante com saída digital RS-485. O guia inclui configuração serial e consultas.",
+        "sources": [
+          {
+            "label": "Guia serial",
+            "url": "https://docs.vaisala.com/r/M210912EN-J/en-US/GUID-317A6C82-9D7F-486A-93F2-6C34A59AB95F"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 1620A DewK",
+        "description": "Termo-higrômetro com RS-232 e Ethernet. O guia documenta o acesso remoto às leituras.",
+        "sources": [
+          {
+            "label": "Guia, capítulo 8",
+            "url": "https://content.fluke.com/comx/applications/1620a_ug.pdf#page=77"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Massa e pesagem",
+    "models": [
+      {
+        "name": "Mettler Toledo IND570",
+        "description": "Terminal de pesagem com porta serial RS-232/422/485. A opção Modbus TCP depende da configuração.",
+        "sources": [
+          {
+            "label": "Manual de instalação",
+            "url": "https://www.mt.com/dam/product_organizations/industry/IndustrialTerminals/30205319_R06_MAN_IND570_IM_ML.pdf#page=10"
+          },
+          {
+            "label": "Opções do produto",
+            "url": "https://www.mt.com/us/en/home/products/Transport_and_Logistics_Solutions/truck-and-rail-scale-systems/truck-scale-systems/ind570-harsh-30116176001.html"
+          }
+        ]
+      },
+      {
+        "name": "A&D Apollo GX-A",
+        "description": "Balança de precisão com RS-232C e USB. Conferir o modo USB e o protocolo da variante.",
+        "sources": [
+          {
+            "label": "Manual de comunicação",
+            "url": "https://www.aandd.jp/products/manual/balances/gx-a_gf-a_communicationmanual.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Toledo do Brasil 9091AC",
+        "description": "Indicador de pesagem e contagem. A documentação do PCLINK7 descreve leitura pela porta serial; é preciso confirmar o formato de acesso para a integração.",
+        "sources": [
+          {
+            "label": "Documentação 9091AC",
+            "url": "https://help.toledobrasil.com/PClink7/Considera__es_sobre_o_9091A.htm"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Força, torque e dimensional",
+    "models": [
+      {
+        "name": "Mark-10 Série 5",
+        "description": "Dinamômetro digital, com USB e saída serial. Candidato para simular força e transmissão de medições.",
+        "sources": [
+          {
+            "label": "Manual",
+            "url": "https://mark-10.com/downloads/product-downloads/manualSeries5.pdf"
+          }
+        ]
+      },
+      {
+        "name": "Norbar TTT Série 3",
+        "description": "Indicador de torque com saída RS-232-C. O modo de acompanhamento pode transmitir continuamente.",
+        "sources": [
+          {
+            "label": "Ficha do produto",
+            "url": "https://www.norbar.com/uk_en/ttt-series-3-torque-measurement-instrument-with-button-interface-pb_tmi43228_.html"
+          }
+        ]
+      },
+      {
+        "name": "Mitutoyo ABSOLUTE Digimatic 500-171-30",
+        "description": "Paquímetro com saída Digimatic. O cabo USB Input Tool Direct permite receber a medida como entrada de teclado.",
+        "sources": [
+          {
+            "label": "Paquímetro",
+            "url": "https://dev.pim.mitutoyo.com/products/small-tool-instruments-and-data-management/calipers/digimatic-calipers/absolute-digimatic-caliper/"
+          },
+          {
+            "label": "Cabos USB",
+            "url": "https://www.mitutoyo.com/products/small-tool-instruments-and-data-management/data-management/wired-interfaces/usb-direct-cables/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Análise de líquidos e gases",
+    "models": [
+      {
+        "name": "Endress+Hauser Liquiline CM442",
+        "description": "Transmissor para pH, condutividade e outras grandezas conforme o sensor. Candidato na opção Modbus TCP.",
+        "sources": [
+          {
+            "label": "Ficha e manuais",
+            "url": "https://www.be.endress.com/en/field-instruments-overview/liquid-analysis-product-overview/digital-field-transmitter-cm442"
+          }
+        ]
+      },
+      {
+        "name": "Vaisala GMP252",
+        "description": "Sonda de CO₂ com comunicação Modbus RTU. O fabricante publica os registros de medição e exemplos.",
+        "sources": [
+          {
+            "label": "Guia e exemplos Modbus",
+            "url": "https://docs.vaisala.com/r/M211897EN-F/en-US/GUID-8F93F5AB-3796-4872-9205-91D789C77EF2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Vibração e acústica",
+    "models": [
+      {
+        "name": "Fluke 805 FC",
+        "description": "Medidor de vibração. Candidato para importação de medições exportadas por USB e tratadas em planilha.",
+        "sources": [
+          {
+            "label": "Manual, exportação",
+            "url": "https://assets.fluke.com/manuals/805_____umeng0200.pdf#page=44"
+          }
+        ]
+      },
+      {
+        "name": "Svantek SV 977D",
+        "description": "Medidor de som e vibração. Interface USB-C com comandos remotos e RS-232 conforme acessório.",
+        "sources": [
+          {
+            "label": "Manual, apêndice A",
+            "url": "https://svantek.com/wp-content/uploads/2022/06/SV-977D_Man_EN_v.1.00_2022-11-23.pdf#page=177"
+          }
+        ]
+      }
+    ]
+  }
+]

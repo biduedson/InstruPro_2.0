@@ -3,12 +3,11 @@ import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { ArrowLeft, FlaskConical, Search } from "lucide-react";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
-import { filterEquipmentCatalog, parseEquipmentCatalog } from "./_lib/equipment-catalog";
+import catalog from "./_lib/equipment-catalog-data.json";
+import { filterEquipmentCatalog } from "./_lib/equipment-catalog";
 
 export const metadata: Metadata = { title: "Catálogo de equipamentos | CalibSys" };
 
@@ -17,8 +16,6 @@ type Props = { searchParams: Promise<{ q?: string | string[] }> };
 export default async function EquipmentCatalogPage({ searchParams }: Props) {
   const { q } = await searchParams;
   const query = (typeof q === "string" ? q : q?.[0] ?? "").trim().slice(0, 100);
-  const markdown = await readFile(path.join(process.cwd(), "CATALOGO_DE_EQUIPAMENTOS_DEVICE_BRIDGE.md"), "utf8");
-  const catalog = parseEquipmentCatalog(markdown);
   const groups = filterEquipmentCatalog(catalog, query);
   const total = catalog.reduce((count, group) => count + group.models.length, 0);
   const matches = groups.reduce((count, group) => count + group.models.length, 0);

@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { filterEquipmentCatalog, parseEquipmentCatalog } from "../src/app/(workspace)/dispositivos/catalogo/_lib/equipment-catalog.ts";
+import groups from "../src/app/(workspace)/dispositivos/catalogo/_lib/equipment-catalog-data.json" with { type: "json" };
+import { filterEquipmentCatalog } from "../src/app/(workspace)/dispositivos/catalogo/_lib/equipment-catalog.ts";
 
-test("renders the full catalog from the documented source and searches across accents and protocols", () => {
-  const markdown = readFileSync(new URL("../CATALOGO_DE_EQUIPAMENTOS_DEVICE_BRIDGE.md", import.meta.url), "utf8");
-  const groups = parseEquipmentCatalog(markdown);
+test("loads the full catalog and searches across accents and protocols", () => {
   const models = groups.flatMap((group) => group.models);
   assert.equal(groups.length, 10);
   assert.equal(models.length, 35);
