@@ -1,0 +1,59 @@
+name: CI - Banco e migrations
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  banco:
+    name: Migrations e Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: instrupro-ci
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Preparar configuração descartável
+        run: node scripts/prepare-docker-env.mjs
+      - name: Validar Compose de produção
+        env:
+          INSTRUPRO_IMAGE_PREFIX: instrupro-ci
+          INSTRUPRO_IMAGE_TAG: verifica-compose
+          AUTH_DB_PASSWORD: auth-db-fixture
+          POSTGREST_DB_PASSWORD: rest-db-fixture
+        run: docker compose --env-file .env -f compose.prod.yaml config --quiet
+      # Aguarda o migrador e compara o total gravado no banco com os arquivos do Git.
+      - name: Aplicar migrations em banco vazio
+        run: |
+          docker compose up -d --build migrate
+          migrator_id="$(docker compose ps --all --quiet migrate)"
+          test -n "$migrator_id"
+          if [ "$(timeout 180s docker wait "$migrator_id")" != "0" ]; then
+            docker compose logs --no-color migrate
+            exit 1
+          fi
+          expected="$(find prisma/migrations -mindepth 2 -maxdepth 2 -name migration.sql | wc -l)"
+          applied="$(docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -tAc \
+            'SELECT count(*) FROM public._prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL')"
+          test "$expected" -gt 0
+          printf 'Migrations esperadas: %s. Migrations aplicadas: %s.\n' "$expected" "$applied"
+          test "$applied" -eq "$expected"
+      - name: Mostrar estado dos serviços em caso de falha
+        if: failure()
+        run: docker compose ps --all
+      # Remove o volume de teste mesmo se alguma verificação falhar.
+      - name: Remover o banco descartável
+        if: always()
+        run: docker compose down --volumes
