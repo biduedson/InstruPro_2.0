@@ -3,9 +3,9 @@
 Base do sistema de gestão de instrumentos e calibrações, construída com
 Next.js, TypeScript, Tailwind CSS e Supabase local.
 
-## Recuperação do projeto
+## Configuração do ambiente
 
-Consulte o [plano master](docs/PLANO_MASTER.md), o [status](docs/STATUS_IMPLEMENTACAO.md) e a [configuração do ambiente](docs/CONFIGURACAO_AMBIENTE.md). Se houver um banco histórico nesta máquina, preserve o disco do Docker e confira o [plano de recuperação](docs/PLANO_RECUPERACAO.md) antes de iniciar o Compose.
+Use `.env.example` para consultar as variáveis de desenvolvimento e `.env.production.example` para consultar as opções do Compose de produção. Se houver um banco histórico nesta máquina, preserve o disco do Docker antes de iniciar o Compose.
 
 ## Requisitos
 
@@ -65,7 +65,7 @@ aqui.
 
 ### Login Google
 
-O serviço Auth aceita configuração de OAuth. A interface recuperada usa login por e-mail e senha. A ativação do Google depende de uma ação de login OAuth, da rota `/auth/callback` e de credenciais do Google Cloud. Consulte a [configuração de ambiente](docs/CONFIGURACAO_AMBIENTE.md).
+O serviço Auth aceita configuração de OAuth. A interface recuperada usa login por e-mail e senha. A ativação do Google depende de uma ação de login OAuth, da rota `/auth/callback` e de credenciais do Google Cloud.
 
 ## Desenvolvimento sem Docker
 
@@ -88,11 +88,7 @@ npm run build
 
 ## Device Bridge
 
-O [manual do agente Windows](docs/DEVICE_BRIDGE.md) explica como instalar, testar, atualizar e capturar uma leitura serial do CPG2500.
-
-## Piloto e recuperação
-
-O [roteiro do piloto](docs/PILOTO_OPERACIONAL.md) descreve como reproduzir o ensaio de restauração e preparar o aceite operacional.
+O módulo Dispositivos reúne o catálogo de equipamentos e as bancadas de simulação. O código do agente local para Windows fica em `device-agent/`.
 
 ## Prisma e banco de dados
 

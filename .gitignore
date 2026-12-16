@@ -34,11 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 !.env.production.example
-/INSTRUCOES_CONSTRUCAO_DA_APLICACAO.md
-/PLANO_PARTES_DA_APLICACAO.md
-/PLANO_IMPLEMENTACAO_INSTRUPRO_4.0.md
-/PENDENCIAS_INSTRUPRO.md
-/PLANO_MODERNIZACAO_VISUAL_SHADCN.md
+# Markdown de trabalho permanece local.
+*.[mM][dD]
+!/README.md
 
 # editor
 /.vscode/
@@ -50,6 +48,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /src/generated/prisma
-/AGENTS.MD
 /supabase/.temp/
 /supabase/.branches/
