@@ -1,17 +1,14 @@
 import { z } from "zod";
 
-export const UNIT_ROLES = ["admin", "technician", "reviewer", "approver", "auditor", "viewer"] as const;
-const unitRole = z.enum(UNIT_ROLES);
+import { unitRole } from "@/lib/workspace-unit-roles";
 const name = z.string().trim().min(1).max(120);
 
 export const unitDirectoryCommand = z.discriminatedUnion("command", [
   z.object({ command: z.literal("createOrganization"), organization: name, name }),
   z.object({ command: z.literal("createUnit"), organizationId: z.uuid(), name }),
-  z.object({ command: z.literal("invite"), unitId: z.uuid(), account: z.uuid(), role: unitRole }),
   z.object({ command: z.literal("reviewPolicy"), unitId: z.uuid(), required: z.boolean() }),
   z.object({ command: z.literal("nonconformityPolicy"), unitId: z.uuid(), required: z.boolean() }),
   z.object({ command: z.literal("accept"), unitId: z.uuid() }),
-  z.object({ command: z.literal("revoke"), unitId: z.uuid(), accountId: z.uuid() }),
 ]);
 
 export const unitDirectorySchema = z.array(z.object({

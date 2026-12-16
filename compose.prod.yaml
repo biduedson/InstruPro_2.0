@@ -139,6 +139,19 @@ services:
       NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Configure NEXT_PUBLIC_SUPABASE_URL}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Configure NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
       SUPABASE_INTERNAL_URL: http://kong:8000
+      # A ativação inicial é configurada em tempo de execução, fora da imagem.
+      BOOTSTRAP_OWNER_RUN_ON_START: "true"
+      BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL:-}
+      BOOTSTRAP_OWNER_ORGANIZATION: ${BOOTSTRAP_OWNER_ORGANIZATION:-}
+      BOOTSTRAP_OWNER_UNIT: ${BOOTSTRAP_OWNER_UNIT:-}
+      BOOTSTRAP_OWNER_REISSUE_ID: ${BOOTSTRAP_OWNER_REISSUE_ID:-}
+      # O envio de convites usa as mesmas credenciais SMTP do serviço Auth.
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:-}
+      GOTRUE_SMTP_HOST: ${GOTRUE_SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${GOTRUE_SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${GOTRUE_SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${GOTRUE_SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${GOTRUE_SMTP_ADMIN_EMAIL:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s

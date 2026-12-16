@@ -6,7 +6,7 @@ import { getPublicSupabaseEnvironment } from "@/lib/env";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 import { getSupabaseServerUrl } from "@/lib/supabase/server-url";
 
-const PUBLIC_PATHS = ["/login", "/auth/callback", "/verificar-certificado"];
+const PUBLIC_PATHS = ["/login", "/auth/callback", "/convites", "/verificar-certificado"];
 
 export async function updateSupabaseSession(
   request: NextRequest,
