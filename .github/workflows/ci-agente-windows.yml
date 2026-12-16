@@ -1,0 +1,27 @@
+name: CI - Agente Windows
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  agente_windows:
+    name: Agente Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Testar ciclo de atualização e reversão
+        shell: powershell
+        # A política vale apenas para este processo do runner.
+        run: |
+          Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+          node --test scripts/device-agent-release.test.mjs
