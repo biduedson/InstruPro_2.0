@@ -39,8 +39,7 @@ export default async function WorkspaceUnitsPage({ searchParams }: Props) {
       {directory && (
         <Card>
           <CardContent className="space-y-3">
-            <p className="text-sm">Para receber um convite, informe seu ID de conta ao administrador da unidade.</p>
-            <code className="break-all text-sm">{directory.accountId}</code>
+            <p className="text-sm">Os convites das unidades são enviados ao e-mail da sua conta.</p>
             <nav aria-label="Unidades disponíveis" className="flex flex-wrap gap-2">
               {directory.units?.map((unit) => (
                 <Button key={unit.id} variant={unit.id === selected?.id ? "secondary" : "outline"}

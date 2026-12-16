@@ -3,7 +3,8 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { LogIn, UserPlus } from "lucide-react";
+import { KeyRound, LogIn, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -90,6 +91,12 @@ export function EmailPasswordForm({ onSwitchToSignUp, returnPath }: Props) {
           className="h-10"
         />
       </Field>
+
+      <div className="flex justify-end">
+        <Button variant="link" size="sm" className="h-auto p-0" render={<Link href="/recuperar-senha" />}>
+          <KeyRound aria-hidden="true" /> Esqueci minha senha
+        </Button>
+      </div>
 
       {errorMessage ? (
         <Alert variant="destructive"><AlertDescription>

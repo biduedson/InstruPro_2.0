@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recuperação de senha · CalibSys</title></head>
+<body style="margin:0;background:#eef4fa;color:#132c44;font:16px Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#eef4fa"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:570px;background:white;border:1px solid #dbe6f0;border-radius:18px">
+<tr><td style="background:#102740;padding:24px 30px;color:white;border-radius:17px 17px 0 0">
+<table role="presentation" cellspacing="0" cellpadding="0"><tr>
+<td style="padding-right:12px"><img src="{{ .SiteURL }}/calibsys-emblem.png" width="48" height="48" alt="" style="display:block;border:0;background:white;border-radius:12px"></td>
+<td style="color:white;font-size:24px;font-weight:bold">CalibSys</td>
+</tr></table></td></tr>
+<tr><td style="padding:32px 30px">
+<h1 style="font-size:26px;line-height:1.25;margin:0 0 14px">Redefina sua senha</h1>
+<p style="line-height:1.55;margin:0 0 20px">Recebemos um pedido de recuperação para sua conta CalibSys. Use o botão abaixo para escolher uma nova senha.</p>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#095ab4" style="border-radius:8px">
+<a href="{{ .SiteURL }}/recuperar-senha?token={{ .TokenHash }}" style="display:inline-block;color:white;font-weight:bold;text-decoration:none;padding:14px 24px;border:1px solid #095ab4;border-radius:8px">Redefinir senha</a>
+</td></tr></table>
+<p style="font-size:13px;color:#41576b;line-height:1.5;margin:22px 0 8px">Se o botão não abrir, copie este endereço para o navegador:</p>
+<p style="font-size:12px;line-height:1.5;overflow-wrap:anywhere;word-break:break-all;margin:0"><a href="{{ .SiteURL }}/recuperar-senha?token={{ .TokenHash }}" style="color:#095ab4">{{ .SiteURL }}/recuperar-senha?token={{ .TokenHash }}</a></p>
+</td></tr>
+<tr><td style="padding:18px 30px;border-top:1px solid #dbe6f0;color:#41576b;font-size:13px;line-height:1.5">
+Use o link uma vez. Se você não pediu a alteração, pode ignorar esta mensagem.
+</td></tr></table></td></tr></table>
+</body></html>
