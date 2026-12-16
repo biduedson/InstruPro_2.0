@@ -208,3 +208,69 @@ jobs:
             docker push "$prefix-$image:$GITHUB_SHA"
           done
           docker logout ghcr.io
+
+  # Confere a conexão com a Hostinger usando o comando SSH check.
+  ssh_producao:
+    name: Testar SSH da Hostinger
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Aguarda o CI passar no commit que entrou na main.
+    needs: ci_obrigatorio
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # O ambiente production fornece o segredo SSH e as variáveis da VPS.
+    environment: production
+
+    steps:
+      - name: Verificar acesso ? VPS
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_SSH_KNOWN_HOSTS: ${{ vars.VPS_SSH_KNOWN_HOSTS }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+        # Usa arquivos temporários e confere a identidade do servidor antes do teste.
+        run: |
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          chmod 700 "$ssh_dir"
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$ssh_dir/deploy_key"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/deploy_key"
+
+          result="$(ssh -i "$ssh_dir/deploy_key" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            "$VPS_USER@$VPS_HOST" check)"
+          test "$result" = "instrupro-ssh-ready"
+
+  # Pede à VPS para instalar as imagens do commit que passou pelo CI.
+  deploy:
+    name: Atualizar o InstruPro na Hostinger
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Aguarda a publicação das imagens e a confirmação do acesso SSH.
+    needs: [publicar, ssh_producao]
+    # Ative a variável do repositório depois de preparar o comando na VPS.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_TO_HOSTINGER == 'true'
+    environment: production
+
+    steps:
+      # Envia o hash do commit pelo comando SSH autorizado na VPS.
+      - name: Solicitar o deploy da versão à VPS
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_SSH_KNOWN_HOSTS: ${{ vars.VPS_SSH_KNOWN_HOSTS }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+        run: |
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$ssh_dir/deploy_key"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/deploy_key"
+
+          ssh -i "$ssh_dir/deploy_key" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            "$VPS_USER@$VPS_HOST" "deploy $GITHUB_SHA"
