@@ -1,9 +1,10 @@
 name: CI do InstruPro
 
 on:
-  # Dispara a verificação dos PRs destinados à develop e à main.
+  # Valida os PRs das duas branches, inclusive quando alguém troca a branch de destino.
   pull_request:
     branches: [develop, main]
+    types: [opened, synchronize, reopened, edited]
   # Na develop, a suíte roda no PR. Na main, valide também o commit antes do deploy.
   push:
     branches: [main]
@@ -37,6 +38,18 @@ jobs:
     if: always()
     needs: [qualidade, agente_windows, banco]
     steps:
+      - name: Exigir PR da develop para a main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          PR_ORIGEM: ${{ github.head_ref }}
+          PR_REPOSITORIO_ID: ${{ github.event.pull_request.head.repo.id }}
+          REPOSITORIO_ID: ${{ github.repository_id }}
+        run: |
+          if [[ "$PR_ORIGEM" != develop || "$PR_REPOSITORIO_ID" != "$REPOSITORIO_ID" ]]; then
+            echo "::error::A main aceita apenas pull requests da develop deste repositório."
+            exit 1
+          fi
+
       - name: Exigir todos os resultados
         env:
           QUALIDADE: ${{ needs.qualidade.result }}
