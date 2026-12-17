@@ -7,8 +7,6 @@ import { deliverInvitationEmail, readInvitationMailConfig } from "./send-workspa
 
 const configSchema = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
-  organization: z.string().trim().min(1).max(120),
-  unit: z.string().trim().min(1).max(120),
   reissueId: z.uuid().optional(),
 });
 
@@ -21,12 +19,10 @@ export async function prepareFirstOwner(): Promise<void> {
   if (!process.env.BOOTSTRAP_OWNER_EMAIL?.trim()) return;
   const config = configSchema.safeParse({
     email: process.env.BOOTSTRAP_OWNER_EMAIL,
-    organization: process.env.BOOTSTRAP_OWNER_ORGANIZATION,
-    unit: process.env.BOOTSTRAP_OWNER_UNIT,
     reissueId: process.env.BOOTSTRAP_OWNER_REISSUE_ID || undefined,
   });
   if (!config.success) {
-    console.warn("[primeira instalação] Informe o e-mail, o nome da empresa e o nome da primeira unidade. A ativação não foi iniciada.");
+    console.warn("[primeira instalação] Confira o e-mail configurado para o primeiro administrador. A ativação não foi iniciada.");
     return;
   }
   const smtp = readInvitationMailConfig();
@@ -35,11 +31,11 @@ export async function prepareFirstOwner(): Promise<void> {
     return;
   }
 
-  const { email, organization, unit, reissueId } = config.data;
+  const { email, reissueId } = config.data;
   const admin = createInvitationAuthClient(true);
   const token = randomUUID();
   const reservation = await admin.rpc("prepare_workspace_owner_bootstrap", {
-    owner_email: email, organization_label: organization, unit_label: unit, activation_token: token,
+    owner_email: email, activation_token: token,
     request_reissue_id: reissueId ?? null,
   }).single();
   if (reservation.error) throw new Error("Não foi possível reservar a ativação inicial.");
@@ -47,7 +43,7 @@ export async function prepareFirstOwner(): Promise<void> {
   const setup = reservationSchema.parse(reservation.data);
   if (setup.status !== "send") {
     if (setup.status === "existing_accounts" || setup.status === "configuration_changed") {
-      console.warn("[primeira instalação] A ativação automática foi pulada. As contas existentes exigem vinculação administrativa explícita.");
+      console.warn("[primeira instalação] A ativação automática foi pulada. A conta configurada já existe ou há uma ativação em andamento para outro endereço.");
     }
     return;
   }
@@ -71,9 +67,9 @@ export async function prepareFirstOwner(): Promise<void> {
     activation_token: token, target_account: account, auth_flow: authFlow,
   });
   if (linked.error || !linked.data) throw new Error("Não foi possível vincular a confirmação inicial.");
-  await deliverInvitationEmail({ token, email, organization, confirmation, firstOwner: true }, smtp);
+  await deliverInvitationEmail({ token, email, organization: null, confirmation }, smtp);
 
   const sent = await admin.rpc("mark_workspace_owner_bootstrap_sent", { activation_token: token });
   if (sent.error || !sent.data) throw new Error("Não foi possível registrar o envio inicial.");
-  console.info("[primeira instalação] Ativação enviada ao primeiro responsável.");
+  console.info("[primeira instalação] Ativação enviada ao primeiro administrador.");
 }

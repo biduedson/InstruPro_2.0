@@ -9,31 +9,31 @@ function escapeHtml(value: string): string {
 }
 
 type InvitationEmail = {
-  organization: string;
+  organization: string | null;
   url: string;
   logoUrl: string;
   newAccount: boolean;
-  firstOwner?: boolean;
 };
 
-export function renderInvitationEmail({ organization, url, logoUrl, newAccount, firstOwner = false }: InvitationEmail) {
-  const org = escapeHtml(organization);
+export function renderInvitationEmail({ organization, url, logoUrl, newAccount }: InvitationEmail) {
+  const org = organization === null ? null : escapeHtml(organization);
   const safeUrl = escapeHtml(url);
   const instructions = newAccount
     ? "Abra o convite para escolher sua senha e acessar o CalibSys."
     : "Abra o convite e entre com a conta que você já usa no CalibSys.";
-  const button = firstOwner ? "Ativar minha conta" : "Aceitar convite";
-  const title = firstOwner ? "Ative sua conta de responsável" : "Você recebeu um convite";
-  const welcome = firstOwner
-    ? `Sua conta foi preparada para administrar a empresa <strong>${org}</strong> no CalibSys.`
+  const button = organization === null ? "Ativar minha conta" : "Aceitar convite";
+  const title = organization === null ? "Ative sua conta de administrador" : "Você recebeu um convite";
+  const welcome = org === null
+    ? `Sua conta foi preparada para administrar o CalibSys. Depois de ativá-la, você poderá cadastrar a empresa e a primeira unidade.`
     : `A equipe de <strong>${org}</strong> convidou você para usar o CalibSys.`;
+  const contact = organization === null ? "a quem configurou o CalibSys" : "ao administrador da unidade";
   return {
     subject: "CalibSys | " + title,
     text: [
-      `${title}. Empresa: ${organization}.`,
+      organization === null ? title + "." : `${title}. Empresa: ${organization}.`,
       instructions,
       `${button}: ${url}`,
-      "O link pode ser aceito uma vez e tem validade de até 24 horas. Se vencer, peça um novo convite ao administrador.",
+      `O link pode ser aceito uma vez e tem validade de até 24 horas. Se vencer, peça um novo convite ${contact}.`,
     ].join("\n\n"),
     html: `<!doctype html>
 <html lang="pt-BR">
@@ -57,7 +57,7 @@ export function renderInvitationEmail({ organization, url, logoUrl, newAccount, 
 <p style="font-size:12px;line-height:1.5;overflow-wrap:anywhere;word-break:break-all;margin:0"><a href="${safeUrl}" style="color:#095ab4">${safeUrl}</a></p>
 </td></tr>
 <tr><td style="padding:18px 30px;border-top:1px solid #dbe6f0;color:#41576b;font-size:13px;line-height:1.5">
-O link pode ser aceito uma vez e tem validade de até 24 horas. Se vencer, peça um novo convite ao administrador da unidade.
+O link pode ser aceito uma vez e tem validade de até 24 horas. Se vencer, peça um novo convite ${contact}.
 </td></tr></table></td></tr></table>
 </body></html>`,
   };
