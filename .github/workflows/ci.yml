@@ -4,10 +4,9 @@ on:
   # Dispara a verificação dos PRs destinados à develop e à main.
   pull_request:
     branches: [develop, main]
-  # Também verifica o commit que entrou na branch após o merge.
-  # O bloqueio de push direto é configurado nas proteções do repositório.
+  # Na develop, a suíte roda no PR. Na main, valide também o commit antes do deploy.
   push:
-    branches: [develop, main]
+    branches: [main]
 
 # Os jobs de validação só precisam de leitura do código.
 permissions:
