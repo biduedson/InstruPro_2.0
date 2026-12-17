@@ -21,22 +21,15 @@ export type DashboardData = {
   today: string;
 };
 
-export async function getDashboardData(): Promise<DashboardData> {
+export async function getDashboardData(workspaceUnitId?: string): Promise<DashboardData> {
   const supabase = await createSupabaseServerClient();
   const today = getOperationalDate();
 
-  const [instrumentsResult, calibrationsResult] = await Promise.all([
-    supabase
-      .from("instruments")
-      .select(instrumentSelectColumns)
-      .is("workspace_unit_id", null)
-      .order("tag"),
-    supabase
-      .from("calibrations")
-      .select("id, instrument_id, execution_date, result")
-      .is("workspace_unit_id", null)
-      .order("execution_date"),
-  ]);
+  const instruments = supabase.from("instruments").select(instrumentSelectColumns).order("tag");
+  const calibrations = supabase.from("calibrations").select("id, instrument_id, execution_date, result").order("execution_date");
+  const [instrumentsResult, calibrationsResult] = await Promise.all(workspaceUnitId
+    ? [instruments.eq("workspace_unit_id", workspaceUnitId), calibrations.eq("workspace_unit_id", workspaceUnitId)]
+    : [instruments.is("workspace_unit_id", null), calibrations.is("workspace_unit_id", null)]);
 
   if (instrumentsResult.error) {
     throw new Error("Não foi possível carregar os instrumentos do dashboard.");

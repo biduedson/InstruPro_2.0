@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function PlanejamentoPage({ searchParams }: Props) {
-  const [query, scopes, profile] = await Promise.all([searchParams, getInstrumentScopes(), getUserProfile()]);
+  const [query, scopes, profile] = await Promise.all([searchParams, getInstrumentScopes("/planejamento"), getUserProfile()]);
   const requested = z.uuid().optional().safeParse(query.unidade);
   if (!requested.success) notFound();
   const scope = scopes?.find((unit) => unit.id === requested.data);

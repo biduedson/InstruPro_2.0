@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { canViewWorkspaceModule, workspaceHref, workspaceLanding, type WorkspaceRole } from "@/lib/workspace-modules";
 import { BrandMark } from "@/components/layout/brand-mark";
 import {
   isNavigationItemActive,
@@ -21,7 +22,8 @@ import {
 type Props = {
   pathname: string;
   onNavigate: () => void;
-  canManageAccess: boolean;
+  scope: string | null;
+  role: WorkspaceRole | null;
 };
 
 const groups = [
@@ -29,12 +31,12 @@ const groups = [
   { name: "Preferências", label: "Preferências", items: preferenceNavigation },
 ];
 
-export function WorkspaceSidebar({ pathname, onNavigate, canManageAccess }: Props) {
+export function WorkspaceSidebar({ pathname, onNavigate, scope, role }: Props) {
   return (
     <Sidebar className="min-h-0 flex-1 px-3 py-4 xl:px-4">
       <SidebarContent className="overscroll-contain [scrollbar-color:var(--sidebar-border)_transparent] [scrollbar-width:thin]">
         <SidebarHeader className="shrink-0 p-0">
-          <Link href="/" onClick={onNavigate} data-slot="workspace-brand"
+          <Link href={workspaceLanding(role, scope)} onClick={onNavigate} data-slot="workspace-brand"
             className="rounded-lg border-b border-sidebar-border px-2 pt-2 pb-4 no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-300">
             <span className="block rounded-xl bg-white px-3 py-2 ring-1 ring-white/15 shadow-sm">
               <BrandMark />
@@ -49,7 +51,7 @@ export function WorkspaceSidebar({ pathname, onNavigate, canManageAccess }: Prop
                 {label}
               </SidebarGroupLabel>
               <SidebarMenu className="gap-1">
-                {items.filter((item) => !item.requiresAccessAdmin || canManageAccess).map(({ href, icon: Icon, label: itemLabel, external }) => {
+                {items.filter((item) => canViewWorkspaceModule(item.href, role, scope === "personal")).map(({ href, icon: Icon, label: itemLabel, external }) => {
                   const active = isNavigationItemActive(pathname, href);
                   return (
                     <SidebarMenuItem key={href}>
@@ -57,7 +59,7 @@ export function WorkspaceSidebar({ pathname, onNavigate, canManageAccess }: Prop
                         isActive={active}
                         aria-current={active ? "page" : undefined}
                         onClick={onNavigate}
-                        render={<Link href={href} />}
+                        render={<Link href={workspaceHref(href, scope)} />}
                         className="relative h-10 gap-2.5 rounded-lg border border-transparent px-3 text-[13px] font-semibold text-sidebar-muted no-underline transition-colors hover:text-sidebar-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-300 data-[active=true]:border-sidebar-border data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground motion-reduce:transition-none"
                       >
                         {active && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-sky-300" />}

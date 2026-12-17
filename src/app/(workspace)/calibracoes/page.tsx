@@ -28,7 +28,7 @@ type Props = {
 
 export default async function CalibracoesPage({ searchParams }: Props) {
   const params = await searchParams;
-  const [scopes, profile] = await Promise.all([getInstrumentScopes(), getUserProfile()]);
+  const [scopes, profile] = await Promise.all([getInstrumentScopes("/calibracoes"), getUserProfile()]);
   const requested = z.uuid().safeParse(params.unidade);
   const scope = requested.success ? scopes?.find(({ id }) => id === requested.data) : undefined;
   if (params.unidade !== undefined && !scope) notFound();
@@ -55,9 +55,6 @@ export default async function CalibracoesPage({ searchParams }: Props) {
     <div className="dashboard-page">
       {!!scopes?.length && (
         <nav aria-label="Escopo das calibrações" className="flex flex-wrap gap-2">
-          <Button variant={scope ? "outline" : "secondary"} render={<Link href="/calibracoes" aria-current={scope ? undefined : "page"} />}>
-            <UserRound aria-hidden="true" /> Calibrações pessoais
-          </Button>
           {scopes.map((option) => (
             <Button key={option.id} variant={scope?.id === option.id ? "secondary" : "outline"}
               className="h-auto min-h-10 max-w-full whitespace-normal break-words text-left"
@@ -74,6 +71,7 @@ export default async function CalibracoesPage({ searchParams }: Props) {
         accountId={profile?.id}
         workspaceUnitId={scope?.id}
         canWrite={canWrite}
+        canExport={canWrite}
         referenceChoices={referenceChoices}
         procedureChoices={procedureChoices}
         drafts={drafts}

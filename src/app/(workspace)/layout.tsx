@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { isProfileComplete } from "@/lib/profile-completion-path";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
-import { getUserProfile, isWorkspaceReadOnly, ROLE_LABELS } from "@/lib/profile";
+import { getUserProfile, ROLE_LABELS } from "@/lib/profile";
 
-import { hasManagedUnit } from "./usuarios/_lib/unit-access-data";
+import { getWorkspaceNavigationAccess } from "@/lib/workspace-navigation-access";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Props = {
   children: ReactNode;
@@ -21,12 +22,13 @@ export default async function WorkspaceLayout({ children }: Props) {
     redirect("/completar-perfil");
   }
 
+  const supabase = await createSupabaseServerClient();
+  const access = await getWorkspaceNavigationAccess(supabase, profile.id, profile.role);
   return (
     <WorkspaceShell
       email={profile.email || "Usuário"}
       roleLabel={ROLE_LABELS[profile.role]}
-      readOnly={isWorkspaceReadOnly(profile.role)}
-      canManageAccess={await hasManagedUnit(profile.id)}
+      access={access}
     >
       {children}
     </WorkspaceShell>

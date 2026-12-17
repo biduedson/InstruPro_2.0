@@ -17,9 +17,10 @@ type Props = { params: Promise<{ id: string }> };
 export default async function WorkOrderPage({ params }: Props) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [item, scopes] = await Promise.all([getWorkOrder(id), getInstrumentScopes()]);
+  const [item, scopes] = await Promise.all([getWorkOrder(id), getInstrumentScopes("/ordens-servico")]);
   if (!item) notFound();
   const scope = scopes?.find((unit) => unit.id === item.workspace_unit_id);
+  if (!scope) notFound();
   const records = await getWorkOrderRecords(id);
   const canAttach = !!scope?.canEdit && (item.state === "open" || item.state === "in_progress")
     && (scope.canManage || records.actorId === item.requester_id || records.actorId === item.executor_id);

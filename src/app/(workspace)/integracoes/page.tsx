@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Integrações | CalibSys" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function IntegrationsPage({ searchParams }: Props) {
-  const [query, scopes] = await Promise.all([searchParams, getInstrumentScopes()]);
+  const [query, scopes] = await Promise.all([searchParams, getInstrumentScopes("/integracoes")]);
   const target = z.uuid().optional().safeParse(query.unidade);
   if (!target.success) notFound();
   const managed = scopes?.filter((scope) => scope.canManage) ?? [];

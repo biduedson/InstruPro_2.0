@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { workspaceHref } from "@/lib/workspace-modules";
 import { ArrowRight, ArrowUpRight, CalendarDays, CheckCheck, Clock3, Gauge, Layers, Thermometer, TriangleAlert, Waves, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,9 +39,11 @@ function StatusBadge({ instrument, today }: { instrument: Instrument; today: str
 
 export function UpcomingCalibrations({
   instruments,
+  scope,
   today,
 }: {
   instruments: Instrument[];
+  scope: string | null;
   today: string;
 }) {
   return (
@@ -53,7 +56,7 @@ export function UpcomingCalibrations({
           </h2>
         </CardTitle>
         <CardAction className="max-sm:col-start-1 max-sm:row-start-2 max-sm:justify-self-start">
-          <Button variant="link" size="sm" className="px-0" render={<Link href="/planejamento" />}>
+          <Button variant="link" size="sm" className="px-0" render={<Link href={workspaceHref("/planejamento", scope)} />}>
             Ver todos <ArrowRight aria-hidden="true" />
           </Button>
         </CardAction>
@@ -73,7 +76,7 @@ export function UpcomingCalibrations({
             {instruments.map((instrument) => (
               <TableRow key={instrument.id}>
                 <TableCell className="max-w-64 pl-4 whitespace-normal">
-                  <Link href={`/instrumentos?q=${encodeURIComponent(instrument.tag)}`} className="font-mono text-xs font-semibold text-primary hover:underline">
+                  <Link href={workspaceHref(`/instrumentos?q=${encodeURIComponent(instrument.tag)}`, scope)} className="font-mono text-xs font-semibold text-primary hover:underline">
                     {instrument.tag}
                   </Link>
                   <div className="mt-0.5 text-xs text-muted-foreground">{instrument.description}</div>
@@ -84,7 +87,7 @@ export function UpcomingCalibrations({
                 <TableCell className="pr-4 text-right">
                   <Button variant="ghost" size="icon-sm"
                     aria-label={`Calibrar ${instrument.tag}`} title={`Calibrar ${instrument.tag}`}
-                    render={<Link href={`/calibracoes?tag=${encodeURIComponent(instrument.tag)}`} />}>
+                    render={<Link href={workspaceHref(`/calibracoes?tag=${encodeURIComponent(instrument.tag)}`, scope)} />}>
                     <ArrowUpRight aria-hidden="true" />
                   </Button>
                 </TableCell>
@@ -104,10 +107,12 @@ export function UpcomingCalibrations({
 
 export function AttentionAlerts({
   instruments,
+  scope,
   today,
   alertCount,
 }: {
   instruments: Instrument[];
+  scope: string | null;
   today: string;
   alertCount: number;
 }) {
@@ -121,7 +126,7 @@ export function AttentionAlerts({
         {instruments.map((instrument) => {
           const overdue = ["Vencido", "Reprovado"].includes(getCalibrationStatus(instrument, today));
           return (
-            <Link href={`/instrumentos?q=${encodeURIComponent(instrument.tag)}`} key={instrument.id}
+            <Link href={workspaceHref(`/instrumentos?q=${encodeURIComponent(instrument.tag)}`, scope)} key={instrument.id}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
               <span className={`grid size-8 place-items-center rounded-lg ${overdue ? "bg-danger-soft text-danger" : "bg-warning-soft text-warning"}`}>
                 {overdue ? <TriangleAlert size={16} aria-hidden="true" /> : <Clock3 size={16} aria-hidden="true" />}
@@ -142,7 +147,7 @@ export function AttentionAlerts({
         </p>}
       </CardContent>
       <CardFooter className="mt-auto">
-        <Button variant="link" size="sm" className="px-0" render={<Link href="/planejamento" />}>
+        <Button variant="link" size="sm" className="px-0" render={<Link href={workspaceHref("/planejamento", scope)} />}>
           Acompanhar planejamento <ArrowRight aria-hidden="true" />
         </Button>
       </CardFooter>

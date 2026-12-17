@@ -5,6 +5,7 @@ import { getProfileCompletionPath, isProfileComplete } from "@/lib/profile-compl
 import { getInstrumentReturnPath } from "@/lib/instrument-path";
 import { getPublicSupabaseEnvironment } from "@/lib/env";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
+import { resolveWorkspaceRoute } from "@/lib/workspace-route-access";
 import { getSupabaseServerUrl } from "@/lib/supabase/server-url";
 
 const PUBLIC_PATHS = [
@@ -83,7 +84,7 @@ export async function updateSupabaseSession(
 
   if (request.method === "GET" && pathname !== "/completar-perfil") {
     const { data: profile, error: profileError } = await supabase
-      .from("profiles").select("display_name, job_title").eq("id", data.user.id).maybeSingle();
+      .from("profiles").select("display_name, job_title, role").eq("id", data.user.id).maybeSingle();
     if (profileError) throw profileError;
     if (!profile || !isProfileComplete(profile)) {
       const completion = NextResponse.redirect(new URL(getProfileCompletionPath(pathname + search), request.url));
@@ -92,6 +93,15 @@ export async function updateSupabaseSession(
       return completion;
     }
 
+    const route = await resolveWorkspaceRoute(supabase, data.user.id, profile.role, new URL(request.url));
+    if (route.status !== "allowed") {
+      const result = route.status === "denied"
+        ? NextResponse.rewrite(new URL("/acesso-indisponivel", request.url), { status: 404 })
+        : NextResponse.redirect(new URL(route.destination, request.url));
+      response.cookies.getAll().forEach((cookie) => result.cookies.set(cookie));
+      result.headers.set("Cache-Control", "private, no-store");
+      return result;
+    }
   }
 
   return response;
