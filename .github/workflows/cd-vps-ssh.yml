@@ -55,10 +55,30 @@ jobs:
             "$VPS_USER@$VPS_HOST" "$COMANDO"
           )
 
-          # Confere a resposta do check e mantém a saída do deploy em tempo real.
-          if [[ -n "$ESPERADO" ]]; then
-            result="$(ssh "${ssh_args[@]}")"
-            test "$result" = "$ESPERADO"
-          else
+          # Só repete o teste de conexão. O deploy mantém a saída em tempo real.
+          if [[ -z "$ESPERADO" ]]; then
             ssh "${ssh_args[@]}"
+            exit $?
           fi
+
+          for tentativa in 1 2 3; do
+            if result="$(LC_ALL=C ssh "${ssh_args[@]}" 2>"$ssh_dir/check_stderr")"; then
+              cat "$ssh_dir/check_stderr" >&2
+              if [[ "$result" != "$ESPERADO" ]]; then
+                echo "O teste SSH retornou uma resposta inesperada." >&2
+                exit 1
+              fi
+              exit 0
+            else
+              ssh_status=$?
+            fi
+
+            cat "$ssh_dir/check_stderr" >&2
+            if [[ "$ssh_status" -ne 255 || "$tentativa" -eq 3 ]] ||
+              ! grep -Eq '^ssh: connect to host .+ port [0-9]+: (Network is unreachable|No route to host|Connection timed out|Connection refused)$' "$ssh_dir/check_stderr"; then
+              exit "$ssh_status"
+            fi
+
+            echo "Falha de rede no teste SSH (tentativa $tentativa de 3). Nova tentativa em 10 segundos." >&2
+            sleep 10
+          done
