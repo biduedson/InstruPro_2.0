@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE nonconformity_accounts (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO nonconformity_accounts (kind, role)
 VALUES ('manager','admin'), ('operator','user'), ('reviewer','user'), ('outsider','user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, kind FROM nonconformity_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, kind, 'Cargo de teste' FROM nonconformity_accounts;
 GRANT SELECT ON nonconformity_accounts TO authenticated;
 
 CREATE FUNCTION pg_temp.record_nonconformity_calibration(

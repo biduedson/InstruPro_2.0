@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { workspaceHref } from "@/lib/workspace-modules";
 import { CalendarDays, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -73,7 +74,9 @@ function isAttentionStatus(status: CalibrationStatus): boolean {
   return status === "Vencido" || status === "Próximo do vencimento" || status === "Reprovado";
 }
 
-export function Dashboard({ data }: { data: DashboardData }) {
+type Props = { data: DashboardData; scope: string | null; canViewReports: boolean };
+
+export function Dashboard({ data, scope, canViewReports }: Props) {
   const { instruments, calibrationCount, today } = data;
   const counts = getStatusCounts(instruments, today);
   const coverage = instruments.length
@@ -111,7 +114,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
               <CalendarDays aria-hidden="true" />
               {getMonthLabel(today)}
             </Badge>
-            <Button size="lg" className={styles.primaryAction} render={<Link href="/calibracoes" />}>
+            <Button size="lg" className={styles.primaryAction} render={<Link href={workspaceHref("/calibracoes", scope)} />}>
               <Plus aria-hidden="true" />
               Nova calibração
             </Button>
@@ -124,16 +127,18 @@ export function Dashboard({ data }: { data: DashboardData }) {
         <CalibrationPerformanceChart
           monthly={getMonthlyCalibrations(data)}
           calibrationCount={calibrationCount}
+          reportHref={canViewReports ? workspaceHref("/relatorios", scope) : undefined}
         />
         <ComplianceCard
           counts={counts}
           coverage={coverage}
+          scope={scope}
           instrumentCount={instruments.length}
         />
       </div>
       <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-6">
-        <UpcomingCalibrations instruments={upcoming} today={today} />
-        <AttentionAlerts instruments={alerts} today={today} alertCount={alertCount} />
+        <UpcomingCalibrations scope={scope} instruments={upcoming} today={today} />
+        <AttentionAlerts scope={scope} instruments={alerts} today={today} alertCount={alertCount} />
       </div>
     </div>
   );

@@ -27,6 +27,10 @@ export function UnitInviteForm({ roles, defaultRole, action }: Props) {
         <Input id={id + "-email"} name="email" type="email" autoComplete="email" required maxLength={254} />
       </Field>
       <Field>
+        <FieldLabel htmlFor={id + "-job-title"}>Cargo da pessoa convidada</FieldLabel>
+        <Input id={id + "-job-title"} name="jobTitle" autoComplete="off" required maxLength={100} />
+      </Field>
+      <Field>
         <FieldLabel htmlFor={id + "-role"}>Papel na unidade</FieldLabel>
         <NativeSelect id={id + "-role"} name="role" value={role} onChange={(event) => setRole(event.target.value)}
           aria-describedby={id + "-description"} className="w-full">

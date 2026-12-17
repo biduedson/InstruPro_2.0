@@ -5,6 +5,7 @@ import { calibrationRecordColumns, persistedCalibrationSchema, type CalibrationR
 export type { CalibrationRecord } from "@/app/(workspace)/calibracoes/_lib/calibration-record";
 import { revalidatePath } from "next/cache";
 import { getOperationalDate } from "@/lib/operational-date";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getInstrumentOperator } from "@/app/(workspace)/instrumentos/_lib/instrument-access";
 import { z } from "zod";
@@ -72,7 +73,8 @@ function friendlyError(message: string, code: string | undefined): string {
 async function getAuthenticatedClient() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
-  return error || !data.user ? null : supabase;
+  if (error || !data.user || !(await hasCompletedProfile(supabase, data.user.id))) return null;
+  return supabase;
 }
 
 export async function saveCalibrationDraft(identity: unknown, input: unknown): Promise<DraftActionResult> {

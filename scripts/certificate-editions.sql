@@ -2,8 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE issuance_fixture (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid());
 INSERT INTO issuance_fixture (kind) VALUES ('manager'), ('technician'), ('approver'), ('observer'), ('outsider');
-INSERT INTO public.profiles (id, role, display_name)
-  SELECT id, CASE WHEN kind = 'manager' THEN 'admin' ELSE 'user' END, kind FROM issuance_fixture;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, CASE WHEN kind = 'manager' THEN 'admin' ELSE 'user' END, kind, 'Cargo de teste' FROM issuance_fixture;
 GRANT ALL ON issuance_fixture TO authenticated;
 
 CREATE FUNCTION pg_temp.record_signed_test_calibration(unit_key uuid, instrument_key uuid, execution_day date)

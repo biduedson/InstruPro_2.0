@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import type { RecordFormResult } from "@/components/shared/record-form";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const policySchema = z.object({
@@ -22,6 +23,9 @@ export async function saveAlertPolicy(unitId: string, version: number, _result: 
   const supabase = await createSupabaseServerClient();
   const { data: auth, error } = await supabase.auth.getUser();
   if (error || !auth.user) return { status: "error", message: "Entre novamente para configurar os alertas." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
   const values = parsed.data;
   const result = await supabase.rpc("save_calibration_alert_policy", {
     target_unit: values.unitId, expected_version: values.version, turn_on: values.enabled, send_email: values.email,
@@ -41,6 +45,9 @@ export async function markAlertRead(id: string): Promise<void> {
   const supabase = await createSupabaseServerClient();
   const { data: auth, error } = await supabase.auth.getUser();
   if (error || !auth.user) return;
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return;
+  }
   const result = await supabase.rpc("mark_calibration_alert_read", { target_alert: id });
   if (!result.error) revalidatePath("/alertas");
 }

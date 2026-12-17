@@ -17,6 +17,9 @@ DECLARE
   occupied_reading jsonb := '{"position":1,"line":3,"target":{"phase":"As Found","cycle":"Ascendente","reference":0,"point_index":1,"repetition":2},"indicated":5,"captured_at":"2026-12-11T10:30:01-03:00"}';
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', owner::text, true);
+  INSERT INTO public.profiles (id, display_name, job_title)
+  VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste')
+  ON CONFLICT (id) DO NOTHING;
   INSERT INTO public.instruments (tag, description, area, variable, unit, range_min, range_max, tolerance)
   VALUES ('MEAS-IMPORT', 'Sensor', 'Oficina', 'Pressão', 'bar', 0, 10, 1) RETURNING id INTO instrument;
 
@@ -79,6 +82,8 @@ BEGIN
   END IF;
 
   PERFORM set_config('request.jwt.claim.sub', outsider::text, true);
+  INSERT INTO public.profiles (id, display_name, job_title)
+  VALUES (outsider, 'Conta externa de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
   IF EXISTS (SELECT FROM public.measurement_import_batches b WHERE b.id = batch_id) THEN
     RAISE EXCEPTION 'The batch is readable by another account.';
   END IF;

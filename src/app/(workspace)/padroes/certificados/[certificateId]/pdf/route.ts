@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Context = { params: Promise<{ certificateId: string }> };
@@ -17,9 +18,15 @@ export async function GET(_request: Request, { params }: Context): Promise<Respo
   if (authError || !auth.user) {
     return new Response("Sessão necessária.", { status: 401, headers: privateHeaders });
   }
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return new Response("Complete seu perfil para acessar este arquivo.", { status: 403, headers: privateHeaders });
+  }
 
   const { data, error } = await supabase.rpc("download_audited_reference_pdf", { target_certificate: certificateId })
     .select("content").maybeSingle();
+  if (error?.code === "42501") {
+    return new Response("Você não tem permissão para baixar este arquivo.", { status: 403, headers: privateHeaders });
+  }
   if (error) return new Response("Não foi possível baixar o anexo.", { status: 500, headers: privateHeaders });
   if (!data) return new Response("Anexo não encontrado.", { status: 404, headers: privateHeaders });
 

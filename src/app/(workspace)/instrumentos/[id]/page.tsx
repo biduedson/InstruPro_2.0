@@ -41,9 +41,11 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
     getInstrumentEvents(instrument.id),
     getInstrumentOperator({ workspaceUnitId: instrument.workspace_unit_id }),
   ]);
+  const scopes = await getInstrumentScopes(instrument.workspace_unit_id ? "/nao-conformidades" : "/instrumentos");
   const transferScopes = instrument.workspace_unit_id === null && operator.status === "allowed"
-    ? (await getInstrumentScopes())?.filter((scope) => scope.canEdit)
+    ? scopes?.filter((scope) => scope.canEdit)
     : undefined;
+  const canViewNonconformity = !!scopes?.some((scope) => scope.id === instrument.workspace_unit_id);
   const status = getCalibrationStatus(
     instrument,
     getOperationalDate(),
@@ -62,9 +64,9 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
       {instrument.workspace_unit_id && instrument.operational_status === "Bloqueado" && (
         <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 has-data-[slot=alert-action]:pr-3">
           <AlertTitle>Instrumento bloqueado para operação.</AlertTitle>
-          <AlertAction className="static"><Button variant="outline" render={<Link href={"/nao-conformidades?unidade=" + instrument.workspace_unit_id + "&instrumento=" + instrument.id} />}>
+          {canViewNonconformity && <AlertAction className="static"><Button variant="outline" render={<Link href={"/nao-conformidades?unidade=" + instrument.workspace_unit_id + "&instrumento=" + instrument.id} />}>
             <AlertTriangle aria-hidden="true" /> Consultar não conformidades
-          </Button></AlertAction>
+          </Button></AlertAction>}
         </Alert>
       )}
       <Card aria-label="Dados do instrumento">

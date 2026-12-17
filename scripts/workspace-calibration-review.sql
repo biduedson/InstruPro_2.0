@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE review_accounts (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO review_accounts (kind, role)
 VALUES ('manager','admin'), ('author','user'), ('reviewer','user'), ('approver','user'), ('reader','user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, kind FROM review_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, kind, 'Cargo de teste' FROM review_accounts;
 GRANT SELECT ON review_accounts TO authenticated;
 
 CREATE FUNCTION pg_temp.complete_unit_review_fixture(unit_key uuid, tag text) RETURNS uuid LANGUAGE plpgsql AS $$

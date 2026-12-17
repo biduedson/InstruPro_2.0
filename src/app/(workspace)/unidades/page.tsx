@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Building2, ScrollText } from "lucide-react";
 import { z } from "zod";
 import { getUserProfile } from "@/lib/profile";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { RecordForm } from "@/components/shared/record-form";
 import { changeUnitDirectory } from "./_actions/unit-directory-actions";
 import { WorkspaceUnitDetails } from "./_components/workspace-unit-details";
-import { getUnitDirectory } from "./_lib/unit-directory-data";
+import { getUnitDirectory, getUnitManagementRole } from "./_lib/unit-directory-data";
 
 export const metadata: Metadata = { title: "Empresas e unidades | CalibSys" };
 
@@ -23,6 +24,10 @@ export default async function WorkspaceUnitsPage({ searchParams }: Props) {
     ? directory?.units?.find((unit) => unit.id === requested.data)
     : directory?.units?.[0];
 
+  if (params.unidade !== undefined && (!requested.success || !selected)) notFound();
+  const canAudit = selected && directory && (getUnitManagementRole(selected, directory.accountId) ||
+    selected.workspace_unit_members.some((member) => member.account_id === directory.accountId && member.accepted_at !== null && member.role === "auditor"));
+
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
@@ -31,11 +36,11 @@ export default async function WorkspaceUnitsPage({ searchParams }: Props) {
           <p className="dashboard-subtitle">Gerencie os vínculos de acesso e abra o inventário de cada unidade.</p>
         </div>
       </div>
-      <div>
-        <Button variant="outline" render={<Link href="/auditoria" />}>
+      {canAudit && <div>
+        <Button variant="outline" render={<Link href={"/auditoria?unidade=" + selected.id} />}>
           <ScrollText aria-hidden="true" /> Auditoria
         </Button>
-      </div>
+      </div>}
       {directory && (
         <Card>
           <CardContent className="space-y-3">

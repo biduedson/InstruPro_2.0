@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
-import { ROLE_LABELS } from "@/lib/profile";
+import { hasCompletedProfile, ROLE_LABELS } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UNIT_ROLES } from "@/lib/workspace-unit-roles";
 import { DEFAULT_UNIT_INVITE_ROLE, unitAccessCommand } from "../_lib/unit-access-schema";
@@ -19,12 +19,15 @@ export async function manageUnitAccess(target: Target, _state: RecordFormResult,
   const role = target.command === "invite" && (label === null || label === "")
     ? DEFAULT_UNIT_INVITE_ROLE
     : UNIT_ROLES.find((value) => ROLE_LABELS[value] === label);
-  const parsed = unitAccessCommand.safeParse({ ...target, role, email: form.get("email") });
-  if (!parsed.success) return { status: "error", message: "Confira os dados informados." };
+  const parsed = unitAccessCommand.safeParse({ ...target, role, email: form.get("email"), jobTitle: form.get("jobTitle") });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.path[0] === "jobTitle" ? "Informe um cargo com at? 100 caracteres." : "Confira os dados informados." };
 
   const supabase = await createSupabaseServerClient();
   const { data: auth, error } = await supabase.auth.getUser();
   if (error || !auth.user) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
 
   const action = parsed.data;
   if (action.command === "invite" || action.command === "resendEmailInvite") {
@@ -33,7 +36,8 @@ export async function manageUnitAccess(target: Target, _state: RecordFormResult,
 
     const created = action.command === "invite"
       ? await supabase.rpc("create_workspace_unit_email_invitation", {
-        target_unit: action.unitId, recipient_email: action.email, member_role: action.role,
+        target_unit: action.unitId, recipient_email: action.email,
+        recipient_job_title: action.jobTitle, member_role: action.role,
       }).single()
       : await supabase.rpc("renew_workspace_unit_email_invitation", {
         target_unit: action.unitId, target_invitation: action.invitationId,

@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE resume_accounts (label text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO resume_accounts (label, role) VALUES ('author', 'admin'), ('member', 'user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, label FROM resume_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, label, 'Cargo de teste' FROM resume_accounts;
 GRANT SELECT ON resume_accounts TO authenticated;
 SET LOCAL ROLE authenticated;
 

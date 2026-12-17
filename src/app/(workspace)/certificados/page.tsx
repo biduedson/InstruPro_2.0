@@ -39,10 +39,6 @@ export default async function CertificadosPage({ searchParams }: Props) {
   const substituted = signature !== null && signature.revision < (revisions[0] ?? 0);
   const unitNav = scopes?.length ? (
     <nav className="flex flex-wrap gap-2 no-print" aria-label="Inventário de certificados">
-      <Button variant={!scope ? "secondary" : "outline"}
-        render={<Link href="/certificados" aria-current={!scope ? "page" : undefined} />}>
-        <UserRound aria-hidden="true" /> Pessoal
-      </Button>
       {scopes.map((item) => <Button key={item.id} variant={item.id === scope?.id ? "secondary" : "outline"}
         render={<Link href={"/certificados?unidade=" + item.id} aria-current={item.id === scope?.id ? "page" : undefined} />}>
         <Building2 aria-hidden="true" /> {item.company} · {item.name}

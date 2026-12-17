@@ -1,5 +1,7 @@
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS test_owner \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.reference_standards (code, description, quantity, unit, range_min, range_max)
 VALUES ('PDF-SPEC', 'Reference PDF', 'Pressão', 'bar', 0, 100) RETURNING id AS standard_id \gset
 
@@ -45,6 +47,8 @@ BEGIN
 END $$;
 
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS other_owner \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 DO $$ BEGIN
   IF EXISTS (SELECT FROM public.reference_certificate_pdfs) THEN
     RAISE EXCEPTION 'Attachment visible outside its account.';

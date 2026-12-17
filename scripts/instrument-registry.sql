@@ -15,6 +15,8 @@ END $$;
 
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS owner_id \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.instruments (
     tag, description, area, variable, range_min, range_max, unit, tolerance,
@@ -60,6 +62,8 @@ BEGIN
 END $$;
 
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS other_user \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 DO $$ BEGIN
     IF EXISTS (SELECT 1 FROM public.instruments WHERE tag = 'REGISTRY-01') THEN
         RAISE EXCEPTION 'Another owner can see the instrument.';

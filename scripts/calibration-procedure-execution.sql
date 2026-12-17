@@ -1,6 +1,6 @@
 RESET ROLE;
 SELECT gen_random_uuid() AS execution_owner, gen_random_uuid() AS execution_other \gset
-INSERT INTO public.profiles (id, role) VALUES (:'execution_owner', 'admin');
+INSERT INTO public.profiles (id, role, display_name, job_title) VALUES (:'execution_owner', 'admin', 'Perfil de teste', 'Cargo de teste');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', :'execution_owner', false),
        set_config('execution_test.other', :'execution_other', false),

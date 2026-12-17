@@ -5,7 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const profileInputSchema = z.object({
   display_name: z.string().trim().min(1, "Informe o nome.").max(100),
-  job_title: z.string().trim().max(100),
+  job_title: z.string().trim().min(1, "Informe seu cargo.").max(100),
   company: z.string().trim().max(160),
 });
 

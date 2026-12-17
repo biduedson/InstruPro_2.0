@@ -32,6 +32,7 @@ type Props = {
   instruments: Instrument[];
   workspaceUnitId?: string;
   canWrite: boolean;
+  canExport: boolean;
   accountId?: string;
   referenceChoices: ReferenceChoice[] | null;
   procedureChoices: ProcedureChoice[] | null;
@@ -49,6 +50,7 @@ export function CalibrationWorkspace({
   instruments,
   workspaceUnitId,
   canWrite,
+  canExport,
   accountId,
   referenceChoices,
   procedureChoices,
@@ -79,9 +81,9 @@ export function CalibrationWorkspace({
           <h1>Calibrações</h1>
           <p className="dashboard-subtitle">Resultados rastreáveis, do primeiro ponto à decisão final.</p>
         </div>
-        <div className="dashboard-heading-actions">
+        {canExport && <div className="dashboard-heading-actions">
           <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" workspaceUnitId={workspaceUnitId} />
-        </div>
+        </div>}
       </div>
       {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
       {workspaceUnitId && (

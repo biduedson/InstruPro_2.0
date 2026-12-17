@@ -39,6 +39,7 @@ export default async function InstrumentosPage({ searchParams }: Props) {
   const requested = z.uuid().safeParse(params.unidade);
   const scope = requested.success ? scopes?.find(({ id }) => id === requested.data) : undefined;
   if (params.unidade !== undefined && !scope && scopes) notFound();
+  const canExport = scope ? (scope.canEdit || scope.role === "auditor") : !!profile && !isWorkspaceReadOnly(profile.role);
   const canEdit = scope?.canEdit ?? (params.unidade === undefined && !!profile && !isWorkspaceReadOnly(profile.role));
   const { instruments, errorMessage } = params.unidade !== undefined && !scope
     ? { instruments: [], errorMessage: "Não foi possível consultar o inventário da unidade." }
@@ -83,17 +84,14 @@ export default async function InstrumentosPage({ searchParams }: Props) {
           <p className="dashboard-subtitle">{scope ? scope.company + " · " + scope.name : "Inventário pessoal"}</p>
         </div>
         <div className="dashboard-heading-actions instrument-heading-actions">
-          {canEdit && !scope && <Button variant="outline" render={<Link href="/instrumentos/importar" />}><Upload aria-hidden="true" /> Importar instrumentos</Button>}
-          {!errorMessage && <InstrumentExportButton report={inventoryReport} context={exportContext} workspaceUnitId={scope?.id} />}
+          {canEdit && !scope && <Button variant="outline" render={<Link href="/instrumentos/importar?escopo=pessoal" />}><Upload aria-hidden="true" /> Importar instrumentos</Button>}
+          {canExport && !errorMessage && <InstrumentExportButton report={inventoryReport} context={exportContext} workspaceUnitId={scope?.id} />}
           {canEdit && <InstrumentFormDialog key={scope?.id ?? "personal"} mode="create" label="Novo instrumento" workspaceUnitId={scope?.id} />}
         </div>
       </div>
 
       {!!scopes?.length && (
         <nav aria-label="Inventários disponíveis" className="flex flex-wrap gap-2">
-          <Button variant={scope ? "outline" : "secondary"} render={<Link href="/instrumentos" aria-current={scope ? undefined : "page"} />}>
-            <UserRound aria-hidden="true" /> Inventário pessoal
-          </Button>
           {scopes.map((option) => (
             <Button key={option.id} variant={scope?.id === option.id ? "secondary" : "outline"}
               className="h-auto min-h-10 max-w-full whitespace-normal break-words text-left"
