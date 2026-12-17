@@ -48,17 +48,17 @@ export default async function AcceptInvitationPage({ params, searchParams }: Pro
             <Image src="/calibsys-emblem.png" alt="" width={48} height={48} className="size-12 object-contain" />
             <span className="text-xl font-semibold">CalibSys</span>
           </div>
-          <CardTitle><h1 className="text-2xl">{invitation?.kind === "owner" ? "Ative sua conta de responsável" : invitation ? "Você recebeu um convite" : "Convite indisponível"}</h1></CardTitle>
+          <CardTitle><h1 className="text-2xl">{invitation?.kind === "owner" ? "Ative sua conta de administrador" : invitation ? "Você recebeu um convite" : "Convite indisponível"}</h1></CardTitle>
           <CardDescription>
-            {invitation ? invitation.organization_name : "O link está vencido, foi usado ou cancelado. Peça um novo convite ao administrador da unidade."}
+            {invitation?.kind === "owner" ? "Depois de ativar sua conta, você poderá cadastrar a empresa e a primeira unidade." : invitation ? invitation.organization_name : "O link está vencido, foi usado ou cancelado. Peça um novo convite a quem configurou seu acesso."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {invitation && token ? (
             <>
               <div className="space-y-2 rounded-lg border border-border bg-muted/35 p-4 text-sm">
-                <div className="flex items-center gap-2"><Building2 className="size-4" aria-hidden="true" /> {invitation.unit_name}</div>
-                <div className="flex items-center gap-2"><ShieldCheck className="size-4" aria-hidden="true" /> <Badge variant="secondary">{invitation.kind === "owner" ? "Responsável pela empresa" : ROLE_LABELS[invitation.role]}</Badge></div>
+                {invitation.kind === "unit" && <div className="flex items-center gap-2"><Building2 className="size-4" aria-hidden="true" /> {invitation.unit_name}</div>}
+                <div className="flex items-center gap-2"><ShieldCheck className="size-4" aria-hidden="true" /> <Badge variant="secondary">{invitation.kind === "owner" ? "Administrador" : ROLE_LABELS[invitation.role]}</Badge></div>
               </div>
               <AcceptInvitationForm newAccount={Boolean(confirmation)} signedIn={signedIn}
                 firstOwner={invitation.kind === "owner"}

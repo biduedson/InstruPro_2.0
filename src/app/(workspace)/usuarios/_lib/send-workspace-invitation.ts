@@ -38,10 +38,10 @@ export async function sendWorkspaceInvitation(token: string, smtp: NonNullable<R
   await deliverInvitationEmail({ token, email: invitation.email, organization: invitation.organization_name, confirmation }, smtp);
 }
 
-type Delivery = { token: string; email: string; organization: string; confirmation?: string; firstOwner?: boolean };
+type Delivery = { token: string; email: string; organization: string | null; confirmation?: string };
 
 export async function deliverInvitationEmail(
-  { token, email, organization, confirmation, firstOwner }: Delivery,
+  { token, email, organization, confirmation }: Delivery,
   smtp: NonNullable<ReturnType<typeof readInvitationMailConfig>>,
 ): Promise<void> {
   const site = getPublicSupabaseEnvironment().NEXT_PUBLIC_SITE_URL;
@@ -52,7 +52,6 @@ export async function deliverInvitationEmail(
     url: link.toString(),
     logoUrl: new URL("/calibsys-emblem.png", site).toString(),
     newAccount: Boolean(confirmation),
-    firstOwner,
   });
 
   const transport = nodemailer.createTransport({

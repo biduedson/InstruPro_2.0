@@ -14,7 +14,7 @@ const invitationSchema = z.object({
   expires_at: z.iso.datetime({ offset: true }),
 });
 
-const ownerBootstrapSchema = invitationSchema.omit({ role: true }).extend({
+const ownerBootstrapSchema = invitationSchema.pick({ email: true, expires_at: true }).extend({
   auth_account_id: z.uuid(),
   verification_type: z.enum(["invite", "recovery"]),
 });
