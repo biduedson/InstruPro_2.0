@@ -2,6 +2,7 @@
 
 import { REPORT_FILE_KEYS } from "@/app/(workspace)/relatorios/_lib/report-selection";
 import { z } from "zod";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const auditExportSchema = z.discriminatedUnion("kind", [
@@ -15,6 +16,9 @@ export async function authorizeAuditedExport(input: unknown): Promise<{ allowed:
   const supabase = await createSupabaseServerClient();
   const { data: auth, error } = await supabase.auth.getUser();
   if (error || !auth.user) return { allowed: false };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { allowed: false };
+  }
 
   if (parsed.data.kind === "report") {
     const result = await supabase.rpc("record_audited_report_export", {

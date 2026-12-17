@@ -1,5 +1,5 @@
 SELECT gen_random_uuid() AS admin_id, gen_random_uuid() AS user_id \gset
-INSERT INTO public.profiles(id, role) VALUES (:'admin_id', 'admin'), (:'user_id', 'user');
+INSERT INTO public.profiles (id, role, display_name, job_title) VALUES (:'admin_id', 'admin', 'Perfil de teste', 'Cargo de teste'), (:'user_id', 'user', 'Perfil de teste', 'Cargo de teste');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', :'admin_id', false) AS auth_id \gset
 SELECT set_config('review.date', ((statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date - 1)::text, false) AS review_date \gset

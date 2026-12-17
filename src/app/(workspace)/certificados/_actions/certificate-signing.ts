@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const requestSchema = z.object({
@@ -21,6 +22,9 @@ export async function signCertificate(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return { status: "error", message: "Entre novamente para assinar o certificado." };
+  if (!(await hasCompletedProfile(supabase, data.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
   const values = request.data;
   const result = await supabase.rpc("sign_calibration_certificate", {
     target_certificate: values.id, target_unit: values.unitId, expected_revision: values.revision,

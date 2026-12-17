@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const reviewDecisionSchema = z.object({
@@ -22,6 +23,9 @@ export async function decideCalibrationReview(
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
 
   const { data, error } = await supabase.rpc("transition_calibration_review", {
     target_calibration: parsed.data.calibrationId,

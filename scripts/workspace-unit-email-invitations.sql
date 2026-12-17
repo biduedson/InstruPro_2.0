@@ -195,6 +195,10 @@ BEGIN
   IF public.accept_workspace_unit_email_invitation(new_invitation.invite_token) <> second_unit THEN
     RAISE EXCEPTION 'A confirmed new account could not activate its access';
   END IF;
+  IF EXISTS (SELECT 1 FROM public.workspace_unit_members WHERE account_id = new_id) THEN
+    RAISE EXCEPTION 'The new account saw workspace memberships before completing its profile';
+  END IF;
+  UPDATE public.profiles SET display_name = 'Pessoa convidada' WHERE id = new_id;
   IF NOT EXISTS (
     SELECT 1 FROM public.workspace_unit_members WHERE unit_id = second_unit AND account_id = new_id AND role = 'viewer'
   ) THEN

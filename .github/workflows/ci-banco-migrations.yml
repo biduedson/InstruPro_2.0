@@ -56,6 +56,12 @@ jobs:
             < scripts/workspace-unit-email-invitations.sql
       - name: Testar ativação do primeiro responsável
         run: docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/workspace-owner-bootstrap.sql
+      - name: Testar autorização por operação e por unidade
+        run: |
+          for scenario in workspace-operation-permissions workspace-calibration-review work-orders workspace-activity-audit \
+            offline-calibration-drafts device-reading-reviews measurement-file-confirmation inventory-import-batch; do
+            docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "scripts/${scenario}.sql"
+          done
       - name: Mostrar estado dos serviços em caso de falha
         if: failure()
         run: docker compose ps --all

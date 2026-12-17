@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE history_accounts (label text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO history_accounts (label, role)
 VALUES ('admin', 'admin'), ('owner', 'user'), ('reader', 'user'), ('outsider', 'user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, label FROM history_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, label, 'Cargo de teste' FROM history_accounts;
 GRANT SELECT ON history_accounts TO authenticated;
 
 SET LOCAL ROLE authenticated;

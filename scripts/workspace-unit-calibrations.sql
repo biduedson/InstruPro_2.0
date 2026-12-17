@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE calibration_accounts (key text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO calibration_accounts (key, role)
 VALUES ('admin', 'admin'), ('tech', 'viewer'), ('viewer', 'user'), ('outside', 'user');
-INSERT INTO public.profiles (id, role) SELECT id, role FROM calibration_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, 'Perfil de teste', 'Cargo de teste' FROM calibration_accounts;
 GRANT SELECT ON calibration_accounts TO authenticated;
 
 SET LOCAL ROLE authenticated;

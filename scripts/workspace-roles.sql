@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE workspace_role_fixtures (role text PRIMARY KEY, id uuid DEFAULT gen_random_uuid());
 INSERT INTO workspace_role_fixtures (role)
 VALUES ('admin'), ('user'), ('technician'), ('reviewer'), ('approver'), ('auditor'), ('viewer');
-INSERT INTO public.profiles (id, role) SELECT id, role FROM workspace_role_fixtures;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, 'Perfil de teste', 'Cargo de teste' FROM workspace_role_fixtures;
 GRANT SELECT ON workspace_role_fixtures TO authenticated;
 
 INSERT INTO public.reference_standards (user_id, code, description, quantity, unit, range_min, range_max)

@@ -2,8 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE integration_fixture (label text PRIMARY KEY, id uuid NOT NULL DEFAULT gen_random_uuid());
 INSERT INTO integration_fixture (label) VALUES ('owner_a'), ('owner_b'), ('viewer');
-INSERT INTO public.profiles (id, role, display_name)
-SELECT id, CASE WHEN label = 'viewer' THEN 'user' ELSE 'admin' END, label FROM integration_fixture;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, CASE WHEN label = 'viewer' THEN 'user' ELSE 'admin' END, label, 'Cargo de teste' FROM integration_fixture;
 GRANT ALL ON integration_fixture TO authenticated;
 GRANT SELECT ON integration_fixture TO anon;
 

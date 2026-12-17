@@ -2,8 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE offline_fixture (label text PRIMARY KEY, id uuid NOT NULL DEFAULT gen_random_uuid());
 INSERT INTO offline_fixture (label) VALUES ('owner'), ('technician');
-INSERT INTO public.profiles (id, role, display_name)
-SELECT id, CASE WHEN label = 'owner' THEN 'admin' ELSE 'user' END, label FROM offline_fixture;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, CASE WHEN label = 'owner' THEN 'admin' ELSE 'user' END, label, 'Cargo de teste' FROM offline_fixture;
 GRANT SELECT ON offline_fixture TO authenticated;
 SET LOCAL ROLE authenticated;
 

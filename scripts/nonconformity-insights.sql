@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE insight_accounts (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO insight_accounts (kind, role) VALUES ('manager','admin'), ('reader','user'), ('outsider','user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, kind FROM insight_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, kind, 'Cargo de teste' FROM insight_accounts;
 GRANT SELECT ON insight_accounts TO authenticated;
 
 CREATE FUNCTION pg_temp.record_insight_calibration(
@@ -63,6 +63,14 @@ BEGIN
 
   PERFORM set_config('request.jwt.claim.sub', reader_id::text, true);
   PERFORM public.accept_workspace_unit_invitation(unit_key);
+  BEGIN
+    PERFORM public.get_nonconformity_insights(unit_key, execution_day - 5, execution_day);
+    RAISE EXCEPTION 'Unit reader accessed the nonconformity report directly';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM set_config('request.jwt.claim.sub', manager_id::text, true);
+  PERFORM public.change_workspace_unit_member_role(unit_key, reader_id, 'auditor');
+  PERFORM set_config('request.jwt.claim.sub', reader_id::text, true);
   report := public.get_nonconformity_insights(unit_key, execution_day - 5, execution_day);
   IF NOT report @> '{"released":3,"failed":2,"drift_total":2}'::jsonb
     OR NOT report->'breakdown' @> '[

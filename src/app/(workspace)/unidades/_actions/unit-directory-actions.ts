@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { unitDirectoryCommand } from "../_lib/unit-directory-schema";
 
@@ -22,6 +23,9 @@ export async function changeUnitDirectory(
   const supabase = await createSupabaseServerClient();
   const { data: auth, error } = await supabase.auth.getUser();
   if (error || !auth.user) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
 
   const action = parsed.data;
   const result = await (function () {

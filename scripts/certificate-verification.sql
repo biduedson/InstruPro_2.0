@@ -2,8 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE verification_fixture (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid());
 INSERT INTO verification_fixture (kind) VALUES ('owner'), ('viewer'), ('outsider');
-INSERT INTO public.profiles (id, role, display_name)
-  SELECT id, CASE WHEN kind = 'owner' THEN 'admin' ELSE 'user' END, kind FROM verification_fixture;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, CASE WHEN kind = 'owner' THEN 'admin' ELSE 'user' END, kind, 'Cargo de teste' FROM verification_fixture;
 GRANT ALL ON verification_fixture TO authenticated;
 GRANT SELECT ON verification_fixture TO anon;
 

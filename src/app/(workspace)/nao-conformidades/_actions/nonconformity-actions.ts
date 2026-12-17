@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const description = z.string().trim().min(1).max(1000);
@@ -21,6 +22,9 @@ export async function assessNonconformityImpact(
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
 
   const { error } = await supabase.rpc("assess_instrument_nonconformity", {
     target_case: record.data.id, expected_version: record.data.version, impact: impact.data,
@@ -58,6 +62,9 @@ export async function saveNonconformityTreatment(
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
   const { error } = await supabase.rpc("save_nonconformity_treatment", {
     target_case: record.data.id, expected_version: record.data.version, treatment: treatment.data,
   });
@@ -80,6 +87,9 @@ export async function closeNonconformity(
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
   const { data, error } = await supabase.rpc("close_instrument_nonconformity", {
     target_case: record.data.id, expected_version: record.data.version, verification: verification.data,
   });

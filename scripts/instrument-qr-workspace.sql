@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE qr_accounts (label text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO qr_accounts (label, role) VALUES
   ('alpha','admin'), ('beta','admin'), ('operator','user'), ('reader','user'), ('other_unit','user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, label FROM qr_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, label, 'Cargo de teste' FROM qr_accounts;
 GRANT SELECT ON qr_accounts TO authenticated;
 
 CREATE FUNCTION pg_temp.record_qr_calibration(unit_key uuid, instrument_key uuid, executed_on date)

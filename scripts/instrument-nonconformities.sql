@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE nonconformity_accounts (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO nonconformity_accounts (kind, role)
 VALUES ('manager','admin'), ('operator','user'), ('reviewer','user'), ('approver','user'), ('outsider','user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, kind FROM nonconformity_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, kind, 'Cargo de teste' FROM nonconformity_accounts;
 GRANT SELECT ON nonconformity_accounts TO authenticated;
 
 CREATE FUNCTION pg_temp.record_nonconformity_calibration(
@@ -115,13 +115,16 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', approver_id::text, true);
   PERFORM public.accept_workspace_unit_invitation(unit_key);
   PERFORM public.transition_calibration_review(pending_key, 'pending_approval', 'accept', 'Failure confirmed');
+  IF EXISTS (SELECT FROM public.instrument_nonconformities WHERE calibration_id = pending_key) THEN
+    RAISE EXCEPTION 'Calibration approval granted access to nonconformity management';
+  END IF;
+  PERFORM set_config('request.jwt.claim.sub', manager_id::text, true);
   IF NOT EXISTS (SELECT FROM public.instrument_nonconformities WHERE calibration_id = pending_key
     AND impact_from IS NULL AND previous_calibration_id IS NULL AND opened_by = approver_id)
     OR NOT EXISTS (SELECT FROM public.instruments WHERE id = reviewed_instrument AND operational_status = 'Bloqueado') THEN
     RAISE EXCEPTION 'Approving a failed calibration did not open the case and block the instrument';
   END IF;
 
-  PERFORM set_config('request.jwt.claim.sub', manager_id::text, true);
   IF (SELECT count(*) FROM public.workspace_audit_events WHERE workspace_unit_id = unit_key
     AND event_kind = 'instrument_nonconformity_opened') <> 2
     OR NOT EXISTS (SELECT FROM public.workspace_audit_events WHERE workspace_unit_id = unit_key

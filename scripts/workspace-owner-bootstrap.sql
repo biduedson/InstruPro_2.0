@@ -142,6 +142,13 @@ BEGIN
   END;
 
   PERFORM set_config('request.jwt.claim.sub', current_setting('test.owner_bootstrap_account'), true);
+  BEGIN
+    PERFORM public.create_workspace_organization('Empresa sem perfil', 'Primeira unidade');
+    RAISE EXCEPTION 'Administrator created a company without completing their profile';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  UPDATE public.profiles SET display_name = 'Administrador fictício', job_title = 'Cargo de teste'
+    WHERE id = auth.uid();
   unit_key := public.create_workspace_organization('Empresa escolhida', 'Primeira unidade');
   IF NOT EXISTS (
     SELECT 1 FROM public.workspace_units AS unit
