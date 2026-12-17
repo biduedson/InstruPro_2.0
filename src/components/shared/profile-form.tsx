@@ -11,6 +11,7 @@ import { saveProfile } from "@/app/_actions/profile-actions";
 import { Button } from "@/components/ui/button";
 
 type Props = {
+  completionDestination?: string;
   profile: {
     display_name: string;
     job_title: string;
@@ -19,7 +20,7 @@ type Props = {
   } | null;
 };
 
-export function ProfileForm({ profile }: Props) {
+export function ProfileForm({ profile, completionDestination }: Props) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(profile?.display_name ?? "");
   const [jobTitle, setJobTitle] = useState(profile?.job_title ?? "");
@@ -37,7 +38,11 @@ export function ProfileForm({ profile }: Props) {
     if (result.status === "error") {
       setErrorMessage(result.message);
     } else {
-      setSuccessMessage("Perfil atualizado.");
+      if (completionDestination) {
+        router.replace(completionDestination);
+      } else {
+        setSuccessMessage("Perfil atualizado.");
+      }
       router.refresh();
     }
     setIsSaving(false);
@@ -59,11 +64,11 @@ export function ProfileForm({ profile }: Props) {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field className="gap-2 sm:col-span-2">
               <FieldLabel htmlFor="profile-display-name">Nome completo *</FieldLabel>
-              <Input id="profile-display-name" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
+              <Input id="profile-display-name" required maxLength={100} autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
             </Field>
             <Field className="gap-2">
-              <FieldLabel htmlFor="profile-job-title">Cargo</FieldLabel>
-              <Input id="profile-job-title" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} />
+              <FieldLabel htmlFor="profile-job-title">Cargo *</FieldLabel>
+              <Input id="profile-job-title" required maxLength={100} autoComplete="organization-title" value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} />
             </Field>
             <Field className="gap-2">
               <FieldLabel htmlFor="profile-company">Empresa</FieldLabel>

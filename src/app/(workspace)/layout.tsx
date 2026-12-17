@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { isProfileComplete } from "@/lib/profile-completion-path";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { getUserProfile, isWorkspaceReadOnly, ROLE_LABELS } from "@/lib/profile";
 
@@ -14,6 +15,10 @@ export default async function WorkspaceLayout({ children }: Props) {
 
   if (!profile) {
     redirect("/login");
+  }
+
+  if (!isProfileComplete(profile)) {
+    redirect("/completar-perfil");
   }
 
   return (
