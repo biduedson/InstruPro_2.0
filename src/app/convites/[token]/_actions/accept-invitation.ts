@@ -31,7 +31,7 @@ export async function acceptEmailInvitation(
   _state: RecordFormResult,
   form: FormData,
 ): Promise<RecordFormResult> {
-  const invalid = { status: "error", message: "Este convite está indisponível. Peça um novo convite à unidade." } as const;
+  const invalid = { status: "error", message: "Este convite está indisponível. Peça um novo convite a quem configurou seu acesso." } as const;
   const parsed = targetSchema.safeParse(target);
   if (!parsed.success) return invalid;
 
@@ -93,10 +93,10 @@ export async function acceptEmailInvitation(
       activation_token: token, target_account: invitation.auth_account_id,
     })
     : await supabase.rpc("accept_workspace_unit_email_invitation", { invite_token: token });
-  const unit = z.uuid().safeParse(destination);
-  if (error || !unit.success) return invalid;
+  const accepted = z.uuid().safeParse(destination);
+  if (error || !accepted.success) return invalid;
   cookieStore.set(proofCookie, "", { path: cookiePath, maxAge: 0 });
   revalidatePath("/usuarios");
   revalidatePath("/unidades");
-  redirect("/unidades?unidade=" + unit.data);
+  redirect(invitation.kind === "owner" ? "/unidades" : "/unidades?unidade=" + accepted.data);
 }

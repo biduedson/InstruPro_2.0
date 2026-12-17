@@ -1,21 +1,28 @@
 BEGIN;
 
-SAVEPOINT existing_account;
+-- Generate and reuse test identifiers across role changes in this transaction.
+DO $$
+BEGIN
+  PERFORM set_config('test.owner_bootstrap_token', gen_random_uuid()::text, true);
+  PERFORM set_config('test.owner_bootstrap_account', gen_random_uuid()::text, true);
+  PERFORM set_config('test.owner_bootstrap_existing_account', gen_random_uuid()::text, true);
+END;
+$$;
+
 INSERT INTO auth.users (id, email, email_confirmed_at)
-VALUES ('f4858548-b343-4ba4-88dd-522581460c42', 'existing-bootstrap@example.test', clock_timestamp());
+VALUES (current_setting('test.owner_bootstrap_existing_account')::uuid, 'existing-bootstrap@example.test', clock_timestamp());
 
 SET LOCAL ROLE service_role;
 DO $$
 BEGIN
   IF (SELECT status FROM public.prepare_workspace_owner_bootstrap(
-    'existing-bootstrap@example.test', 'Empresa teste', 'Primeira unidade', gen_random_uuid()
+    'existing-bootstrap@example.test', activation_token => gen_random_uuid()
   )) IS DISTINCT FROM 'existing_accounts' THEN
     RAISE EXCEPTION 'An existing account can be selected by the automatic bootstrap';
   END IF;
 END;
 $$;
-ROLLBACK TO SAVEPOINT existing_account;
-
+RESET ROLE;
 DO $$
 BEGIN
   IF has_function_privilege('authenticated', 'public.prepare_workspace_owner_bootstrap(text,text,text,uuid,uuid)', 'EXECUTE')
@@ -30,13 +37,13 @@ SET LOCAL ROLE service_role;
 DO $$
 BEGIN
   IF (SELECT status FROM public.prepare_workspace_owner_bootstrap(
-    'first-bootstrap@example.test', 'Empresa teste', 'Primeira unidade', 'af5182ec-ce1d-4977-aedb-642493596a80'
+    'first-bootstrap@example.test', activation_token => current_setting('test.owner_bootstrap_token')::uuid
   )) IS DISTINCT FROM 'send' THEN
-    RAISE EXCEPTION 'A clean installation did not reserve its first invitation';
+    RAISE EXCEPTION 'An unrelated auth account prevented the initial administrator invitation';
   END IF;
 
   IF (SELECT status FROM public.prepare_workspace_owner_bootstrap(
-    'first-bootstrap@example.test', 'Empresa teste', 'Primeira unidade', gen_random_uuid()
+    'first-bootstrap@example.test', activation_token => gen_random_uuid()
   )) IS DISTINCT FROM 'recent_attempt' THEN
     RAISE EXCEPTION 'Concurrent startup was allowed to generate a second invitation';
   END IF;
@@ -45,25 +52,25 @@ $$;
 RESET ROLE;
 
 INSERT INTO auth.users (id, email)
-VALUES ('af5182ec-ce1d-4977-aedb-642493596a81', 'first-bootstrap@example.test');
+VALUES (current_setting('test.owner_bootstrap_account')::uuid, 'first-bootstrap@example.test');
 
 SET LOCAL ROLE service_role;
 DO $$
 DECLARE
-  token uuid := 'af5182ec-ce1d-4977-aedb-642493596a80';
-  account uuid := 'af5182ec-ce1d-4977-aedb-642493596a81';
+  token uuid := current_setting('test.owner_bootstrap_token')::uuid;
+  account uuid := current_setting('test.owner_bootstrap_account')::uuid;
 BEGIN
   IF NOT public.attach_workspace_owner_bootstrap_account(token, account, 'invite')
     OR NOT public.mark_workspace_owner_bootstrap_sent(token) THEN
     RAISE EXCEPTION 'Could not attach or acknowledge the initial authentication link';
   END IF;
   IF (SELECT status FROM public.prepare_workspace_owner_bootstrap(
-    'first-bootstrap@example.test', 'Empresa teste', 'Primeira unidade', gen_random_uuid()
+    'first-bootstrap@example.test', activation_token => gen_random_uuid()
   )) IS DISTINCT FROM 'already_sent' THEN
     RAISE EXCEPTION 'The same installation sent another invitation';
   END IF;
   IF (SELECT status FROM public.prepare_workspace_owner_bootstrap(
-    'other-bootstrap@example.test', 'Empresa teste', 'Primeira unidade', gen_random_uuid()
+    'other-bootstrap@example.test', activation_token => gen_random_uuid()
   )) IS DISTINCT FROM 'configuration_changed' THEN
     RAISE EXCEPTION 'Changing the email redirected a pending invitation';
   END IF;
@@ -79,20 +86,20 @@ END;
 $$;
 RESET ROLE;
 
-UPDATE auth.users SET email_confirmed_at = clock_timestamp() WHERE id = 'af5182ec-ce1d-4977-aedb-642493596a81';
+UPDATE auth.users SET email_confirmed_at = clock_timestamp() WHERE id = current_setting('test.owner_bootstrap_account')::uuid;
 
 SET LOCAL ROLE service_role;
 DO $$
 DECLARE
-  token uuid := 'af5182ec-ce1d-4977-aedb-642493596a80';
-  account uuid := 'af5182ec-ce1d-4977-aedb-642493596a81';
+  token uuid := current_setting('test.owner_bootstrap_token')::uuid;
+  account uuid := current_setting('test.owner_bootstrap_account')::uuid;
 BEGIN
   BEGIN
     PERFORM public.complete_workspace_owner_bootstrap(token, gen_random_uuid());
     RAISE EXCEPTION 'Another account completed first installation';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  IF public.complete_workspace_owner_bootstrap(token, account) IS NULL THEN
+  IF public.complete_workspace_owner_bootstrap(token, account) IS DISTINCT FROM account THEN
     RAISE EXCEPTION 'The verified recipient could not complete first installation';
   END IF;
   BEGIN
@@ -101,7 +108,7 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   IF (SELECT status FROM public.prepare_workspace_owner_bootstrap(
-    'first-bootstrap@example.test', 'Empresa teste', 'Primeira unidade', gen_random_uuid(), gen_random_uuid()
+    'first-bootstrap@example.test', activation_token => gen_random_uuid(), request_reissue_id => gen_random_uuid()
   )) IS DISTINCT FROM 'already_initialized' THEN
     RAISE EXCEPTION 'Another deploy could restart completed setup';
   END IF;
@@ -110,16 +117,38 @@ $$;
 RESET ROLE;
 
 DO $$
-DECLARE
-  account uuid := 'af5182ec-ce1d-4977-aedb-642493596a81';
 BEGIN
+  IF EXISTS (SELECT 1 FROM public.workspace_organizations) OR EXISTS (SELECT 1 FROM public.workspace_units) THEN
+    RAISE EXCEPTION 'Activation created a company or unit before the administrator chose the names';
+  END IF;
   IF NOT EXISTS (
-    SELECT 1 FROM public.workspace_organizations AS organization
-    JOIN public.workspace_units AS unit ON unit.organization_id = organization.id
-    JOIN public.profiles AS profile ON profile.id = organization.created_by
-    WHERE organization.created_by = account AND profile.role = 'admin' AND unit.name = 'Primeira unidade'
+    SELECT 1 FROM public.profiles WHERE id = current_setting('test.owner_bootstrap_account')::uuid AND role = 'admin'
+  ) OR EXISTS (SELECT 1 FROM public.profiles WHERE id = current_setting('test.owner_bootstrap_existing_account')::uuid AND role = 'admin') THEN
+    RAISE EXCEPTION 'Initial activation assigned administration to the wrong account';
+  END IF;
+END;
+$$;
+
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE
+  unit_key uuid;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', current_setting('test.owner_bootstrap_existing_account'), true);
+  BEGIN
+    PERFORM public.create_workspace_organization('Empresa não autorizada', 'Primeira unidade');
+    RAISE EXCEPTION 'An existing ordinary account created a company';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  PERFORM set_config('request.jwt.claim.sub', current_setting('test.owner_bootstrap_account'), true);
+  unit_key := public.create_workspace_organization('Empresa escolhida', 'Primeira unidade');
+  IF NOT EXISTS (
+    SELECT 1 FROM public.workspace_units AS unit
+    JOIN public.workspace_organizations AS organization ON organization.id = unit.organization_id
+    WHERE unit.id = unit_key AND organization.name = 'Empresa escolhida' AND unit.name = 'Primeira unidade'
   ) THEN
-    RAISE EXCEPTION 'Owner, organization and first unit were not committed together';
+    RAISE EXCEPTION 'The administrator could not create the company and unit after activation';
   END IF;
 END;
 $$;
