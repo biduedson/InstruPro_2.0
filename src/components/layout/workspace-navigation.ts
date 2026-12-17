@@ -14,6 +14,7 @@ import {
   Ruler,
   Settings2,
   SlidersHorizontal,
+  Users,
   Webhook,
   type LucideIcon,
 } from "lucide-react";
@@ -23,6 +24,7 @@ type NavigationItem = {
   label: string;
   icon: LucideIcon;
   external?: boolean;
+  requiresAccessAdmin?: boolean;
 };
 
 export const workspaceNavigation: NavigationItem[] = [
@@ -42,6 +44,7 @@ export const workspaceNavigation: NavigationItem[] = [
 
 export const preferenceNavigation: NavigationItem[] = [
   { href: "/unidades", label: "Empresas e unidades", icon: Building2 },
+  { href: "/usuarios", label: "Usuários e acessos", icon: Users, requiresAccessAdmin: true },
   { href: "/integracoes", label: "Integrações", icon: Webhook },
   { href: "/perfil", label: "Meu perfil", icon: Settings2 },
   { href: "/manual", label: "Manual técnico", icon: BookOpen },

@@ -21,6 +21,7 @@ import {
 type Props = {
   pathname: string;
   onNavigate: () => void;
+  canManageAccess: boolean;
 };
 
 const groups = [
@@ -28,7 +29,7 @@ const groups = [
   { name: "Preferências", label: "Preferências", items: preferenceNavigation },
 ];
 
-export function WorkspaceSidebar({ pathname, onNavigate }: Props) {
+export function WorkspaceSidebar({ pathname, onNavigate, canManageAccess }: Props) {
   return (
     <Sidebar className="min-h-0 flex-1 px-3 py-4 xl:px-4">
       <SidebarContent className="overscroll-contain [scrollbar-color:var(--sidebar-border)_transparent] [scrollbar-width:thin]">
@@ -48,7 +49,7 @@ export function WorkspaceSidebar({ pathname, onNavigate }: Props) {
                 {label}
               </SidebarGroupLabel>
               <SidebarMenu className="gap-1">
-                {items.map(({ href, icon: Icon, label: itemLabel, external }) => {
+                {items.filter((item) => !item.requiresAccessAdmin || canManageAccess).map(({ href, icon: Icon, label: itemLabel, external }) => {
                   const active = isNavigationItemActive(pathname, href);
                   return (
                     <SidebarMenuItem key={href}>

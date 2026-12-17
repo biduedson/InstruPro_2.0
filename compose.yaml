@@ -62,7 +62,7 @@ services:
       API_EXTERNAL_URL: http://localhost:8000/auth/v1
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres?sslmode=disable
-      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
       GOTRUE_URI_ALLOW_LIST: http://localhost:3000/**,http://127.0.0.1:3000/**
       GOTRUE_JWT_SECRET: ${JWT_SECRET:?Execute scripts/start-docker.ps1}
       GOTRUE_JWT_EXP: 3600
@@ -70,6 +70,14 @@ services:
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_MAILER_AUTOCONFIRM: ${GOTRUE_MAILER_AUTOCONFIRM:-true}
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://app:3000/email-templates/recovery.html
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "CalibSys | Redefinição de senha"
+      GOTRUE_SMTP_HOST: ${GOTRUE_SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${GOTRUE_SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${GOTRUE_SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${GOTRUE_SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${GOTRUE_SMTP_ADMIN_EMAIL:-}
+      GOTRUE_SMTP_SENDER_NAME: CalibSys
       GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_AUTH_ENABLED:-false}
       GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID:-}
       GOTRUE_EXTERNAL_GOOGLE_SECRET: ${SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET:-}
@@ -200,6 +208,19 @@ services:
       NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Configure NEXT_PUBLIC_SUPABASE_URL in .env}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Execute scripts/start-docker.ps1}
       SUPABASE_INTERNAL_URL: http://kong:8000
+      # A ativação inicial é configurada em tempo de execução, fora da imagem.
+      BOOTSTRAP_OWNER_RUN_ON_START: "true"
+      BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL:-}
+      BOOTSTRAP_OWNER_ORGANIZATION: ${BOOTSTRAP_OWNER_ORGANIZATION:-}
+      BOOTSTRAP_OWNER_UNIT: ${BOOTSTRAP_OWNER_UNIT:-}
+      BOOTSTRAP_OWNER_REISSUE_ID: ${BOOTSTRAP_OWNER_REISSUE_ID:-}
+      # O envio de convites usa as mesmas credenciais SMTP do serviço Auth.
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:-}
+      GOTRUE_SMTP_HOST: ${GOTRUE_SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${GOTRUE_SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${GOTRUE_SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${GOTRUE_SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${GOTRUE_SMTP_ADMIN_EMAIL:-}
     # A aplicação local abre em http://localhost:3000.
     ports:
       - "3000:3000"
