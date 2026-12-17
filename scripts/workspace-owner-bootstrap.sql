@@ -1,7 +1,16 @@
 BEGIN;
 
+-- Generate and reuse test identifiers across role changes in this transaction.
+DO $$
+BEGIN
+  PERFORM set_config('test.owner_bootstrap_token', gen_random_uuid()::text, true);
+  PERFORM set_config('test.owner_bootstrap_account', gen_random_uuid()::text, true);
+  PERFORM set_config('test.owner_bootstrap_existing_account', gen_random_uuid()::text, true);
+END;
+$$;
+
 INSERT INTO auth.users (id, email, email_confirmed_at)
-VALUES ('f4858548-b343-4ba4-88dd-522581460c42', 'existing-bootstrap@example.test', clock_timestamp());
+VALUES (current_setting('test.owner_bootstrap_existing_account')::uuid, 'existing-bootstrap@example.test', clock_timestamp());
 
 SET LOCAL ROLE service_role;
 DO $$
@@ -28,7 +37,7 @@ SET LOCAL ROLE service_role;
 DO $$
 BEGIN
   IF (SELECT status FROM public.prepare_workspace_owner_bootstrap(
-    'first-bootstrap@example.test', activation_token => 'af5182ec-ce1d-4977-aedb-642493596a80'
+    'first-bootstrap@example.test', activation_token => current_setting('test.owner_bootstrap_token')::uuid
   )) IS DISTINCT FROM 'send' THEN
     RAISE EXCEPTION 'An unrelated auth account prevented the initial administrator invitation';
   END IF;
@@ -43,13 +52,13 @@ $$;
 RESET ROLE;
 
 INSERT INTO auth.users (id, email)
-VALUES ('af5182ec-ce1d-4977-aedb-642493596a81', 'first-bootstrap@example.test');
+VALUES (current_setting('test.owner_bootstrap_account')::uuid, 'first-bootstrap@example.test');
 
 SET LOCAL ROLE service_role;
 DO $$
 DECLARE
-  token uuid := 'af5182ec-ce1d-4977-aedb-642493596a80';
-  account uuid := 'af5182ec-ce1d-4977-aedb-642493596a81';
+  token uuid := current_setting('test.owner_bootstrap_token')::uuid;
+  account uuid := current_setting('test.owner_bootstrap_account')::uuid;
 BEGIN
   IF NOT public.attach_workspace_owner_bootstrap_account(token, account, 'invite')
     OR NOT public.mark_workspace_owner_bootstrap_sent(token) THEN
@@ -77,13 +86,13 @@ END;
 $$;
 RESET ROLE;
 
-UPDATE auth.users SET email_confirmed_at = clock_timestamp() WHERE id = 'af5182ec-ce1d-4977-aedb-642493596a81';
+UPDATE auth.users SET email_confirmed_at = clock_timestamp() WHERE id = current_setting('test.owner_bootstrap_account')::uuid;
 
 SET LOCAL ROLE service_role;
 DO $$
 DECLARE
-  token uuid := 'af5182ec-ce1d-4977-aedb-642493596a80';
-  account uuid := 'af5182ec-ce1d-4977-aedb-642493596a81';
+  token uuid := current_setting('test.owner_bootstrap_token')::uuid;
+  account uuid := current_setting('test.owner_bootstrap_account')::uuid;
 BEGIN
   BEGIN
     PERFORM public.complete_workspace_owner_bootstrap(token, gen_random_uuid());
@@ -113,8 +122,8 @@ BEGIN
     RAISE EXCEPTION 'Activation created a company or unit before the administrator chose the names';
   END IF;
   IF NOT EXISTS (
-    SELECT 1 FROM public.profiles WHERE id = 'af5182ec-ce1d-4977-aedb-642493596a81' AND role = 'admin'
-  ) OR EXISTS (SELECT 1 FROM public.profiles WHERE id = 'f4858548-b343-4ba4-88dd-522581460c42' AND role = 'admin') THEN
+    SELECT 1 FROM public.profiles WHERE id = current_setting('test.owner_bootstrap_account')::uuid AND role = 'admin'
+  ) OR EXISTS (SELECT 1 FROM public.profiles WHERE id = current_setting('test.owner_bootstrap_existing_account')::uuid AND role = 'admin') THEN
     RAISE EXCEPTION 'Initial activation assigned administration to the wrong account';
   END IF;
 END;
@@ -125,14 +134,14 @@ DO $$
 DECLARE
   unit_key uuid;
 BEGIN
-  PERFORM set_config('request.jwt.claim.sub', 'f4858548-b343-4ba4-88dd-522581460c42', true);
+  PERFORM set_config('request.jwt.claim.sub', current_setting('test.owner_bootstrap_existing_account'), true);
   BEGIN
     PERFORM public.create_workspace_organization('Empresa não autorizada', 'Primeira unidade');
     RAISE EXCEPTION 'An existing ordinary account created a company';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
-  PERFORM set_config('request.jwt.claim.sub', 'af5182ec-ce1d-4977-aedb-642493596a81', true);
+  PERFORM set_config('request.jwt.claim.sub', current_setting('test.owner_bootstrap_account'), true);
   unit_key := public.create_workspace_organization('Empresa escolhida', 'Primeira unidade');
   IF NOT EXISTS (
     SELECT 1 FROM public.workspace_units AS unit
