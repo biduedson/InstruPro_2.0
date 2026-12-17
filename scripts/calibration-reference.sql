@@ -1,5 +1,7 @@
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS actor \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 SELECT ((statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date - 1)::text AS tested_date \gset
 
 INSERT INTO public.instruments (tag, description, area, variable, range_min, range_max, unit, tolerance)

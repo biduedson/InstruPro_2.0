@@ -58,9 +58,6 @@ export default async function AuditoriaPage({ searchParams }: Props) {
         <div><h1>Auditoria</h1><p className="dashboard-subtitle">Alterações críticas, documentos e exportações.</p></div>
       </div>
       <nav aria-label="Escopo da auditoria" className="flex flex-wrap gap-2">
-        <Button variant={unit ? "outline" : "secondary"} render={<Link href="/auditoria" aria-current={unit ? undefined : "page"} />}>
-          Auditoria pessoal
-        </Button>
         {units.map((item) => (
           <Button key={item.id} variant={item.id === unit?.id ? "secondary" : "outline"}
             render={<Link href={"/auditoria?unidade=" + item.id} aria-current={item.id === unit?.id ? "page" : undefined} />}>

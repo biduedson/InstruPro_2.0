@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { workOrderFileType } from "../../../_lib/work-order-schema";
 
@@ -14,8 +15,14 @@ export async function GET(_request: Request, { params }: Context): Promise<Respo
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return new Response("Sessão necessária.", { status: 401, headers: privateHeaders });
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return new Response("Complete seu perfil para acessar este arquivo.", { status: 403, headers: privateHeaders });
+  }
 
   const result = await supabase.rpc("download_work_order_file", { target_order: id, target_file: fileId }).maybeSingle();
+  if (result.error?.code === "42501") {
+    return new Response("Você não tem permissão para baixar este arquivo.", { status: 403, headers: privateHeaders });
+  }
   if (result.error) return new Response("Falha ao consultar o anexo.", { status: 500, headers: privateHeaders });
   const file = attachmentSchema.safeParse(result.data);
   if (!file.success) return new Response("Anexo indisponível.", { status: 404, headers: privateHeaders });

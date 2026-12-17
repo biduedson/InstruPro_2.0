@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
 import { integrationScope } from "@/lib/integration-contract";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type IssueCredentialResult = { status: "success"; token: string } | { status: "error"; message: string } | null;
@@ -22,6 +23,9 @@ export async function issueIntegrationCredential(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return { status: "error", message: "Entre novamente para criar a credencial." };
+  if (!(await hasCompletedProfile(supabase, data.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
   const token = "cal_v1_" + randomBytes(32).toString("base64url");
   const result = await supabase.rpc("create_integration_credential", {
     target_unit: parsed.data.unitId, credential_label: parsed.data.name,
@@ -42,6 +46,9 @@ export async function revokeIntegrationCredential(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return { status: "error", message: "Entre novamente para revogar a credencial." };
+  if (!(await hasCompletedProfile(supabase, data.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
   const result = await supabase.rpc("revoke_integration_credential", {
     target_unit: parsed.data.unitId, target_credential: parsed.data.credentialId,
   });

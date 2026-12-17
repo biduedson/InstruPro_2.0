@@ -1,5 +1,5 @@
 SELECT gen_random_uuid() AS owner \gset
-INSERT INTO public.profiles (id, role) VALUES (:'owner', 'user');
+INSERT INTO public.profiles (id, role, display_name, job_title) VALUES (:'owner', 'user', 'Perfil de teste', 'Cargo de teste');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', :'owner', false) AS subject \gset
 SELECT public.create_calibration_procedure('PROC-PRESS', 'Pressure comparison') AS procedure_id \gset

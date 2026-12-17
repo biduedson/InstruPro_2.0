@@ -2,8 +2,7 @@ SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS actor \gset
 SELECT set_config('stage_one.actor', :'actor', false) AS actor_key \gset
 
-INSERT INTO public.profiles (id, display_name)
-  VALUES (:'actor', 'Operator') ON CONFLICT (id) DO UPDATE SET display_name = EXCLUDED.display_name;
+INSERT INTO public.profiles (id, display_name, job_title) VALUES (:'actor', 'Operator', 'Cargo de teste') ON CONFLICT (id, 'Cargo de teste') DO UPDATE SET display_name = EXCLUDED.display_name;
 
 INSERT INTO public.instruments (tag, description, plant, area, variable, range_min, range_max, unit, tolerance, next_calibration)
   VALUES ('HISTORY-01', 'Test instrument', 'Plant A', 'Test', 'Pressão', 0, 100, 'bar', 1, CURRENT_DATE + 60)

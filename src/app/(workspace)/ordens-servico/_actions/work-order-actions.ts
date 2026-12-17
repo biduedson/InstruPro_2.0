@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { WORK_ORDER_MAX_FILE_SIZE, workOrderAction, workOrderFileType, workOrderPriority } from "../_lib/work-order-schema";
 
@@ -37,7 +38,8 @@ function errorResult(message: string): RecordFormResult {
 async function getAuthenticatedClient() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
-  return error || !data.user ? null : supabase;
+  if (error || !data.user || !(await hasCompletedProfile(supabase, data.user.id))) return null;
+  return supabase;
 }
 
 export async function createWorkOrder(unitId: string, _previous: RecordFormResult, form: FormData): Promise<RecordFormResult> {

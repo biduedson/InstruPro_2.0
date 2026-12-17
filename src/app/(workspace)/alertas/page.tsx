@@ -22,7 +22,7 @@ function alertsHref(unitId: string, history = false, page = 1): string {
 }
 
 export default async function AlertsPage({ searchParams }: Props) {
-  const [params, scopes] = await Promise.all([searchParams, getInstrumentScopes()]);
+  const [params, scopes] = await Promise.all([searchParams, getInstrumentScopes("/alertas")]);
   const requested = z.uuid().optional().safeParse(params.unidade);
   if (!requested.success) notFound();
   const scope = requested.data ? scopes?.find((unit) => unit.id === requested.data) : scopes?.[0];

@@ -10,7 +10,7 @@ DO $$ BEGIN
 END $$;
 
 SELECT gen_random_uuid() AS budget_owner \gset
-INSERT INTO public.profiles (id, role) VALUES (:'budget_owner', 'admin');
+INSERT INTO public.profiles (id, role, display_name, job_title) VALUES (:'budget_owner', 'admin', 'Perfil de teste', 'Cargo de teste');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', :'budget_owner', false) AS subject \gset
 SELECT set_config('budget_test.procedure', public.create_calibration_procedure('PROC-BUDGET', 'Uncertainty budget')::text, false) AS procedure_key \gset

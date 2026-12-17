@@ -1,6 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createSupabaseServerClient>>;
@@ -11,6 +12,9 @@ export async function getInstrumentOperator(target: Target): Promise<Access> {
   const supabase = await createSupabaseServerClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return { status: "denied", message: "Sua sessão expirou. Entre novamente." };
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "denied", message: "Complete seu perfil para continuar." };
+  }
 
   let unitId: string | null;
   if ("instrumentId" in target) {

@@ -1,5 +1,7 @@
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS owner_id \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.reference_standards (code, description, quantity, unit, range_min, range_max, uncertainty)
 VALUES ('PAD-01', 'Synthetic reference', 'Pressão', 'bar', 0, 100, 0.05)
@@ -43,6 +45,8 @@ BEGIN
 END $$;
 
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS other_owner \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 DO $$ BEGIN
     IF EXISTS (SELECT FROM public.reference_standards) OR EXISTS (SELECT FROM public.reference_standard_certificates) THEN
         RAISE EXCEPTION 'References are visible outside their owner.';

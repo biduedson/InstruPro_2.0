@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getUserProfile } from "@/lib/profile";
-import { ProfileForm } from "./_components/profile-form";
+import { ProfileForm } from "@/components/shared/profile-form";
 
 export const metadata: Metadata = {
   title: "Meu perfil | CalibSys",

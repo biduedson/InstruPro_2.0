@@ -15,6 +15,9 @@ DECLARE
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', owner::text, true);
 
+  INSERT INTO public.profiles (id, display_name, job_title)
+  VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
+
   INSERT INTO public.instruments (tag, description, area, variable, unit, range_min, range_max, tolerance)
   VALUES ('TAKEN', 'Original', 'Oficina', 'Pressão', 'bar', 0, 10, 1);
 
@@ -57,6 +60,9 @@ BEGIN
   END;
 
   PERFORM set_config('request.jwt.claim.sub', other::text, true);
+
+  INSERT INTO public.profiles (id, display_name, job_title)
+  VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
   IF EXISTS (SELECT 1 FROM public.inventory_import_batches WHERE id = batch) OR
      EXISTS (SELECT 1 FROM public.instruments WHERE tag = 'BATCH-01') THEN
     RAISE EXCEPTION 'Another account can read the import or instruments.';

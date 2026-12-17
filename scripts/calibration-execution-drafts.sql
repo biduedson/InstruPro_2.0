@@ -1,6 +1,8 @@
 RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS draft_owner \gset
+INSERT INTO public.profiles (id, display_name, job_title)
+VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste') ON CONFLICT (id) DO NOTHING;
 
 DO $$
 DECLARE

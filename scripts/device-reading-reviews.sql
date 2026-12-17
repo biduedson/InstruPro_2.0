@@ -1,5 +1,6 @@
 RESET ROLE;
-SET ROLE authenticated;
+BEGIN;
+SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', gen_random_uuid()::text, false) AS device_owner \gset
 
 CREATE FUNCTION pg_temp.simulator_capture(frame_id text, quality text DEFAULT 'valid', value numeric DEFAULT 125)
@@ -33,6 +34,9 @@ DECLARE
   certificate public.calibrations;
   certificate_id uuid;
 BEGIN
+  INSERT INTO public.profiles (id, display_name, job_title)
+  VALUES (auth.uid(), 'Perfil de teste', 'Cargo de teste')
+  ON CONFLICT (id) DO NOTHING;
   INSERT INTO public.instruments (tag, description, area, variable, range_min, range_max, unit, tolerance, resolution)
   VALUES ('DEVICE-REVIEW', 'Review fixture', 'Lab', 'Pressão', 0, 5, 'bar', 1, 0.25)
   RETURNING id INTO instrument_id;
@@ -68,6 +72,8 @@ BEGIN
   END;
 
   PERFORM set_config('request.jwt.claim.sub', gen_random_uuid()::text, true);
+  INSERT INTO public.profiles (id, display_name, job_title)
+  VALUES (auth.uid(), 'Outra pessoa fictícia', 'Cargo de teste');
   IF EXISTS (SELECT FROM public.device_reading_reviews WHERE id = first_id) THEN
     RAISE EXCEPTION 'Another owner read a private review.';
   END IF;
@@ -163,4 +169,4 @@ BEGIN
     RAISE EXCEPTION 'Direct review edits are possible.';
   END IF;
 END $$;
-RESET ROLE;
+ROLLBACK;

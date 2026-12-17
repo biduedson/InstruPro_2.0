@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { workspaceHref } from "@/lib/workspace-modules";
 import { ArrowUpRight, MoreHorizontal } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
@@ -36,9 +37,11 @@ const coverageConfig = {
 export function CalibrationPerformanceChart({
   monthly,
   calibrationCount,
+  reportHref,
 }: {
   monthly: MonthlyCalibration[];
   calibrationCount: number;
+  reportHref?: string;
 }) {
   return (
     <Card className="min-w-0">
@@ -61,9 +64,9 @@ export function CalibrationPerformanceChart({
       </CardContent>
       <CardFooter className="mt-auto flex-wrap justify-between gap-2 text-sm text-muted-foreground">
         <span><strong className="text-foreground">{calibrationCount}</strong> calibrações registradas</span>
-        <Button variant="link" size="sm" className="px-0" render={<Link href="/relatorios" />}>
+        {reportHref && <Button variant="link" size="sm" className="px-0" render={<Link href={reportHref} />}>
           Ver relatório <ArrowUpRight aria-hidden="true" />
-        </Button>
+        </Button>}
       </CardFooter>
     </Card>
   );
@@ -73,10 +76,12 @@ export function ComplianceCard({
   counts,
   coverage,
   instrumentCount,
+  scope,
 }: {
   counts: Counts;
   coverage: number;
   instrumentCount: number;
+  scope: string | null;
 }) {
   const segments = [
     { key: "good", value: counts.good },
@@ -103,7 +108,7 @@ export function ComplianceCard({
         <CardTitle><h2 className="font-bold">Atendimento ao plano</h2></CardTitle>
         <CardDescription>Distribuição atual dos instrumentos</CardDescription>
         <CardAction>
-          <Button variant="ghost" size="icon-sm" aria-label="Ver planejamento" title="Ver planejamento" render={<Link href="/planejamento" />}>
+          <Button variant="ghost" size="icon-sm" aria-label="Ver planejamento" title="Ver planejamento" render={<Link href={workspaceHref("/planejamento", scope)} />}>
             <MoreHorizontal aria-hidden="true" />
           </Button>
         </CardAction>

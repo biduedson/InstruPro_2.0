@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Ordens de serviço | CalibSys" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function WorkOrdersPage({ searchParams }: Props) {
-  const [params, scopes] = await Promise.all([searchParams, getInstrumentScopes()]);
+  const [params, scopes] = await Promise.all([searchParams, getInstrumentScopes("/ordens-servico")]);
   const requested = z.uuid().optional().safeParse(params.unidade);
   if (!requested.success) notFound();
   const scope = requested.data ? scopes?.find((unit) => unit.id === requested.data) : scopes?.[0];

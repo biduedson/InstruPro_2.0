@@ -8,7 +8,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { formatDateLabel } from "@/types/calibration";
 import { getOperationalDate } from "@/lib/operational-date";
-import { getUserProfile } from "@/lib/profile";
+import { getWorkspaceContentContext, type WorkspaceScopeQuery } from "@/lib/workspace-content-context";
+import { workspaceHref } from "@/lib/workspace-modules";
 import { ReferenceCertificatePdfForm } from "../_components/reference-certificate-pdf-form";
 import { ReferenceCertificateReview } from "../_components/reference-certificate-review";
 import { ReferenceCertificateForm } from "../_components/reference-certificate-form";
@@ -17,25 +18,27 @@ import { getReferenceCertificates, getReferenceStandard } from "../_lib/referenc
 
 export const metadata: Metadata = { title: "Ficha do padrão | CalibSys" };
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<WorkspaceScopeQuery> };
 
-export default async function ReferenceStandardPage({ params }: Props) {
+export default async function ReferenceStandardPage({ params, searchParams }: Props) {
   const { id } = await params;
   const standard = await getReferenceStandard(id);
   if (!standard) notFound();
-  const [certificates, profile] = await Promise.all([getReferenceCertificates(id), getUserProfile()]);
+  const [certificates, { scope, canEdit, canAdminister }] = await Promise.all([
+    getReferenceCertificates(id), searchParams.then(getWorkspaceContentContext),
+  ]);
   const today = getOperationalDate();
 
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div><h1>{standard.code}</h1><p className="dashboard-subtitle">{standard.description}</p></div>
-        <Button variant="outline" render={<Link href="/padroes" />}><ArrowLeft aria-hidden="true" /> Voltar aos padrões</Button>
+        <Button variant="outline" render={<Link href={workspaceHref("/padroes", scope)} />}><ArrowLeft aria-hidden="true" /> Voltar aos padrões</Button>
       </div>
-      <Card>
+      {canEdit && <Card>
         <CardHeader><CardTitle><h2 className="font-semibold">Dados do padrão</h2></CardTitle></CardHeader>
         <CardContent><ReferenceStandardForm standard={standard} /></CardContent>
-      </Card>
+      </Card>}
       <Card>
         <CardHeader><CardTitle><h2 className="font-semibold">Revisões de certificados</h2></CardTitle></CardHeader>
         <CardContent>
@@ -59,18 +62,18 @@ export default async function ReferenceStandardPage({ params }: Props) {
                 )}
                 {certificate.pdf ? (
                   <a className="dashboard-inline-link block" href={`/padroes/certificados/${certificate.id}/pdf`}>Baixar PDF anexado</a>
-                ) : <ReferenceCertificatePdfForm certificateId={certificate.id} standardId={id} />}
-                <ReferenceCertificateReview certificate={certificate} standardId={id} isAdministrator={profile?.role === "admin"} />
+                ) : canEdit && <ReferenceCertificatePdfForm certificateId={certificate.id} standardId={id} />}
+                {canEdit && <ReferenceCertificateReview certificate={certificate} standardId={id} isAdministrator={canAdminister} />}
               </li>
             ))}
           </ul>
         )}
         </CardContent>
       </Card>
-      <Card>
+      {canEdit && <Card>
         <CardHeader><CardTitle><h2 className="font-semibold">Registrar certificado ou nova revisão</h2></CardTitle></CardHeader>
         <CardContent><ReferenceCertificateForm standard={standard} /></CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

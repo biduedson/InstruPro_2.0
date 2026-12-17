@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ScrollText,
   Bell,
   BookOpen,
   Building2,
@@ -19,12 +20,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { WorkspaceModule } from "@/lib/workspace-modules";
+
 type NavigationItem = {
-  href: string;
+  href: WorkspaceModule;
   label: string;
   icon: LucideIcon;
   external?: boolean;
-  requiresAccessAdmin?: boolean;
 };
 
 export const workspaceNavigation: NavigationItem[] = [
@@ -44,7 +46,8 @@ export const workspaceNavigation: NavigationItem[] = [
 
 export const preferenceNavigation: NavigationItem[] = [
   { href: "/unidades", label: "Empresas e unidades", icon: Building2 },
-  { href: "/usuarios", label: "Usuários e acessos", icon: Users, requiresAccessAdmin: true },
+  { href: "/usuarios", label: "Usuários e acessos", icon: Users },
+  { href: "/auditoria", label: "Auditoria", icon: ScrollText },
   { href: "/integracoes", label: "Integrações", icon: Webhook },
   { href: "/perfil", label: "Meu perfil", icon: Settings2 },
   { href: "/manual", label: "Manual técnico", icon: BookOpen },

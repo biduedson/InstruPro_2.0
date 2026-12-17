@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { RecordFormResult } from "@/components/shared/record-form";
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const input = z.object({ id: z.uuid(), unitId: z.uuid().nullable(), revision: z.number().int().positive(), publish: z.boolean(), token: z.uuidv4().nullable() });
@@ -18,6 +19,9 @@ export async function changeCertificateVerification(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return { status: "error", message: "Entre novamente para alterar a consulta." };
+  if (!(await hasCompletedProfile(supabase, data.user.id))) {
+    return { status: "error", message: "Complete seu perfil para continuar." };
+  }
   const item = parsed.data;
   const result = await supabase.rpc("set_certificate_verification_link", {
     target_certificate: item.id, target_unit: item.unitId, target_revision: item.revision, publish_link: item.publish, expected_token: item.token,

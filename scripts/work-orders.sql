@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE order_accounts (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO order_accounts (kind, role) VALUES ('manager','admin'), ('operator','user'), ('viewer','user'), ('outsider','user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, kind FROM order_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, kind, 'Cargo de teste' FROM order_accounts;
 GRANT SELECT ON order_accounts TO authenticated;
 
 CREATE FUNCTION pg_temp.record_order_calibration(unit_key uuid, instrument_key uuid, execution_day date)
@@ -139,16 +139,28 @@ BEGIN
 
   PERFORM set_config('request.jwt.claim.sub', viewer_id::text, true);
   PERFORM public.accept_workspace_unit_invitation(unit_key);
-  IF NOT EXISTS (SELECT FROM public.work_orders WHERE id = order_key)
-    OR (SELECT content FROM public.download_work_order_file(order_key, attachment_key))
-      IS DISTINCT FROM convert_to('%PDF-1.4 fixture', 'UTF8') THEN
-    RAISE EXCEPTION 'Unit reader could not download authorized evidence';
+  IF EXISTS (SELECT FROM public.work_orders WHERE id = order_key) THEN
+    RAISE EXCEPTION 'Unit reader could access a work order';
   END IF;
+  BEGIN
+    PERFORM public.download_work_order_file(order_key, attachment_key);
+    RAISE EXCEPTION 'Unit reader could download evidence directly';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
   BEGIN
     PERFORM public.create_work_order(unit_key, instrument_key, 'Viewer task', 'Authorization check', 'normal', execution_day);
     RAISE EXCEPTION 'Unit reader created an order';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
+
+  PERFORM set_config('request.jwt.claim.sub', manager_id::text, true);
+  PERFORM public.change_workspace_unit_member_role(unit_key, viewer_id, 'auditor');
+  PERFORM set_config('request.jwt.claim.sub', viewer_id::text, true);
+  IF NOT EXISTS (SELECT FROM public.work_orders WHERE id = order_key)
+    OR (SELECT content FROM public.download_work_order_file(order_key, attachment_key))
+      IS DISTINCT FROM convert_to('%PDF-1.4 fixture', 'UTF8') THEN
+    RAISE EXCEPTION 'Auditor could not consult authorized evidence after the role changed';
+  END IF;
 
   PERFORM set_config('request.jwt.claim.sub', operator_id::text, true);
   other_order := public.create_work_order(unit_key, instrument_key, 'Additional task', 'Duplicate link check', 'urgent', execution_day);

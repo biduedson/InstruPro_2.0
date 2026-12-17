@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE transfer_accounts (key text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO transfer_accounts (key, role) VALUES ('admin', 'admin'), ('owner', 'user'), ('viewer', 'user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, key FROM transfer_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, key, 'Cargo de teste' FROM transfer_accounts;
 GRANT SELECT ON transfer_accounts TO authenticated;
 
 SET LOCAL ROLE authenticated;

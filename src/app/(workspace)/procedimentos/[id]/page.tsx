@@ -5,7 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getUserProfile } from "@/lib/profile";
+import { getWorkspaceContentContext, type WorkspaceScopeQuery } from "@/lib/workspace-content-context";
+import { workspaceHref } from "@/lib/workspace-modules";
 import { publishCalibrationProcedureRevision, startCalibrationProcedureRevision } from "../_actions/procedure-actions";
 import { ProcedureCommand } from "../_components/procedure-command";
 import { ProcedureDraftForm } from "../_components/procedure-draft-form";
@@ -17,11 +18,13 @@ export const metadata: Metadata = { title: "Revisões do procedimento | CalibSys
 
 const timestamp = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<WorkspaceScopeQuery> };
 
-export default async function ProcedurePage({ params }: Props) {
+export default async function ProcedurePage({ params, searchParams }: Props) {
   const { id } = await params;
-  const [procedure, profile] = await Promise.all([getCalibrationProcedure(id), getUserProfile()]);
+  const [procedure, { scope, canEdit, canAdminister }] = await Promise.all([
+    getCalibrationProcedure(id), searchParams.then(getWorkspaceContentContext),
+  ]);
   if (!procedure) notFound();
 
   const draft = procedure.revisions.find((item) => !item.published_at);
@@ -31,14 +34,14 @@ export default async function ProcedurePage({ params }: Props) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div><h1>{procedure.code}</h1><p className="dashboard-subtitle">{procedure.revisions[0]?.title}</p></div>
-        <Button variant="outline" render={<Link href="/procedimentos" />}><ArrowLeft aria-hidden="true" /> Voltar aos procedimentos</Button>
+        <Button variant="outline" render={<Link href={workspaceHref("/procedimentos", scope)} />}><ArrowLeft aria-hidden="true" /> Voltar aos procedimentos</Button>
       </div>
-      <Card className="px-4">
+      {canEdit && <Card className="px-4">
         {draft ? (
           <>
             <CardTitle><h2>Rascunho da revisão {draft.revision}</h2></CardTitle>
             <ProcedureDraftForm procedureId={id} draft={draft} />
-            {profile?.role === "admin" && (
+            {canAdminister && (
               <div className="space-y-2 border-t border-border pt-4">
                 <p className="text-sm text-muted-foreground">Salve as alterações antes de publicar. A publicação fixa o conteúdo da revisão salva.</p>
                 <ProcedureCommand label="Publicar revisão"
@@ -52,7 +55,7 @@ export default async function ProcedurePage({ params }: Props) {
             <ProcedureCommand label="Criar rascunho da próxima revisão" action={startCalibrationProcedureRevision.bind(null, id)} />
           </>
         )}
-      </Card>
+      </Card>}
       <Card>
         <CardHeader><CardTitle><h2>Revisões publicadas</h2></CardTitle></CardHeader>
         <CardContent className="space-y-4">

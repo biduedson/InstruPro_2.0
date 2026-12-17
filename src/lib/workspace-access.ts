@@ -1,5 +1,6 @@
 import "server-only";
 
+import { hasCompletedProfile } from "@/lib/profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type WorkspaceOperator =
@@ -11,6 +12,9 @@ export async function getWorkspaceOperator(): Promise<WorkspaceOperator> {
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) {
     return { status: "denied", message: "Sua sessão expirou. Entre novamente." };
+  }
+  if (!(await hasCompletedProfile(supabase, auth.user.id))) {
+    return { status: "denied", message: "Complete seu perfil para continuar." };
   }
 
   const { data, error } = await supabase.rpc("can_operate_workspace");

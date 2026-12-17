@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function RelatoriosPage({ searchParams }: Props) {
-  const [query, scopes, profile] = await Promise.all([searchParams, getInstrumentScopes(), getUserProfile()]);
+  const [query, scopes, profile] = await Promise.all([searchParams, getInstrumentScopes("/relatorios"), getUserProfile()]);
   const parsed = reportSelection.safeParse(query);
   const selected = parsed.success ? parsed.data : reportSelection.parse({ relatorio: query.relatorio });
   const scope = scopes?.find((item) => item.id === selected.unidade);

@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Não conformidades | CalibSys" };
 type Props = { searchParams: Promise<{ unidade?: string; instrumento?: string; estado?: string; de?: string; ate?: string }> };
 
 export default async function NonconformitiesPage({ searchParams }: Props) {
-  const [scopes, params] = await Promise.all([getInstrumentScopes(), searchParams]);
+  const [scopes, params] = await Promise.all([getInstrumentScopes("/nao-conformidades"), searchParams]);
   const scope = params.unidade === undefined ? scopes?.[0] : scopes?.find((item) => item.id === params.unidade);
   const instrument = z.uuid().optional().safeParse(params.instrumento);
   if ((params.unidade !== undefined && !scope) || !instrument.success) notFound();

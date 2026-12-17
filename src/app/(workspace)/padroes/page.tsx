@@ -1,3 +1,5 @@
+import { getWorkspaceContentContext, type WorkspaceScopeQuery } from "@/lib/workspace-content-context";
+import { workspaceHref } from "@/lib/workspace-modules";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
   description: "Cadastro de padrões e certificados de referência.",
 };
 
-export default async function ReferenceStandardsPage() {
+export default async function ReferenceStandardsPage({ searchParams }: { searchParams: Promise<WorkspaceScopeQuery> }) {
+  const { scope, canEdit } = await getWorkspaceContentContext(await searchParams);
   const standards = await getReferenceStandards();
   return (
     <div className="dashboard-page">
@@ -30,7 +33,7 @@ export default async function ReferenceStandardsPage() {
               {standards.map((standard) => (
                 <TableRow key={standard.id}>
                   <TableCell className="pl-4 whitespace-normal">
-                    <Link className="font-semibold text-primary hover:underline" href={`/padroes/${standard.id}`}>
+                    <Link className="font-semibold text-primary hover:underline" href={workspaceHref(`/padroes/${standard.id}`, scope)}>
                       {standard.code} · {standard.description}
                     </Link>
                   </TableCell>
@@ -44,10 +47,10 @@ export default async function ReferenceStandardsPage() {
           </Table>
         )}
       </Card>
-      <Card>
+      {canEdit && <Card>
         <CardHeader><CardTitle><h2 className="font-semibold">Novo padrão</h2></CardTitle></CardHeader>
         <CardContent><ReferenceStandardForm /></CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

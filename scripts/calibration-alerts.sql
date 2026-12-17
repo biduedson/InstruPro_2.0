@@ -2,8 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE alert_fixture (key text PRIMARY KEY, id uuid NOT NULL DEFAULT gen_random_uuid());
 INSERT INTO alert_fixture (key) VALUES ('admin'), ('recipient'), ('escalation'), ('outsider');
-INSERT INTO public.profiles (id, role, display_name)
-  SELECT id, CASE WHEN key = 'admin' THEN 'admin' ELSE 'user' END, key FROM alert_fixture;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, CASE WHEN key = 'admin' THEN 'admin' ELSE 'user' END, key, 'Cargo de teste' FROM alert_fixture;
 INSERT INTO auth.users (id, email, email_confirmed_at)
   SELECT id, 'alert-fixture-' || id || '@example.test', clock_timestamp() FROM alert_fixture WHERE key = 'recipient';
 GRANT ALL ON alert_fixture TO authenticated, service_role;
@@ -24,8 +23,8 @@ BEGIN
   unit_key := public.create_workspace_organization('Alert fixture', 'Calibration reminders');
   other_unit := public.create_workspace_organization('Other alert fixture', 'Other reminders');
   INSERT INTO alert_fixture (key, id) VALUES ('unit', unit_key);
-  PERFORM public.invite_workspace_unit_member(unit_key, recipient_id, 'viewer');
-  PERFORM public.invite_workspace_unit_member(unit_key, escalated_id, 'auditor');
+  PERFORM public.invite_workspace_unit_member(unit_key, recipient_id, 'technician');
+  PERFORM public.invite_workspace_unit_member(unit_key, escalated_id, 'technician');
 
   BEGIN
     PERFORM public.save_calibration_alert_policy(unit_key, 0, true, true, 30, 7, 7, ARRAY[recipient_id], '{}');

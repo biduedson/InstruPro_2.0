@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE TEMP TABLE audit_accounts (kind text PRIMARY KEY, id uuid DEFAULT gen_random_uuid(), role text NOT NULL);
 INSERT INTO audit_accounts (kind, role) VALUES ('owner','admin'), ('operator','user'), ('auditor','user'), ('outsider','user');
-INSERT INTO public.profiles (id, role, display_name) SELECT id, role, kind FROM audit_accounts;
+INSERT INTO public.profiles (id, role, display_name, job_title) SELECT id, role, kind, 'Cargo de teste' FROM audit_accounts;
 GRANT SELECT ON audit_accounts TO authenticated;
 SET LOCAL ROLE authenticated;
 
@@ -52,9 +52,12 @@ BEGIN
   PERFORM public.access_audited_calibration_certificate(calibration_key, unit_key, 'print');
   PERFORM public.record_audited_report_export(unit_key, 'inventario-instrumentos', 'xlsx');
   PERFORM public.record_audited_report_export(unit_key, 'planejamento-calibracoes', 'pdf');
-  PERFORM public.record_audited_report_export(unit_key, 'padroes-utilizados', 'xlsx');
-  PERFORM public.record_audited_report_export(unit_key, 'ordens-servico', 'pdf');
-  PERFORM public.record_audited_report_export(NULL, 'indicadores-mensais', 'pdf');
+  BEGIN
+    PERFORM public.record_audited_report_export(unit_key, 'ordens-servico', 'pdf');
+    RAISE EXCEPTION 'A technician could directly export a report reserved for managers and auditors';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM public.record_audited_report_export(NULL, 'inventario-instrumentos', 'pdf');
   IF EXISTS (SELECT FROM public.workspace_audit_events WHERE workspace_unit_id = unit_key)
     OR (SELECT count(*) FROM public.workspace_audit_events WHERE workspace_unit_id IS NULL AND event_kind = 'report_export_prepared') <> 1 THEN
     RAISE EXCEPTION 'The operator got team audit access or lost their personal log';
@@ -101,6 +104,8 @@ BEGIN
     RAISE EXCEPTION 'A pending invitation granted audit access';
   END IF;
   PERFORM public.accept_workspace_unit_invitation(unit_key);
+  PERFORM public.record_audited_report_export(unit_key, 'padroes-utilizados', 'xlsx');
+  PERFORM public.record_audited_report_export(unit_key, 'ordens-servico', 'pdf');
   IF EXISTS (SELECT FROM public.workspace_audit_events WHERE workspace_unit_id IS NULL)
     OR (SELECT count(*) FROM public.workspace_audit_events WHERE event_kind = 'unit_review_policy_changed') <> 2
     OR (SELECT count(*) FROM public.workspace_audit_events WHERE event_kind = 'calibration_certificate_opened' AND entity_id = calibration_key) <> 1
@@ -109,7 +114,7 @@ BEGIN
     OR NOT EXISTS (SELECT FROM public.workspace_audit_events WHERE event_kind = 'report_export_prepared'
       AND workspace_unit_id = unit_key AND actor_id = operator_id AND details = '{"report":"planejamento-calibracoes","format":"pdf"}')
     OR (SELECT count(*) FROM public.workspace_audit_events WHERE event_kind = 'report_export_prepared'
-      AND workspace_unit_id = unit_key AND actor_id = operator_id AND details->>'report' IN ('padroes-utilizados', 'ordens-servico')) <> 2
+      AND workspace_unit_id = unit_key AND actor_id = auditor_id AND details->>'report' IN ('padroes-utilizados', 'ordens-servico')) <> 2
     OR NOT EXISTS (SELECT FROM public.workspace_audit_events WHERE event_kind = 'instrument_critical_change'
       AND entity_id = instrument_key AND details->'changes' = '[{"field":"tolerance","before":1,"after":2}]') THEN
     RAISE EXCEPTION 'Audit attribution, data minimization, or isolation failed';

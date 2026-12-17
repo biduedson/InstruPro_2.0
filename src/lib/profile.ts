@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import type { User } from "@supabase/supabase-js";
+import { isProfileComplete } from "@/lib/profile-completion-path";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const USER_ROLES = ["admin", "user", "technician", "reviewer", "approver", "auditor", "viewer"] as const;
@@ -28,6 +29,11 @@ export type AuthenticatedProfile = z.infer<typeof profileSchema> & {
   id: string;
   email: string;
 };
+
+export async function hasCompletedProfile(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, accountId: string): Promise<boolean> {
+  const { data, error } = await supabase.from("profiles").select("display_name, job_title").eq("id", accountId).maybeSingle();
+  return !error && data !== null && isProfileComplete(data);
+}
 
 export function isWorkspaceReadOnly(role: UserRole): boolean {
   return role !== "admin" && role !== "user" && role !== "technician";
