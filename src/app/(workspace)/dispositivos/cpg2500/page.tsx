@@ -1,3 +1,4 @@
+import { getSerialReviewDrafts } from "../_lib/serial-review-drafts";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -7,7 +8,8 @@ import { Cpg2500Diagnostics } from "./_components/cpg2500-diagnostics";
 
 export const metadata: Metadata = { title: "Bancada CPG2500 | CalibSys" };
 
-export default function Cpg2500Page() {
+export default async function Cpg2500Page() {
+  const drafts = await getSerialReviewDrafts();
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
@@ -17,7 +19,7 @@ export default function Cpg2500Page() {
         </div>
         <Button variant="outline" render={<Link href="/dispositivos/catalogo" />}><ArrowLeft aria-hidden="true" /> Voltar ao catálogo</Button>
       </div>
-      <Cpg2500Diagnostics />
+      <Cpg2500Diagnostics drafts={drafts} />
       <Card className="gap-2 px-4">
         <CardTitle><h2>Configuração da unidade de bancada</h2></CardTitle>
         <p>Selecione o conjunto de comandos Mensor, formato de saída 2 e eco desativado. A porta usa 57.600 baud, 8 bits, sem paridade e 1 bit de parada.</p>

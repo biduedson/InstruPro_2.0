@@ -1,3 +1,4 @@
+import { getSerialReviewDrafts } from "../_lib/serial-review-drafts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -7,7 +8,8 @@ import { FieldLoggerDiagnostics } from "./_components/fieldlogger-diagnostics";
 
 export const metadata: Metadata = { title: "Bancada NOVUS FieldLogger | CalibSys" };
 
-export default function FieldLoggerPage() {
+export default async function FieldLoggerPage() {
+  const drafts = await getSerialReviewDrafts();
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
@@ -19,7 +21,7 @@ export default function FieldLoggerPage() {
           <ArrowLeft aria-hidden="true" /> Voltar ao catálogo
         </Button>
       </div>
-      <NovusSerialDiagnostics model="FieldLogger" />
+      <NovusSerialDiagnostics drafts={drafts} model="FieldLogger" />
       <FieldLoggerDiagnostics />
     </div>
   );

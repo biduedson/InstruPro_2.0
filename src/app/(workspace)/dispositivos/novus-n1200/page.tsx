@@ -1,3 +1,4 @@
+import { getSerialReviewDrafts } from "../_lib/serial-review-drafts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -7,7 +8,8 @@ import { N1200Diagnostics } from "./_components/n1200-diagnostics";
 
 export const metadata: Metadata = { title: "Bancada NOVUS N1200 | CalibSys" };
 
-export default function N1200Page() {
+export default async function N1200Page() {
+  const drafts = await getSerialReviewDrafts();
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
@@ -19,7 +21,7 @@ export default function N1200Page() {
           <ArrowLeft aria-hidden="true" /> Voltar ao catálogo
         </Button>
       </div>
-      <NovusSerialDiagnostics model="N1200" />
+      <NovusSerialDiagnostics drafts={drafts} model="N1200" />
       <N1200Diagnostics />
     </div>
   );

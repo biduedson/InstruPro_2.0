@@ -11,15 +11,18 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { createN1200ProcessQuery, decodeN1200ProcessValue } from "@/lib/device-bridge/novus-n1200";
 import { createFieldLoggerChannelQuery, decodeFieldLoggerChannelValue, FIELDLOGGER_CHANNELS } from "@/lib/device-bridge/novus-fieldlogger";
 import { getModbusRtuSerialAccess, readModbusRtuSerialFrame } from "@/lib/device-bridge/modbus-rtu-serial";
+import { createNovusCalibrationReading } from "@/lib/device-bridge/novus-calibration-reading";
+import type { DeviceReading } from "@/lib/device-bridge/reading";
+import { DeviceCalibrationReview, type DraftChoice } from "./device-calibration-review";
 import { formatDeviceMeasurement } from "../_lib/device-workspace";
 
-type Result = { message: string; failed?: boolean };
+type Result = { message: string; failed?: boolean; capture?: DeviceReading | null };
 const decimalPlaces = [0, 1, 2, 3] as const;
 const speeds = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
 
-type Props = { model: "N1200" | "FieldLogger" };
+type Props = { model: "N1200" | "FieldLogger"; drafts: DraftChoice[] | null };
 
-export function NovusSerialDiagnostics({ model }: Props) {
+export function NovusSerialDiagnostics({ model, drafts }: Props) {
   const isFieldLogger = model === "FieldLogger";
   const [mode, setMode] = useState("temperature");
   const [busy, setBusy] = useState(false);
@@ -63,7 +66,7 @@ export function NovusSerialDiagnostics({ model }: Props) {
       const reading = isFieldLogger
         ? { value: decodeFieldLoggerChannelValue(frame, address), unit }
         : decodeN1200ProcessValue(frame, address, scale);
-      setResult({ message: "Resposta recebida. Compare com o visor do aparelho: " + formatDeviceMeasurement(reading) });
+      setResult({ message: "Resposta recebida. Compare com o visor do aparelho: " + formatDeviceMeasurement(reading), capture: createNovusCalibrationReading(model, channel, reading) });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Falha na leitura da porta COM.";
       setResult(error instanceof DOMException && error.name === "NotFoundError"
@@ -76,6 +79,7 @@ export function NovusSerialDiagnostics({ model }: Props) {
   }
 
   return (
+    <>
     <Card className="px-4" aria-labelledby="novus-serial">
       <div>
         <CardTitle><h2 id="novus-serial">Teste pela porta COM · piloto</h2></CardTitle>
@@ -116,6 +120,9 @@ export function NovusSerialDiagnostics({ model }: Props) {
       {result && (result.failed
         ? <Alert role="alert" variant="destructive"><AlertDescription>{result.message}</AlertDescription></Alert>
         : <p className="text-sm" role="status">{result.message}</p>)}
+      {result?.capture === null && <p className="text-sm text-muted-foreground">A unidade informada está disponível apenas para diagnóstico.</p>}
     </Card>
+    {result?.capture && <DeviceCalibrationReview key={result.capture.id} serial reading={result.capture} drafts={drafts} />}
+    </>
   );
 }
