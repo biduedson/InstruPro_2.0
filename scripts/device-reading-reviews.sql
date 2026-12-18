@@ -165,6 +165,54 @@ BEGIN
     IF SQLERRM <> 'device_review_draft_unavailable' THEN RAISE; END IF;
   END;
 
+
+  -- Serial captures use the selected position, current draft version and original measurement.
+  capture := pg_temp.simulator_capture('serial-fieldlogger') || jsonb_build_object(
+    'device', '{"id":"novus-fieldlogger-canal-3","model":"FieldLogger"}'::jsonb,
+    'adapter', '{"id":"novus-fieldlogger","version":"1.0.0"}'::jsonb,
+    'transport', 'web-serial', 'protocol', 'modbus-rtu', 'device_at', NULL,
+    'original', '{"value":1.25,"unit":"bar"}'::jsonb
+  );
+  BEGIN
+    PERFORM public.stage_device_reading(other_draft, capture);
+    RAISE EXCEPTION 'A serial reading bypassed explicit point selection.';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'device_review_invalid' THEN RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.stage_device_reading(other_draft, capture, 2, 9);
+    RAISE EXCEPTION 'A serial reading used a stale draft version.';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'device_review_stale' THEN RAISE; END IF;
+  END;
+  staged := public.stage_device_reading(other_draft, jsonb_set(
+    jsonb_set(capture, '{id}', '"serial-wrong-unit"'), '{original,unit}', '"kPa"'), 2, 1);
+  IF staged->'review'->>'reason' IS DISTINCT FROM 'unit' THEN
+    RAISE EXCEPTION 'An incompatible serial unit passed: %', staged;
+  END IF;
+
+  staged := public.stage_device_reading(other_draft, capture, 2, 1);
+  review_id := (staged->'review'->>'id')::uuid;
+  IF staged->'review'->>'status' IS DISTINCT FROM 'pending'
+    OR staged->'review'->'suggested_point'->'reference' IS DISTINCT FROM '0'::jsonb
+    OR staged->'review'->'reading'->'normalized'->'value' IS DISTINCT FROM '1.25'::jsonb
+    OR (SELECT version FROM public.calibration_execution_drafts WHERE id = other_draft) <> 1 THEN
+    RAISE EXCEPTION 'Serial capture ignored point selection or trusted the client normalization: %', staged;
+  END IF;
+  review := public.resolve_device_reading(review_id);
+  SELECT * INTO STRICT draft FROM public.calibration_execution_drafts WHERE id = other_draft;
+  IF review.status <> 'confirmed' OR review.user_id <> actor OR review.decided_at IS NULL
+    OR draft.version <> 2 OR draft.payload->'points'->1->'indicated' IS DISTINCT FROM '1.25'::jsonb
+    OR draft.payload->'points'->2->'indicated' IS DISTINCT FROM 'null'::jsonb
+    OR draft.payload->'points'->1->'indication_origin'->>'source' IS DISTINCT FROM 'Porta serial · novus-fieldlogger-canal-3'
+    OR (public.stage_device_reading(other_draft, capture, 2, 1)->>'replayed') IS DISTINCT FROM 'true' THEN
+    RAISE EXCEPTION 'Serial confirmation failed to retain the point, origin, actor or replay protection.';
+  END IF;
+  staged := public.stage_device_reading(other_draft, jsonb_set(capture, '{id}', '"serial-filled-point"'), 2, 2);
+  IF staged->'review'->>'reason' IS DISTINCT FROM 'no_point' THEN
+    RAISE EXCEPTION 'A serial capture tried to overwrite a filled point.';
+  END IF;
+
   IF has_table_privilege(current_user, 'public.device_reading_reviews', 'UPDATE') THEN
     RAISE EXCEPTION 'Direct review edits are possible.';
   END IF;
