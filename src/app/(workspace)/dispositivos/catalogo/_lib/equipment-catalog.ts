@@ -1,5 +1,10 @@
 type Source = { label: string; url: string };
-type Equipment = { name: string; description: string; sources: Source[] };
+type Equipment = {
+  name: string;
+  description: string;
+  sources: Source[];
+  diagnostic?: { href: string; simulated: boolean };
+};
 export type EquipmentGroup = { title: string; models: Equipment[] };
 
 function searchKey(value: string): string {
