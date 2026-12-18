@@ -3,7 +3,7 @@ type Equipment = {
   name: string;
   description: string;
   sources: Source[];
-  diagnostic?: { href: string; simulated: boolean };
+  diagnostic?: { href: string; simulated: boolean; serialPilot?: boolean };
 };
 export type EquipmentGroup = { title: string; models: Equipment[] };
 

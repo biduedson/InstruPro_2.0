@@ -55,7 +55,8 @@ export default async function EquipmentCatalogPage({ searchParams }: Props) {
                     <h3 className="text-sm font-medium">{equipment.name}</h3>
                     <Badge variant="outline">
                       {equipment.diagnostic
-                        ? equipment.diagnostic.simulated ? "Simulação" : "Diagnóstico disponível · teste físico pendente"
+                        ? equipment.diagnostic.serialPilot ? "Piloto COM · teste físico pendente"
+                          : equipment.diagnostic.simulated ? "Simulação" : "Diagnóstico disponível · teste físico pendente"
                         : "Somente catálogo"}
                     </Badge>
                   </div>
@@ -64,7 +65,7 @@ export default async function EquipmentCatalogPage({ searchParams }: Props) {
                     {equipment.diagnostic && (
                       <Button size="sm" variant="outline" render={<Link href={equipment.diagnostic.href} />}>
                         {equipment.diagnostic.simulated ? <FlaskConical aria-hidden="true" /> : <Plug aria-hidden="true" />}
-                        {equipment.diagnostic.simulated ? "Abrir simulador" : "Testar conexão"}
+                        {equipment.diagnostic.serialPilot ? "Abrir bancada" : equipment.diagnostic.simulated ? "Abrir simulador" : "Testar conexão"}
                       </Button>
                     )}
                     {equipment.sources.map((source) => (

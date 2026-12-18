@@ -25,11 +25,11 @@ test("loads the full catalog and searches across accents and protocols", () => {
 test("keeps physical diagnostics separate from simulations and catalog-only models", () => {
   const models = groups.flatMap((group) => group.models);
   const diagnostics = models.filter(({ diagnostic }) => diagnostic);
-  assert.equal(new Set(diagnostics.map(({ diagnostic }) => diagnostic.href)).size, 6);
+  assert.equal(new Set(diagnostics.map(({ diagnostic }) => diagnostic.href)).size, 8);
   assert.deepEqual(diagnostics.filter(({ diagnostic }) => !diagnostic.simulated).map(({ name }) => name), [
     "WIKA/Mensor CPG2500",
   ]);
-  assert.equal(diagnostics.filter(({ diagnostic }) => diagnostic.simulated).length, 5);
+  assert.equal(diagnostics.filter(({ diagnostic }) => diagnostic.simulated).length, 7);
   assert.ok(models.find(({ name }) => name === "Fluke 754").sources.some(
     ({ label, url }) => label.startsWith("Driver USB oficial") && new URL(url).hostname === "www.fluke.com",
   ));

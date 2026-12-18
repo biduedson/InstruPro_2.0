@@ -191,7 +191,12 @@
             "label": "Manual, comunicação serial",
             "url": "https://cdn.novusautomation.com/downloads/manual_n1200_v20x_n_en.pdf#page=25"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/novus-n1200",
+          "simulated": true,
+          "serialPilot": true
+        }
       },
       {
         "name": "Full Gauge MT-512E Log",
@@ -418,8 +423,17 @@
           {
             "label": "NXperience, software oficial para configuração e USB",
             "url": "https://www.novus.com.br/pt/produto/monitoramento-e-aquisicao-de-dados/nxperience/downloads"
+          },
+          {
+            "label": "Mapa oficial Modbus",
+            "url": "https://cdn.novusautomation.com/downloads/protocolo_modbus_fieldlogger_v17x_pt.pdf#page=6"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/novus-fieldlogger",
+          "simulated": true,
+          "serialPilot": true
+        }
       }
     ]
   },
