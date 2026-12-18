@@ -9,8 +9,16 @@
           {
             "label": "Manual, capítulo 7",
             "url": "https://www.wika.com/media/Operating-instructions/Operating-instructions/Calibration/Digital-pressure-gauges/oi_cpg2500_en_um.pdf#page=52"
+          },
+          {
+            "label": "Driver USB oficial da WIKA/Mensor",
+            "url": "https://www.wika.com/en-us/document_categories_seo_html_36666.WIKA"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/cpg2500",
+          "simulated": false
+        }
       },
       {
         "name": "Additel ADT761",
@@ -58,7 +66,11 @@
             "label": "Protocolo BLE",
             "url": "https://www.wika.com/media/Operating-instructions/Operating-instructions/Pressure/Pressure-sensors/sd_pew_ble_en.pdf#page=16"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/pew-1000",
+          "simulated": true
+        }
       },
       {
         "name": "Vaisala Indigo520 com BARO-1",
@@ -72,7 +84,11 @@
             "label": "Mapa dos registradores",
             "url": "https://docs.vaisala.com/r/M212287EN-AJ/en-US/GUID-04EFD27A-4F40-461F-BED8-021C8B7971F6/GUID-ACC3FE13-F195-4948-87E6-7ED4AF0E577A/GUID-1C3CF7FA-0375-40C6-8616-2F2FEB00F196?contentId=94p3snVQYTckcS4hBx_iXw"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/indigo-520",
+          "simulated": true
+        }
       },
       {
         "name": "Emerson Rosemount 3051",
@@ -82,7 +98,11 @@
             "label": "Manual HART",
             "url": "https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051-00809-0100-4001.pdf"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/rosemount-3051",
+          "simulated": true
+        }
       },
       {
         "name": "ifm PN7094",
@@ -101,6 +121,26 @@
           {
             "label": "Ficha técnica em português",
             "url": "https://presys.com.br/pdf/pt/folder_pcon_y17.pdf#page=2"
+          }
+        ]
+      },
+      {
+        "name": "Presys PC-507",
+        "description": "Calibrador portátil de pressão com comunicação RS-232/485 e integração com o software ISOPLAN.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://presys.com.br/calibrador-de-pressao-pc-507/"
+          }
+        ]
+      },
+      {
+        "name": "Druck DPI 611",
+        "description": "Calibrador portátil de pressão com bomba integrada e medição de sinais elétricos.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://druck.com/product/dpi-611-handheld-pressure-calibrator/"
           }
         ]
       }
@@ -151,7 +191,12 @@
             "label": "Manual, comunicação serial",
             "url": "https://cdn.novusautomation.com/downloads/manual_n1200_v20x_n_en.pdf#page=25"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/novus-n1200",
+          "simulated": true,
+          "serialPilot": true
+        }
       },
       {
         "name": "Full Gauge MT-512E Log",
@@ -160,6 +205,50 @@
           {
             "label": "Manual em português",
             "url": "https://www.fullgauge.com.br/public/uploads/files/products/manual-de-produto-148-110.pdf#page=4"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 1586A Super-DAQ",
+        "description": "Scanner de bancada para aquisição de temperatura com termopares e termorresistências. Também mede sinais elétricos.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.fluke.com/en-us/product/calibration-tools/temperature-calibrators/fluke-calibration-1586a"
+          }
+        ]
+      },
+      {
+        "name": "Beamex MC6-T",
+        "description": "Bloco seco com calibrador de processo e comunicador. A família inclui os modelos MC6-T150 e MC6-T660.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.beamex.com/pt/calibradores/beamex-mc6-t/"
+          },
+          {
+            "label": "Downloads da família MC6",
+            "url": "https://resources.beamex.com/mc6-family-download-page"
+          }
+        ]
+      },
+      {
+        "name": "Presys T-650P",
+        "description": "Bloco seco para calibração de sensores de temperatura. Confira o sufixo do modelo e o manual antes de escolher uma interface.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://presys.com.br/banhos-termicos-tipo-bloco-seco-t-350p-t-650p-t-1200p-industrial-standard/"
+          }
+        ]
+      },
+      {
+        "name": "Additel ADT875",
+        "description": "Bloco seco para calibração de sensores de temperatura. Consulte o modelo e a configuração antes de ligar ao computador.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://additel.com/product-detail.html/875-dry-well-temperature-calibrator/"
           }
         ]
       }
@@ -176,7 +265,11 @@
             "label": "Guia de comunicação",
             "url": "https://www.keysight.com/zz/en/assets/7018-05179/technical-overviews/5992-1455.pdf"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/keysight-34461a",
+          "simulated": true
+        }
       },
       {
         "name": "Keithley DMM6500",
@@ -207,8 +300,8 @@
             "url": "https://www.fluke.com/en-us/product/calibration-tools/multifunction-calibrators/fluke-754"
           },
           {
-            "label": "Driver oficial",
-            "url": "https://www.fluke.com/en-ca/support/software-downloads/fluke-753-process-calibrator-firmware-update-software-download"
+            "label": "Driver USB oficial para Windows",
+            "url": "https://www.fluke.com/en-us/support/software-downloads/fluke-753-754-windows-driver-downloads"
           }
         ]
       },
@@ -225,6 +318,122 @@
             "url": "https://www.keysight.com/nl/en/assets/7018-02717/technical-overviews/5990-6570.pdf"
           }
         ]
+      },
+      {
+        "name": "Fluke 726",
+        "description": "Calibrador de processo para medição e geração de sinais elétricos, com funções de temperatura e pressão conforme a configuração.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.fluke.com/pt-br/produto/ferramentas-de-calibracao/calibradores-de-varias-funcoes/fluke-726"
+          }
+        ]
+      },
+      {
+        "name": "Fluke 789 ProcessMeter",
+        "description": "Multímetro com fonte para malhas de 4–20 mA. Útil em rotinas com registro manual.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.fluke.com/pt-br/produto/ferramentas-de-calibracao/calibradores-de-loop-ma/fluke-789"
+          }
+        ]
+      },
+      {
+        "name": "Keysight 34465A",
+        "description": "Multímetro de bancada Truevolt para medições elétricas. Consulte o manual da série para USB, LAN e programação SCPI.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.keysight.com/us/en/products/digital-multimeters-dmm/truevolt-series-multimeters.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Calibradores de processo e comunicação",
+    "models": [
+      {
+        "name": "Beamex MC6",
+        "description": "Calibrador multifunção para pressão, temperatura e sinais elétricos, com comunicador de campo nas opções aplicáveis.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.beamex.com/pt/calibradores/beamex-mc6/"
+          },
+          {
+            "label": "Downloads da família MC6",
+            "url": "https://resources.beamex.com/mc6-family-download-page"
+          }
+        ]
+      },
+      {
+        "name": "Druck DPI 620 Genii",
+        "description": "Calibrador modular para sinais elétricos, temperatura e pressão com módulos externos. Confira a variante de comunicação.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.bakerhughes.com/druck/test-and-calibration-instrumentation/multifunction-calibrators-2/dpi620g-modular-multifunction-calibrator?page=1"
+          }
+        ]
+      },
+      {
+        "name": "Additel ADT227",
+        "description": "Calibrador multifunção com USB-C e Bluetooth. O comunicador HART é da variante ADT227-HART.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://www.additel.com/product-detail.html/227-documenting-multifunction-documenting-process-calibrator/"
+          },
+          {
+            "label": "Additel Link, aplicativo do fabricante",
+            "url": "https://www.additel.com/product-detail.html/additel-link-mobile-application/"
+          }
+        ]
+      },
+      {
+        "name": "Presys ISOCAL MCS-XV",
+        "description": "Calibrador universal de processo que mede e gera sinais de instrumentação e controle.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://presys.com.br/calibrador-universal-de-processo-isocal-mcs-xv/"
+          }
+        ]
+      },
+      {
+        "name": "Presys FCY-15",
+        "description": "Comunicador HART para instrumentos de campo. A integração com o computador deve ser avaliada separadamente.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://en.presys.com.br/hart-field-communicator-fcy-15/"
+          }
+        ]
+      },
+      {
+        "name": "NOVUS FieldLogger",
+        "description": "Registrador auxiliar de bancada e processo. O manual documenta Modbus RTU na interface USB de configuração e em RS-485.",
+        "sources": [
+          {
+            "label": "Documentação oficial",
+            "url": "https://cdn.novusautomation.com/downloads/manual_fieldlogger_v18x_en.pdf"
+          },
+          {
+            "label": "NXperience, software oficial para configuração e USB",
+            "url": "https://www.novus.com.br/pt/produto/monitoramento-e-aquisicao-de-dados/nxperience/downloads"
+          },
+          {
+            "label": "Mapa oficial Modbus",
+            "url": "https://cdn.novusautomation.com/downloads/protocolo_modbus_fieldlogger_v17x_pt.pdf#page=6"
+          }
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/novus-fieldlogger",
+          "simulated": true,
+          "serialPilot": true
+        }
       }
     ]
   },
@@ -239,7 +448,11 @@
             "label": "Produto e manuais",
             "url": "https://www.endress.com/en/field-instruments-overview/flow-measurement-product-overview/electromagnetic-flowmeter-promag-w400-5w4c"
           }
-        ]
+        ],
+        "diagnostic": {
+          "href": "/dispositivos/promag-w400",
+          "simulated": true
+        }
       },
       {
         "name": "Emerson Micro Motion 5700",

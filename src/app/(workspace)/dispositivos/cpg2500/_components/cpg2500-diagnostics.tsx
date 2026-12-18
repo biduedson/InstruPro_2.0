@@ -15,11 +15,12 @@ import { CPG2500_SIMULATED_SCENARIOS, createCpg2500SimulatedTransport, type Cpg2
 import type { DeviceReading } from "@/lib/device-bridge/reading";
 import { DeviceSession } from "@/lib/device-bridge/session";
 import type { DeviceTransport } from "@/lib/device-bridge/transport";
+import { DeviceCalibrationReview, type DraftChoice } from "../../_components/device-calibration-review";
 import { formatDeviceMeasurement } from "../../_lib/device-workspace";
 
 type Mode = "simulated" | "serial";
 
-export function Cpg2500Diagnostics() {
+export function Cpg2500Diagnostics({ drafts }: { drafts: DraftChoice[] | null }) {
   const connection = useRef<DeviceSession | null>(null);
   const operating = useRef(false);
   const scenarioRef = useRef<Cpg2500Scenario>("normal");
@@ -113,11 +114,12 @@ export function Cpg2500Diagnostics() {
   }
 
   return (
+    <>
     <Card role="region" className="px-4" aria-labelledby="cpg2500-diagnostics">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle><h2 id="cpg2500-diagnostics">Diagnóstico de conexão</h2></CardTitle>
-          <CardDescription className="mt-1">As leituras desta bancada ficam na tela de diagnóstico.</CardDescription>
+          <CardDescription className="mt-1">As leituras simuladas ficam no diagnóstico. Uma leitura serial válida pode ser revisada para calibração.</CardDescription>
         </div>
         <Badge role="status" variant="outline" className={connected ? "border-success/30 bg-success-soft text-success" : "text-muted-foreground"}>
           {connected ? "Conectado" : "Desconectado"}
@@ -165,5 +167,7 @@ export function Cpg2500Diagnostics() {
         </dl>
       )}
     </Card>
+    {mode === "serial" && reading?.quality === "valid" && <DeviceCalibrationReview key={reading.id} serial reading={reading} drafts={drafts} />}
+    </>
   );
 }

@@ -2,7 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { ArrowLeft, FlaskConical, Search } from "lucide-react";
+import { ArrowLeft, FlaskConical, Plug, Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
@@ -25,13 +26,10 @@ export default async function EquipmentCatalogPage({ searchParams }: Props) {
       <div className="dashboard-page-heading">
         <div>
           <h1>Catálogo de equipamentos</h1>
-          <p className="dashboard-subtitle">{total} referências documentadas com validação física pendente.</p>
+          <p className="dashboard-subtitle">{total} modelos. Consulte o manual, confira se precisa de driver e abra o diagnóstico quando disponível.</p>
         </div>
         <div className="dashboard-heading-actions">
           <Button variant="outline" render={<Link href="/dispositivos" />}><ArrowLeft aria-hidden="true" /> Voltar a Dispositivos</Button>
-          <Button render={<Link href="/dispositivos/cpg2500" />}><FlaskConical aria-hidden="true" /> Bancada CPG2500</Button>
-          <Button render={<Link href="/dispositivos/promag-w400" />}><FlaskConical aria-hidden="true" /> Bancada Promag W 400</Button>
-          <Button render={<Link href="/dispositivos/keysight-34461a" />}><FlaskConical aria-hidden="true" /> Bancada Keysight 34461A</Button>
         </div>
       </div>
       <Card className="px-4">
@@ -53,22 +51,27 @@ export default async function EquipmentCatalogPage({ searchParams }: Props) {
             <ul className="divide-y divide-border">
               {group.models.map((equipment) => (
                 <li className="space-y-1 py-3" key={equipment.name}>
-                  <h3 className="text-sm font-medium">{equipment.name}</h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-medium">{equipment.name}</h3>
+                    <Badge variant="outline">
+                      {equipment.diagnostic
+                        ? equipment.diagnostic.serialPilot ? "Piloto COM · teste físico pendente"
+                          : equipment.diagnostic.simulated ? "Simulação" : "Diagnóstico disponível · teste físico pendente"
+                        : "Somente catálogo"}
+                    </Badge>
+                  </div>
                   <p className="text-sm text-muted-foreground">{equipment.description}</p>
                   <div className="flex flex-wrap gap-x-3 gap-y-1">
-                    {equipment.name === "WIKA PEW-1000" && (
-                      <Button size="sm" variant="outline" render={<Link href="/dispositivos/pew-1000" />}><FlaskConical aria-hidden="true" /> Bancada PEW-1000</Button>
-                    )}
-                    {equipment.name === "Vaisala Indigo520 com BARO-1" && (
-                      <Button size="sm" variant="outline" render={<Link href="/dispositivos/indigo-520" />}><FlaskConical aria-hidden="true" /> Bancada Indigo520</Button>
-                    )}
-                    {equipment.name === "Emerson Rosemount 3051" && (
-                      <Button size="sm" variant="outline" render={<Link href="/dispositivos/rosemount-3051" />}>
-                        <FlaskConical aria-hidden="true" /> Bancada Rosemount 3051
+                    {equipment.diagnostic && (
+                      <Button size="sm" variant="outline" render={<Link href={equipment.diagnostic.href} />}>
+                        {equipment.diagnostic.simulated ? <FlaskConical aria-hidden="true" /> : <Plug aria-hidden="true" />}
+                        {equipment.diagnostic.serialPilot ? "Abrir bancada" : equipment.diagnostic.simulated ? "Abrir simulador" : "Testar conexão"}
                       </Button>
                     )}
                     {equipment.sources.map((source) => (
-                      <Button key={source.url} size="sm" variant="link" render={<a href={source.url} />}>{source.label}</Button>
+                      <Button key={source.url} size="sm" variant="link" render={<a href={source.url} target="_blank" rel="noreferrer" />}>
+                        {source.label}
+                      </Button>
                     ))}
                   </div>
                 </li>
