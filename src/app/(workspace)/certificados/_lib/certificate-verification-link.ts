@@ -1,10 +1,11 @@
 import "server-only";
 
+import QRCode from "qrcode";
 import { z } from "zod";
 import { getPublicSupabaseEnvironment } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type CertificateVerificationLink = { code: string; url: string };
+export type CertificateVerificationLink = { code: string; url: string; qrImage: string };
 type VerificationLinkResult = { link: CertificateVerificationLink | null; failed: boolean };
 
 export async function getCertificateVerificationLink(id: string, revision: number): Promise<VerificationLinkResult> {
@@ -17,5 +18,6 @@ export async function getCertificateVerificationLink(id: string, revision: numbe
   if (!token.success) return { link: null, failed: true };
   const url = new URL("/verificar-certificado", getPublicSupabaseEnvironment().NEXT_PUBLIC_SITE_URL);
   url.searchParams.set("codigo", token.data);
-  return { link: { code: token.data, url: url.href }, failed: false };
+  const qrImage = await QRCode.toDataURL(url.href, { errorCorrectionLevel: "M", margin: 4, width: 328 });
+  return { link: { code: token.data, url: url.href, qrImage }, failed: false };
 }
