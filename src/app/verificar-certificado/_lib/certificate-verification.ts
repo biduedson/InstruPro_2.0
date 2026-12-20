@@ -9,7 +9,8 @@ const verificationSchema = z.object({
   certificate_number: z.string(), revision: z.number().int().positive(), signed_on: z.iso.date(),
   fingerprint: z.string().regex(/^[0-9a-f]{64}$/), revision_status: z.enum(["current", "substituted"]),
 });
-type Verification = { record: z.infer<typeof verificationSchema> | null; unavailable: boolean };
+export type VerifiedCertificate = z.infer<typeof verificationSchema>;
+type Verification = { record: VerifiedCertificate | null; unavailable: boolean };
 
 export async function getCertificateVerification(code: string): Promise<Verification> {
   const environment = getPublicSupabaseEnvironment();

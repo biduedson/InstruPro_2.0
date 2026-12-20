@@ -1,14 +1,14 @@
-import { Card, CardTitle } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Field, FieldLabel } from "@/components/ui/field";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
 import { z } from "zod";
+import { BrandMark } from "@/components/layout/brand-mark";
+import { completeCertificatePath } from "@/lib/certificate-verification-path";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { formatDateLabel } from "@/types/calibration";
+import { VerificationLookup } from "./_components/verification-lookup";
+import { VerificationResult } from "./_components/verification-result";
 import { getCertificateVerification } from "./_lib/certificate-verification";
 
 export const metadata: Metadata = {
@@ -24,42 +24,43 @@ export default async function VerifyCertificatePage({ searchParams }: Props) {
   const input = typeof params.codigo === "string" ? params.codigo.trim() : "";
   const code = z.uuidv4().safeParse(input);
   const result = code.success ? await getCertificateVerification(code.data) : null;
-  const record = result?.record;
-  const substituted = record?.revision_status === "substituted";
+  const record = result?.record ?? null;
 
   return (
-    <main className="mx-auto grid min-h-svh w-full max-w-2xl content-center gap-5 px-4 py-10 sm:px-8">
-      <Card className="px-4 sm:px-6">
-        <CardTitle><h1 className="text-2xl font-semibold">Verificar certificado</h1></CardTitle>
-        <p className="text-sm text-muted-foreground">Informe o código impresso no certificado para consultar a revisão registrada.</p>
-        <form action="/verificar-certificado" method="get" className="flex flex-wrap items-end gap-3">
-          <Field className="min-w-48 flex-1 gap-2">
-            <FieldLabel htmlFor="certificate-verification-code">Código de verificação</FieldLabel>
-            <Input id="certificate-verification-code" name="codigo" defaultValue={input.slice(0, 64)} maxLength={64} required autoComplete="off" spellCheck={false} />
-          </Field>
-          <Button type="submit"><Search aria-hidden="true" /> Verificar</Button>
-        </form>
+    <main className="min-h-svh bg-background text-foreground">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
+          <div className="w-32 rounded-md bg-white px-2 py-1 sm:w-40"><BrandMark /></div>
+          <ThemeToggle variant="outline" />
+        </div>
+      </header>
+      <div className="mx-auto grid max-w-3xl gap-5 px-4 py-7 sm:px-8 sm:py-12">
+        <div className="flex items-start gap-3">
+          <div className="shrink-0 rounded-xl bg-primary/10 p-2.5 text-primary"><ShieldCheck aria-hidden="true" className="size-5" /></div>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Autenticidade do certificado</h1>
+            {!record && <p className="text-sm text-muted-foreground">Consulte o certificado pelo QR Code ou pelo código impresso no documento.</p>}
+          </div>
+        </div>
+
+        {record && code.success && <>
+          <VerificationResult record={record} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button render={<Link href={completeCertificatePath(code.data)} prefetch={false} />}>
+              <LockKeyhole aria-hidden="true" /> Ver certificado completo
+            </Button>
+            <p className="text-sm text-muted-foreground">Disponível para contas autorizadas.</p>
+          </div>
+        </>}
         {params.codigo !== undefined && !record && (
           <Alert role="status"><AlertDescription>
             {result?.unavailable ? "O serviço de verificação está indisponível. Tente novamente."
               : "Não foi possível confirmar um certificado com este código."}
           </AlertDescription></Alert>
         )}
-      </Card>
-      {record && <Card role="region" aria-labelledby="verified-certificate" className="px-4 sm:px-6">
-        <CardTitle><h2 id="verified-certificate">{record.certificate_number} · Revisão {record.revision}</h2></CardTitle>
-        <Badge variant="outline" className={substituted ? "border-warning/30 bg-warning-soft text-warning" : "border-success/30 bg-success-soft text-success"}>
-          {substituted ? "Revisão substituída" : "Revisão atual"}
-        </Badge>
-        {substituted && <p className="text-sm">Existe uma revisão mais recente deste certificado.</p>}
-        <dl className="space-y-3 text-sm">
-          <div><dt className="text-muted-foreground">Data da assinatura</dt><dd>{formatDateLabel(record.signed_on)}</dd></div>
-          <div><dt className="text-muted-foreground">Impressão digital SHA-256 do conteúdo registrado</dt>
-            <dd><code className="break-all">{record.fingerprint}</code></dd></div>
-        </dl>
-        <p className="text-xs text-muted-foreground">Compare a impressão digital exibida aqui com a do certificado recebido.</p>
-      </Card>}
-      <div><Button variant="ghost" render={<Link href="/login" />}><ArrowRight aria-hidden="true" /> Entrar no CalibSys</Button></div>
+        <VerificationLookup code={input.slice(0, 64)} verified={record !== null} />
+        <Button variant="ghost" className="justify-self-start" render={<Link href="/login" />}>Entrar no CalibSys <ArrowRight aria-hidden="true" /></Button>
+      </div>
     </main>
   );
 }

@@ -3,6 +3,7 @@ import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { getProfileCompletionPath, isProfileComplete } from "@/lib/profile-completion-path";
 import { getInstrumentReturnPath } from "@/lib/instrument-path";
+import { getCompleteCertificateReturnPath } from "@/lib/certificate-verification-path";
 import { getPublicSupabaseEnvironment } from "@/lib/env";
 import { SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 import { resolveWorkspaceRoute } from "@/lib/workspace-route-access";
@@ -74,7 +75,7 @@ export async function updateSupabaseSession(
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
-    const returnPath = getInstrumentReturnPath(pathname);
+    const returnPath = getInstrumentReturnPath(pathname) ?? getCompleteCertificateReturnPath(pathname);
     if (returnPath) loginUrl.searchParams.set("retorno", returnPath);
     const redirect = NextResponse.redirect(loginUrl);
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
