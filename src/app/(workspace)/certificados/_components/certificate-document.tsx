@@ -1,13 +1,20 @@
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
-import type { CertificateSignature } from "../_lib/certificate-edition";
-import type { CertificateVerificationLink } from "../_lib/certificate-verification-link";
-import { CertificateIntegrity } from "./certificate-integrity";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { formatDateLabel } from "@/types/calibration";
-import { buildCurve, type Certificate } from "../_lib/certificate-data";
-import { CertificateCurveChart } from "./certificate-curve-chart";
-import { CertificateMeasurementTable } from "./certificate-measurement-table";
+import type { Certificate } from "../_lib/certificate-data";
+import {
+  type CertificateSignature,
+  certificateSignerLabels,
+} from "../_lib/certificate-edition";
+import { getMeasurementRows } from "../_lib/certificate-measurements";
+import { certificateNumber as number } from "../_lib/certificate-metrics";
+import type { CertificateVerificationLink } from "../_lib/certificate-verification-link";
+import { CertificateDecision } from "./certificate-decision";
+import { CertificateIntegrity } from "./certificate-integrity";
+import { CertificateCycleTable } from "./certificate-cycle-table";
+import { CertificatePrintPlot } from "./certificate-print-plot";
+import { CertificateSummaryPlot } from "./certificate-summary-plot";
 
 type Props = {
   certificate: Certificate;
@@ -16,116 +23,329 @@ type Props = {
   substituted: boolean;
 };
 
-const number = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 6 });
+const signedDate = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
 
-export function CertificateDocument({ certificate, signature, verificationLink, substituted }: Props) {
-  const { phase, curve } = buildCurve(certificate);
-  const { snapshot } = certificate;
-  const span = snapshot.range_max - snapshot.range_min;
-  const uncertainty = certificate.points.reduce<number | null>((largest, point) =>
-    point.phase === phase ? Math.max(largest ?? 0, point.uncertainty) : largest, null);
-  const technician = certificate.technician.trim() || "Não informado";
-  const client = certificate.client.trim() || "Não informado";
+export function CertificateDocument({
+  certificate,
+  signature,
+  verificationLink,
+  substituted,
+}: Props) {
+  const {
+    snapshot,
+    reference_snapshot: reference,
+    procedure_snapshot: procedure,
+  } = certificate;
+  const phase = certificate.points.some((point) => point.phase === "As Left")
+    ? "As Left"
+    : "As Found";
+  const rows = getMeasurementRows(certificate, phase);
+  const initialRows =
+    phase === "As Left" ? getMeasurementRows(certificate, "As Found") : [];
+  const uncertainties = certificate.points
+    .filter((point) => point.phase === phase)
+    .map((point) => point.uncertainty);
+  const uncertainty = uncertainties.length ? Math.max(...uncertainties) : null;
+  const issued = signature
+    ? signedDate.format(new Date(signature.signed_at))
+    : null;
+  const coverageFactor = procedure?.uncertainty_budget?.coverage_factor;
 
   return (
-    <Card data-print-certificate="" className="px-4 sm:px-6 print:rounded-none print:ring-0">
+    <Card
+      data-print-certificate=""
+      className="px-4 sm:px-6 print:rounded-none print:ring-0"
+    >
       <article className="certificate-sheet">
-        <header className="certificate-cover">
-          <div className="certificate-masthead">
+        <section className="certificate-cover">
+          <header className="certificate-masthead">
             <div className="certificate-brand">
-              <Image src="/logo-calibsys.png" alt="CalibSys" width={2086} height={754} className="h-auto w-full" />
+              <Image
+                src="/logo-calibsys.png"
+                alt="CalibSys"
+                width={2086}
+                height={754}
+                className="h-auto w-full"
+              />
             </div>
             <div className="certificate-title">
               <p>Certificado de calibração</p>
               <h2>{certificate.certificate_number}</h2>
-              <span>{signature ? "Revisão " + signature.revision : "Registro original"}</span>
-              {substituted && <Badge variant="outline" className="border-warning/30 bg-warning-soft text-warning">Revisão substituída</Badge>}
+              <span>
+                {signature
+                  ? "Revisão " + signature.revision
+                  : "Registro original"}{" "}
+                · Fase {phase}
+              </span>
+              {issued && <span>Emitido em {issued}</span>}
+              {substituted && (
+                <Badge
+                  variant="outline"
+                  className="border-warning/30 bg-warning-soft text-warning"
+                >
+                  Revisão substituída
+                </Badge>
+              )}
             </div>
-          </div>
-          <dl className="certificate-fields certificate-cover-data">
-            <div><dt>Cliente</dt><dd>{client}</dd></div>
-            <div><dt>Identificação do instrumento</dt><dd>{snapshot.tag}</dd></div>
-            <div><dt>Data da calibração</dt><dd>{formatDateLabel(certificate.execution_date)}</dd></div>
-            <div><dt>Parecer final</dt><dd><Badge variant={certificate.result === "Aprovado" ? "outline" : "destructive"} className={certificate.result === "Aprovado" ? "certificate-approved" : undefined}>{certificate.result}</Badge></dd></div>
-          </dl>
-        </header>
+          </header>
 
-        <section className="certificate-panel">
-          <h3>Instrumento</h3>
-          <dl className="certificate-fields certificate-four-fields">
-            <div><dt>Descrição</dt><dd>{snapshot.description}</dd></div>
-            <div><dt>Fabricante / modelo</dt><dd>{snapshot.manufacturer} / {snapshot.model}</dd></div>
-            <div><dt>Número de série</dt><dd>{snapshot.serial_number || "—"}</dd></div>
-            <div><dt>Faixa histórica</dt><dd>{snapshot.range_min} a {snapshot.range_max} {snapshot.unit}</dd></div>
-          </dl>
-        </section>
+          <CertificateDecision certificate={certificate} />
+          <p className="certificate-note">
+            A decisão compara o maior valor de |erro| + U com a tolerância
+            histórica na fase {phase}.
+          </p>
 
-        <section className="certificate-panel">
-          <h3>Referência e condições do ensaio</h3>
-          <dl className="certificate-fields certificate-print-grid">
-            <div><dt>Padrão utilizado</dt><dd>{certificate.standard || "—"}</dd></div>
-            <div><dt>Rastreabilidade</dt><dd>{certificate.traceability || "—"}</dd></div>
-            <div><dt>Temperatura / umidade</dt><dd>{certificate.ambient_temperature || "—"} · {certificate.humidity || "—"}</dd></div>
-            {certificate.reference_snapshot && (
-              <div className="certificate-full-field">
-                <dt>Certificado do padrão na execução</dt>
-                <dd>{formatDateLabel(certificate.reference_snapshot.issued_on)} a {formatDateLabel(certificate.reference_snapshot.valid_until)}
-                  {" · "}{certificate.reference_snapshot.range_min} a {certificate.reference_snapshot.range_max} {certificate.reference_snapshot.unit}
-                  {" · "}U: {certificate.reference_snapshot.uncertainty} {certificate.reference_snapshot.unit}</dd>
-              </div>
-            )}
-            {certificate.reference_snapshot?.exception && (
-              <div className="certificate-full-field"><dt>Exceção autorizada por validade</dt><dd>{certificate.reference_snapshot.exception.reason}</dd></div>
-            )}
-          </dl>
-        </section>
-
-        <CertificateMeasurementTable certificate={certificate} />
-
-        <dl className="certificate-metrics certificate-fields certificate-print-grid">
-          <div><dt>Maior |erro| + U</dt><dd>{number.format(certificate.max_error)}<small>% da faixa</small></dd></div>
-          <div><dt>Maior incerteza U · {phase}</dt><dd>{uncertainty === null ? "—" : <>{number.format(uncertainty)}<small>{snapshot.unit}</small></>}</dd></div>
-          <div><dt>Tolerância histórica</dt><dd>±{number.format(snapshot.tolerance)}<small>% da faixa</small></dd></div>
-        </dl>
-
-        <div className={curve.length > 0 ? "certificate-analysis certificate-analysis-page" : "certificate-analysis"}>
-          {curve.length > 0 && (
-            <section aria-label={"Gráficos da fase " + phase} className="space-y-3">
-              <header className="certificate-section-heading">
-                <div><p>Desempenho metrológico · {phase}</p><h3>Curvas de calibração</h3></div>
-                <span>{certificate.certificate_number}</span>
-              </header>
-              <div className="certificate-chart-grid grid gap-3 lg:grid-cols-2">
-                <CertificateCurveChart curve={curve} mode="indication" unit={snapshot.unit} span={span} tolerance={snapshot.tolerance} />
-                <CertificateCurveChart curve={curve} mode="error" unit={snapshot.unit} span={span} tolerance={snapshot.tolerance} />
-              </div>
+          <div className="certificate-context">
+            <section>
+              <h3>Cliente e execução</h3>
+              <dl className="certificate-facts">
+                <div>
+                  <dt>Cliente</dt>
+                  <dd>{certificate.client || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Data da execução</dt>
+                  <dd>{formatDateLabel(certificate.execution_date)}</dd>
+                </div>
+                <div>
+                  <dt>Executante</dt>
+                  <dd>{certificate.technician || "—"}</dd>
+                </div>
+                {certificate.company && (
+                  <div>
+                    <dt>Empresa</dt>
+                    <dd>{certificate.company}</dd>
+                  </div>
+                )}
+              </dl>
             </section>
+            <section>
+              <h3>Instrumento calibrado</h3>
+              <dl className="certificate-facts">
+                <div>
+                  <dt>Descrição</dt>
+                  <dd>{snapshot.description}</dd>
+                </div>
+                <div>
+                  <dt>TAG / série</dt>
+                  <dd>
+                    {snapshot.tag} / {snapshot.serial_number || "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Fabricante / modelo</dt>
+                  <dd>
+                    {snapshot.manufacturer} / {snapshot.model}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Faixa / grandeza</dt>
+                  <dd>
+                    {number(snapshot.range_min)} a {number(snapshot.range_max)}{" "}
+                    {snapshot.unit}
+                    {snapshot.variable && " · " + snapshot.variable}
+                  </dd>
+                </div>
+                {snapshot.location && (
+                  <div>
+                    <dt>Local registrado</dt>
+                    <dd>{snapshot.location}</dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+            <section>
+              <h3>Padrão e rastreabilidade</h3>
+              <dl className="certificate-facts">
+                <div>
+                  <dt>Padrão utilizado</dt>
+                  <dd>
+                    {certificate.standard ||
+                      reference?.standard_description ||
+                      "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Rastreabilidade</dt>
+                  <dd>
+                    {certificate.traceability || reference?.traceability || "—"}
+                  </dd>
+                </div>
+                {reference && (
+                  <>
+                    <div>
+                      <dt>Certificado / validade</dt>
+                      <dd>
+                        {reference.certificate_number} ·{" "}
+                        {formatDateLabel(reference.valid_until)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Faixa e U do padrão</dt>
+                      <dd>
+                        {number(reference.range_min)} a{" "}
+                        {number(reference.range_max)} {reference.unit} · ±
+                        {number(reference.uncertainty)} {reference.unit}
+                      </dd>
+                    </div>
+                  </>
+                )}
+                {reference?.exception && (
+                  <div>
+                    <dt>Exceção de validade</dt>
+                    <dd>{reference.exception.reason}</dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+            <section>
+              <h3>Método e condições</h3>
+              <dl className="certificate-facts">
+                <div>
+                  <dt>Procedimento</dt>
+                  <dd>{certificate.procedure || procedure?.title || "—"}</dd>
+                </div>
+                {procedure && (
+                  <>
+                    <div>
+                      <dt>Método</dt>
+                      <dd>{procedure.method}</dd>
+                    </div>
+                    <div>
+                      <dt>Critério da revisão</dt>
+                      <dd>{procedure.acceptance_criteria}</dd>
+                    </div>
+                  </>
+                )}
+                <div>
+                  <dt>Temperatura / umidade</dt>
+                  <dd>
+                    {certificate.ambient_temperature || "—"} ·{" "}
+                    {certificate.humidity || "—"}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+          <CertificatePrintPlot certificate={certificate} phase={phase} />
+        </section>
+
+        <section className="certificate-analysis certificate-analysis-page">
+          <header className="certificate-detail-heading">
+            <strong>CalibSys</strong>
+            <span>
+              Certificado {certificate.certificate_number} · Instrumento{" "}
+              {snapshot.tag}
+            </span>
+          </header>
+          <CertificateCycleTable
+            certificate={certificate}
+            phase={phase}
+            rows={rows}
+          />
+          <div className="certificate-detail-charts">
+            <CertificateSummaryPlot
+              certificate={certificate}
+              rows={rows}
+              mode="usage"
+            />
+            <CertificateSummaryPlot
+              certificate={certificate}
+              rows={rows}
+              mode="hysteresis"
+            />
+          </div>
+
+          <div className="certificate-context certificate-context-detail">
+            <section>
+              <h3>Resumo da decisão</h3>
+              <dl className="certificate-facts">
+                <div>
+                  <dt>Maior |erro| + U</dt>
+                  <dd>{number(certificate.max_error)}% da faixa</dd>
+                </div>
+                <div>
+                  <dt>Tolerância histórica</dt>
+                  <dd>±{number(snapshot.tolerance)}% da faixa</dd>
+                </div>
+                {uncertainty !== null && (
+                  <div>
+                    <dt>Maior incerteza U</dt>
+                    <dd>
+                      {number(uncertainty)} {snapshot.unit}
+                      {coverageFactor !== undefined &&
+                        " · k do procedimento: " + number(coverageFactor)}
+                    </dd>
+                  </div>
+                )}
+                {snapshot.frequency_months > 0 && (
+                  <div>
+                    <dt>Intervalo registrado</dt>
+                    <dd>{snapshot.frequency_months} meses</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Resultado final</dt>
+                  <dd>
+                    {certificate.result === "Aprovado"
+                      ? "Conforme"
+                      : "Não conforme"}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+            {signature && (
+              <CertificateIntegrity
+                signature={signature}
+                verificationLink={verificationLink}
+              />
+            )}
+          </div>
+
+          {initialRows.length > 0 && (
+            <CertificateCycleTable
+              certificate={certificate}
+              phase="As Found"
+              rows={initialRows}
+            />
           )}
-
-          <section className="certificate-panel">
-            <h3>Procedimento e observações técnicas</h3>
-            <dl className="certificate-fields">
-              <div><dt>Procedimento</dt><dd>{certificate.procedure || "—"}</dd></div>
-              {certificate.procedure_snapshot && <>
-                <div><dt>Método da revisão</dt><dd>{certificate.procedure_snapshot.method}</dd></div>
-                <div><dt>Critério registrado na revisão</dt><dd>{certificate.procedure_snapshot.acceptance_criteria}</dd></div>
-              </>}
-              <div><dt>Observações</dt><dd>{certificate.observations || "Sem observações adicionais."}</dd></div>
-            </dl>
+          {certificate.observations && (
+            <p className="certificate-note">{certificate.observations}</p>
+          )}
+          <section
+            className="certificate-endorsements"
+            aria-label="Responsáveis pelo certificado"
+          >
+            <div>
+              <p>Responsável pela execução</p>
+              <span className="certificate-signature-line" aria-hidden="true" />
+              <strong>{certificate.technician || "Não informado"}</strong>
+              <span>
+                Executado em {formatDateLabel(certificate.execution_date)}
+              </span>
+            </div>
+            {signature && (
+              <div>
+                <p>Responsável pela emissão da revisão</p>
+                <span
+                  className="certificate-signature-line"
+                  aria-hidden="true"
+                />
+                <strong>{signature.signer_name}</strong>
+                <span>
+                  {certificateSignerLabels[signature.signer_role]} · {issued}
+                </span>
+              </div>
+            )}
           </section>
-
-          <section className="certificate-endorsements" aria-label="Responsabilidade técnica e aceite">
-            <div><p>Responsável pela execução</p><span className="certificate-signature-line" aria-hidden="true" /><strong>{technician}</strong>
-              <span>Técnico executante{certificate.company && " · " + certificate.company}</span></div>
-            <div><p>Aceite do cliente</p><span className="certificate-signature-line" aria-hidden="true" /><strong>{client}</strong>
-              <span>Assinatura e data do representante</span></div>
-          </section>
-
-          {signature && <CertificateIntegrity signature={signature} verificationLink={verificationLink} />}
           <footer className="certificate-document-footer">
-            Na fase {phase}, o maior |erro| + U em % da faixa deve ficar dentro da tolerância histórica. Documento baseado no registro histórico da calibração.
+            Os resultados referem-se ao instrumento e às condições registradas
+            nesta calibração.
           </footer>
-        </div>
+        </section>
       </article>
     </Card>
   );
