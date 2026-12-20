@@ -13,9 +13,11 @@ export function CertificateMeasurementTable({ certificate }: Props) {
   const span = certificate.snapshot.range_max - certificate.snapshot.range_min;
 
   return (
-    <div className="rounded-md border print:[&>[data-slot=table-container]]:overflow-visible">
+    <section className="overflow-hidden rounded-lg border border-border print:overflow-visible">
+      <h3 className="certificate-table-heading print:break-after-avoid">Medições registradas</h3>
+      <div className="print:[&>[data-slot=table-container]]:overflow-visible">
       <Table aria-label="Medições registradas" className="print:text-xs print:[&_th]:whitespace-normal print:[&_td]:whitespace-normal">
-        <TableHeader><TableRow><TableHead>Fase</TableHead><TableHead>Ciclo</TableHead><TableHead>Ponto (%)</TableHead><TableHead>Referência</TableHead><TableHead>Indicação</TableHead><TableHead>Origem da indicação</TableHead><TableHead>Erro</TableHead><TableHead>U</TableHead><TableHead>|erro| + U (% span)</TableHead><TableHead>Resultado do ponto</TableHead></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Fase</TableHead><TableHead>Ciclo</TableHead><TableHead>Ponto (%)</TableHead><TableHead title="Referência">Ref.</TableHead><TableHead>Indicação</TableHead><TableHead>Origem da indicação</TableHead><TableHead>Erro</TableHead><TableHead>U</TableHead><TableHead>|erro| + U (% span)</TableHead><TableHead>Resultado do ponto</TableHead></TableRow></TableHeader>
         <TableBody>
           {certificate.points.map((point, index) => {
             const guard = guardPercent(point, certificate.snapshot);
@@ -34,6 +36,7 @@ export function CertificateMeasurementTable({ certificate }: Props) {
           })}
         </TableBody>
       </Table>
-    </div>
+      </div>
+    </section>
   );
 }

@@ -44,6 +44,7 @@ export function buildCurve(certificate: Certificate): { phase: CertificatePoint[
     ? "As Left"
     : "As Found";
   const span = certificate.snapshot.range_max - certificate.snapshot.range_min;
+  if (!Number.isFinite(span) || span <= 0) return { phase, curve: [] };
   const readings = new Map<number, Record<CertificatePoint["cycle"], number[]>>();
   for (const point of certificate.points) {
     if (point.phase !== phase) continue;

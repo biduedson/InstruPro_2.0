@@ -21,6 +21,7 @@ const base = "../src/app/(workspace)/relatorios/_lib/";
 const { buildScopedReport } = await import(base + "scoped-report-model.ts");
 const { reportSelection, reportHref } = await import(base + "report-selection.ts");
 const { generateExcel, generatePdf } = await import(base + "report-export.ts");
+const { buildReportPdfChart } = await import(base + "report-pdf-chart.ts");
 const today = "2026-12-13";
 const scope = "Unidade Teste";
 const context = { company: "Empresa", author: "Teste", referenceDate: today, generatedAt: new Date("2026-12-13T15:00:00Z") };
@@ -90,6 +91,7 @@ test("history and monthly conformity use historical criteria and the persisted r
   assert.equal(report.summary.find((item) => item.label === "Reprovadas").value, 1);
   const trend = makeReport(selected("indicadores-mensais", period), assets, history);
   assert.deepEqual(trend.sections[0].rows, [["2026-12", 2, 1, 1, 50]]);
+  assert.deepEqual(buildReportPdfChart(trend).entries, [{ label: "12/2026", count: 2, rejected: 1 }]);
 });
 
 test("reference report uses captured certificate data and preserves manual evidence separately", () => {
@@ -105,6 +107,11 @@ test("reference report uses captured certificate data and preserves manual evide
   assert.deepEqual(report.sections[0].rows[0].slice(0, 5), ["SIGNED-01", today, "REF-01", "REF-CERT-11", 2]);
   assert.equal(report.sections[1].rows[0][0], "MANUAL-01");
   assert.equal(report.summary.find((item) => item.label === "Com referência vinculada").value, 1);
+  const manualOnly = makeReport(selected("padroes-utilizados"), [], [history[1]]);
+  assert.deepEqual(buildReportPdfChart(manualOnly).entries, [
+    { label: "Certificado vinculado", count: 0 },
+    { label: "Referência manual", count: 1 },
+  ]);
 });
 
 test("malformed historical evidence cannot silently produce an incomplete export", () => {
@@ -145,6 +152,7 @@ test("order filters, navigation, Excel and PDF share the same rows and certifica
   const contents = await pdf.text();
   assert.ok(contents.startsWith("%PDF-"));
   assert.match(contents, /CERT-KEEP/);
+  assert.match(contents, /Ordens de servi.o por estado/);
   assert.match(contents, /Unidade Teste/);
   assert.doesNotMatch(contents, /CERT-OTHER|CERT-OUTSIDE/);
 });
