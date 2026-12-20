@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   Bell,
   ChevronDown,
   LogOut,
   Menu,
-  Moon,
   Search,
-  Sun,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/app/_actions/sign-out";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { canViewWorkspaceModule, workspaceHref, workspaceLanding, workspaceModuleFor, type WorkspaceAccess, type WorkspaceRole } from "@/lib/workspace-modules";
 import { Input } from "@/components/ui/input";
@@ -38,30 +37,10 @@ const unitRoleLabels: Record<WorkspaceRole, string> = {
   viewer: "Leitura",
 };
 
-const themeChangeEvent = "instrupro-theme-change";
-
-function subscribeToThemeChanges(onChange: () => void): () => void {
-  window.addEventListener(themeChangeEvent, onChange);
-  return () => window.removeEventListener(themeChangeEvent, onChange);
-}
-
-function getThemeSnapshot(): boolean {
-  return window.localStorage.getItem("theme") === "dark";
-}
-
-function getServerThemeSnapshot(): boolean {
-  return false;
-}
-
 export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenMenu }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const isDark = useSyncExternalStore(
-    subscribeToThemeChanges,
-    getThemeSnapshot,
-    getServerThemeSnapshot,
-  );
   const accountName = email.split("@")[0] || "Minha conta";
   const initials =
     accountName
@@ -70,16 +49,6 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
       .slice(0, 2)
       .map((part) => part.slice(0, 1).toUpperCase())
       .join("") || "IP";
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-  }, [isDark]);
-
-  function toggleTheme() {
-    const nextIsDark = !isDark;
-    window.localStorage.setItem("theme", nextIsDark ? "dark" : "light");
-    window.dispatchEvent(new Event(themeChangeEvent));
-  }
 
   function searchInstruments(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -152,17 +121,7 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
           />
         </form>}
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={`Mudar para tema ${isDark ? "claro" : "escuro"}`}
-          title={`Mudar para tema ${isDark ? "claro" : "escuro"}`}
-          aria-pressed={isDark}
-          onClick={toggleTheme}
-        >
-          {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-        </Button>
+        <ThemeToggle />
         {canOpenAlerts && <Button
           type="button"
           variant="ghost"
