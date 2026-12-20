@@ -173,17 +173,17 @@ export async function generatePdf(
     const page = doc.getCurrentPageInfo().pageNumber;
     if (brandedPages.has(page)) return;
     brandedPages.add(page);
-    doc.setFillColor(navy).roundedRect(margin, 9, contentWidth, 19, 2, 2, "F");
-    doc.setFillColor(accent).rect(margin + 2, 9, contentWidth - 4, 0.9, "F");
-    doc.setTextColor(palette.paper).setFont("helvetica", "bold").setFontSize(12);
     if (logoDataUrl) {
-      doc.setFillColor(palette.paper).roundedRect(margin + 4, 12, 30, 12.5, 1.3, 1.3, "F");
-      doc.addImage(logoDataUrl, "PNG", margin + 5, 13, 28, 10.1, "calibsys-logo", "FAST");
+      doc.addImage(logoDataUrl, "PNG", margin + 5, 11, 37, 13.37, "calibsys-logo", "FAST");
     } else {
-      doc.text("CalibSys", margin + 4, 20);
+      doc.setTextColor(navy).setFont("helvetica", "bold").setFontSize(12);
+      doc.text("CalibSys", margin + 5, 20);
     }
-    doc.setFontSize(8).text("RELATÓRIO TÉCNICO", width - margin - 4, 16, { align: "right" });
-    doc.setFontSize(15).text(report.title, width - margin - 4, 22.5, { align: "right" });
+    doc.setTextColor("#007a83").setFont("helvetica", "bold").setFontSize(8);
+    doc.text("RELATÓRIO TÉCNICO", width - margin - 4, 16, { align: "right" });
+    doc.setTextColor(navy).setFontSize(15).text(report.title, width - margin - 4, 22.5, { align: "right" });
+    doc.saveGraphicsState().setDrawColor("#23618e").setLineWidth(0.45);
+    doc.line(margin, 28, width - margin, 28).restoreGraphicsState();
   };
   drawHeader();
 

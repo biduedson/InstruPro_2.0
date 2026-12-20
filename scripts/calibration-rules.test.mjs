@@ -7,7 +7,7 @@ registerHooks({
     if (specifier === "@/types/calibration") {
       return nextResolve(new URL("../src/types/calibration.ts", import.meta.url).href, context);
     }
-    if (["./calibration-reading-origin", "./calibration-schema", "../../calibracoes/_lib/calibration-reading-origin"].includes(specifier)) {
+    if (["./calibration-reading-origin", "./calibration-schema", "../../calibracoes/_lib/calibration-reading-origin", "./certificate-data"].includes(specifier)) {
       return nextResolve(specifier + ".ts", context);
     }
     return nextResolve(specifier, context);
@@ -19,7 +19,7 @@ const { createCalibrationPoints, createProcedureCalibrationPoints, evaluateCalib
 );
 
 const { reviewAutomaticReadings } = await import("../src/app/(workspace)/calibracoes/_lib/calibration-automatic-readings.ts");
-const { buildCurve } = await import("../src/app/(workspace)/certificados/_lib/certificate-data.ts");
+const { getMeasurementRows, getHysteresis } = await import("../src/app/(workspace)/certificados/_lib/certificate-measurements.ts");
 
 test("uses the guarded threshold and considers As Left", () => {
   const instrument = { range_min: 0, range_max: 100, tolerance: 1 };
@@ -68,18 +68,19 @@ test("executes the published grid with fractional setpoints and independent repe
   assert.equal(evaluateCalibrationPreview([{ ...readings[0], reference: 0 }, ...readings.slice(1)], instrument, plan), null);
 });
 
-test("uses the mean of repetitions in a one-direction certificate curve", () => {
-  const points = [
-    { phase: "As Found", cycle: "Ascendente", reference: 0, indicated: 30 },
-    { phase: "As Left", cycle: "Descendente", reference: 50, indicated: 51 },
-    { phase: "As Left", cycle: "Descendente", reference: 50, indicated: 53 },
-  ];
-  assert.deepEqual(buildCurve({ points, snapshot: { range_min: 0, range_max: 100 } }), {
-    phase: "As Left",
-    curve: [{ reference: 50, ascending: null, descending: 2 }],
-  });
+test("pairs certificate measurements by phase and repetition without averaging", () => {
+  const ascending = { phase: "As Left", cycle: "Ascendente", reference: 50, indicated: 51, repetition: 1 };
+  const descending = { ...ascending, cycle: "Descendente", indicated: 53 };
+  const unpaired = { ...descending, repetition: 2, indicated: 52 };
+  const points = [ascending, descending, unpaired, { ...ascending, phase: "As Found" }];
+  const rows = getMeasurementRows({ points }, "As Left");
+  assert.deepEqual(rows, [
+    { reference: 50, repetition: 1, ascending, descending },
+    { reference: 50, repetition: 2, descending: unpaired },
+  ]);
+  assert.equal(getHysteresis(rows[0], 100), 2);
+  assert.equal(getHysteresis(rows[1], 100), null);
 });
-
 test("matches captured indications to exact draft readings and rejects ambiguous batches", () => {
   const instrument = { range_min: 0, range_max: 100 };
   const plan = { points: [20], cycles: ["Ascendente"], repetitions: 2, phases: ["As Found"] };

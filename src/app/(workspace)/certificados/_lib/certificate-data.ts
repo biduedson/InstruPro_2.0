@@ -37,32 +37,6 @@ export function parseCertificate(record: CalibrationRecord): Certificate | null 
   return snapshot.success && points.success ? { ...record, snapshot: snapshot.data, points: points.data } : null;
 }
 
-export type CurvePoint = { reference: number; ascending: number | null; descending: number | null };
-
-export function buildCurve(certificate: Certificate): { phase: CertificatePoint["phase"]; curve: CurvePoint[] } {
-  const phase: CertificatePoint["phase"] = certificate.points.some((point) => point.phase === "As Left")
-    ? "As Left"
-    : "As Found";
-  const span = certificate.snapshot.range_max - certificate.snapshot.range_min;
-  if (!Number.isFinite(span) || span <= 0) return { phase, curve: [] };
-  const readings = new Map<number, Record<CertificatePoint["cycle"], number[]>>();
-  for (const point of certificate.points) {
-    if (point.phase !== phase) continue;
-    const directions = readings.get(point.reference) ?? { Ascendente: [], Descendente: [] };
-    directions[point.cycle].push(((point.indicated - point.reference) / span) * 100);
-    readings.set(point.reference, directions);
-  }
-  function mean(values: number[]): number | null {
-    return values.length > 0 ? values.reduce((total, value) => total + value / values.length, 0) : null;
-  }
-  const curve = [...readings].sort(([left], [right]) => left - right).map(([reference, directions]) => ({
-    reference,
-    ascending: mean(directions.Ascendente),
-    descending: mean(directions.Descendente),
-  }));
-  return { phase, curve };
-}
-
 export function guardPercent(point: CertificatePoint, snapshot: CertificateSnapshot): number {
   const span = snapshot.range_max - snapshot.range_min;
   return getGuardedErrorPercent(point, span);
