@@ -466,14 +466,18 @@
   }
 
   .certificate-cover, .certificate-panel, .certificate-metrics, .certificate-endorsements { break-inside: avoid; }
-  .certificate-sheet { gap: 10px; }
+  [data-print-certificate] :is(.certificate-sheet, .certificate-analysis) { display: block; }
+  [data-print-certificate] :is(.certificate-sheet, .certificate-analysis) > * + * { margin-top: 10px; }
   .certificate-cover-data, .certificate-four-fields { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .certificate-analysis-page { break-before: page; }
   .certificate-endorsements { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .certificate-brand { width: 130px; }
   .certificate-fields dd { font-size: 10px; }
   .certificate-metrics dd { font-size: 16px; }
-  body:has([data-print-certificate]) { background: #fff; }
+  :is(html, body):has([data-print-certificate]) {
+    overflow: visible;
+    background: #fff;
+  }
   [data-print-certificate] article { font-size: 10pt; }
   [data-print-certificate] [class~="text-sm"] { font-size: 9pt; line-height: 1.3; }
   .certificate-print-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -483,6 +487,16 @@
 
   .no-print {
     display: none !important;
+  }
+
+  [data-slot="workspace-shell"]:has([data-print-certificate]),
+  [data-slot="workspace-shell"] > div:has([data-print-certificate]),
+  [data-slot="workspace-shell"] > div > div:has(> main [data-print-certificate]),
+  [data-slot="workspace-shell"] main:has([data-print-certificate]),
+  .dashboard-page:has(> [data-print-certificate]) {
+    display: block;
+    min-height: 0;
+    overflow: visible;
   }
 
   [data-slot="workspace-shell"]:has([data-print-certificate]) {
