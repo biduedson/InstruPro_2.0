@@ -447,6 +447,22 @@
 .certificate-endorsements strong { font-size: 12px; overflow-wrap: anywhere; }
 .certificate-document-footer { padding-top: 6px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 10px; }
 
+@media screen and (width < 640px) {
+  [data-print-certificate] :is(.certificate-sheet, .certificate-cover, .certificate-analysis, .certificate-context, .certificate-detail-charts, .certificate-endorsements) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-print-certificate] .certificate-detail-heading span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  [data-print-certificate] .certificate-table [data-slot="table-container"] {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+  }
+}
 @media (min-width: 640px), print {
   .certificate-context, .certificate-detail-charts, .certificate-endorsements { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .certificate-decision-grid { grid-template-columns: 1.25fr repeat(3, minmax(0,1fr)); }
