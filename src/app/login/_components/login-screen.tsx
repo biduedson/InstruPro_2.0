@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useState } from "react";
+import { getCompleteCertificateReturnPath } from "@/lib/certificate-verification-path";
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
 import { EmailPasswordForm } from "./email-password-form";
@@ -38,7 +39,8 @@ export function LoginScreen({ errorMessage, hasDesktopImage, hasMobileImage, ret
               {showSignUp
                 ? "Cadastre-se para gerenciar instrumentos e calibrações."
                 : returnPath === "/" ? "Entre com seu e-mail e senha para continuar."
-                  : "Entre para consultar a ficha do instrumento."}
+                  : getCompleteCertificateReturnPath(returnPath) ? "Entre para abrir o certificado completo."
+                      : "Entre para consultar a ficha do instrumento."}
             </CardDescription>
           </div>
         </CardHeader>

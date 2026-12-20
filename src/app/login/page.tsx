@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { getInstrumentReturnPath } from "@/lib/instrument-path";
+import { getCompleteCertificateReturnPath } from "@/lib/certificate-verification-path";
 import { LoginScreen } from "./_components/login-screen";
 
 const loginQuerySchema = z.object({
@@ -52,7 +53,7 @@ export default async function LoginPage({
   return (
     <LoginScreen
       errorMessage={errorMessage}
-      returnPath={getInstrumentReturnPath(params.retorno) ?? "/"}
+      returnPath={getInstrumentReturnPath(params.retorno) ?? getCompleteCertificateReturnPath(params.retorno) ?? "/"}
       hasDesktopImage={hasLoginImage("desktop.png")}
       hasMobileImage={hasLoginImage("mobile.png")}
     />

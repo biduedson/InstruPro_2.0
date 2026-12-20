@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { completeCertificatePath } from "@/lib/certificate-verification-path";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,15 @@ export default async function VerifyCertificatePage({ searchParams }: Props) {
           </div>
         </div>
 
-        {record && <VerificationResult record={record} />}
+        {record && code.success && <>
+          <VerificationResult record={record} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button render={<Link href={completeCertificatePath(code.data)} prefetch={false} />}>
+              <LockKeyhole aria-hidden="true" /> Ver certificado completo
+            </Button>
+            <p className="text-sm text-muted-foreground">Disponível para contas autorizadas.</p>
+          </div>
+        </>}
         {params.codigo !== undefined && !record && (
           <Alert role="status"><AlertDescription>
             {result?.unavailable ? "O serviço de verificação está indisponível. Tente novamente."

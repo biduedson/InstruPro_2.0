@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { getInstrumentReturnPath } from "@/lib/instrument-path";
+import { getCompleteCertificateReturnPath } from "@/lib/certificate-verification-path";
 
 export function isProfileComplete(profile: { display_name: string; job_title: string }): boolean {
   return Boolean(profile.display_name.trim() && profile.job_title.trim());
 }
 
 export function getProfileReturnPath(value: unknown): string | null {
-  const instrument = getInstrumentReturnPath(value);
-  if (instrument) return instrument;
+  const privatePath = getInstrumentReturnPath(value) ?? getCompleteCertificateReturnPath(value);
+  if (privatePath) return privatePath;
   if (value === "/unidades") return value;
   if (typeof value !== "string" || !value.startsWith("/unidades?")) return null;
 
