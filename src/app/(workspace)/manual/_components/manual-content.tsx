@@ -64,14 +64,26 @@ export function ManualContent() {
     <article className="grid gap-4">
       {sections.map((section) => (
         <Card key={section.title}>
-          <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>
+              <h2>{section.title}</h2>
+            </CardTitle>
+          </CardHeader>
           <CardContent className="space-y-2">
-            {"paragraphs" in section && section.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-sm leading-6 text-muted-foreground">{paragraph}</p>
-            ))}
+            {"paragraphs" in section &&
+              section.paragraphs.map((paragraph) => (
+                <p
+                  key={paragraph}
+                  className="text-sm leading-6 text-muted-foreground"
+                >
+                  {paragraph}
+                </p>
+              ))}
             {"ordered" in section && (
               <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
-                {section.ordered.map((item) => <li key={item}>{item}</li>)}
+                {section.ordered.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ol>
             )}
           </CardContent>

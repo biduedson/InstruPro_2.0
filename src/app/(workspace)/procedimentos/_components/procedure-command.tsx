@@ -16,8 +16,18 @@ export function ProcedureCommand({ action, label }: Props) {
 
   return (
     <form action={submit} className="space-y-2">
-      <Button type="submit" variant="outline" disabled={pending}><ClipboardCheck aria-hidden="true" />{pending ? "Processando…" : label}</Button>
-      {feedback && <Alert role={feedback.status === "error" ? "alert" : "status"} variant={feedback.status === "error" ? "destructive" : "default"}><AlertDescription>{feedback.message}</AlertDescription></Alert>}
+      <Button type="submit" variant="outline" disabled={pending}>
+        <ClipboardCheck aria-hidden="true" />
+        {pending ? "Processando…" : label}
+      </Button>
+      {feedback && (
+        <Alert
+          role={feedback.status === "error" ? "alert" : "status"}
+          variant={feedback.status === "error" ? "destructive" : "default"}
+        >
+          <AlertDescription>{feedback.message}</AlertDescription>
+        </Alert>
+      )}
     </form>
   );
 }
