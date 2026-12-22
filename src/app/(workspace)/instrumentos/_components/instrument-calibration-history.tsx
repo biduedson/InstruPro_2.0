@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardTitle, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardTitle, CardHeader } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -49,6 +49,7 @@ export async function InstrumentCalibrationHistory({
             Histórico de calibrações liberadas
           </h2>
         </CardTitle>
+        <CardDescription>Registros associados ao instrumento.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {!result ? (
@@ -58,10 +59,10 @@ export async function InstrumentCalibrationHistory({
         ) : result.items.length === 0 ? (
           <p>Nenhuma calibração liberada nesta página.</p>
         ) : (
-          <Table className="min-w-80">
+          <Table className="table-fixed">
             <TableHeader className="bg-muted/60">
               <TableRow>
-                <TableHead scope="col">Certificado</TableHead>
+                <TableHead scope="col" className="w-2/5">Certificado</TableHead>
                 <TableHead scope="col">Execução</TableHead>
                 <TableHead scope="col">Resultado</TableHead>
               </TableRow>
@@ -72,7 +73,7 @@ export async function InstrumentCalibrationHistory({
                 if (unitId) query.set("unidade", unitId);
                 return (
                   <TableRow key={item.id}>
-                    <TableCell>
+                    <TableCell className="whitespace-normal wrap-anywhere">
                       <Link
                         className="font-mono font-semibold text-primary hover:underline"
                         href={"/certificados?" + query}
@@ -80,10 +81,12 @@ export async function InstrumentCalibrationHistory({
                         {item.certificate_number}
                       </Link>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-normal wrap-anywhere">
                       {formatDateLabel(item.execution_date)}
                     </TableCell>
-                    <TableCell>{item.result}</TableCell>
+                    <TableCell className="whitespace-normal wrap-anywhere">
+                      {item.result}
+                    </TableCell>
                   </TableRow>
                 );
               })}
