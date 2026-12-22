@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { workspaceHref } from "@/lib/workspace-modules";
-import { CalendarDays, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import {
   getCalibrationStatus,
   type CalibrationStatus,
@@ -62,14 +60,6 @@ function getMonthlyCalibrations({ calibrations, today }: DashboardData) {
   });
 }
 
-function getMonthLabel(today: string): string {
-  return new Intl.DateTimeFormat("pt-BR", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${today}T12:00:00Z`));
-}
-
 function isAttentionStatus(status: CalibrationStatus): boolean {
   return status === "Vencido" || status === "Próximo do vencimento" || status === "Reprovado";
 }
@@ -82,64 +72,48 @@ export function Dashboard({ data, scope, canViewReports }: Props) {
   const coverage = instruments.length
     ? Math.round(((counts.good + counts.soon) / instruments.length) * 100)
     : 0;
-  const upcoming = [...instruments]
-    .filter((instrument) => instrument.next_calibration)
-    .sort((left, right) =>
-      (left.next_calibration ?? "").localeCompare(right.next_calibration ?? ""),
-    )
-    .slice(0, 5);
-  const alerts = [...instruments]
+  const endOfWindow = new Date(`${today}T12:00:00Z`);
+  endOfWindow.setUTCDate(endOfWindow.getUTCDate() + 6);
+  const lastDay = endOfWindow.toISOString().slice(0, 10);
+  const upcoming = instruments
+    .filter(({ next_calibration }) => next_calibration && next_calibration >= today && next_calibration <= lastDay)
+    .sort((left, right) => (left.next_calibration ?? "").localeCompare(right.next_calibration ?? ""));
+  const alerts = instruments
     .filter((instrument) => isAttentionStatus(getCalibrationStatus(instrument, today)))
     .sort((left, right) =>
       (left.next_calibration ?? "9999").localeCompare(right.next_calibration ?? "9999"),
     )
-    .slice(0, 3);
+    .slice(0, 4);
   const alertCount = counts.overdue + counts.soon;
 
   return (
-    <div className="grid min-w-0 gap-5 lg:gap-6">
-      <Card className={`${styles.hero} rounded-2xl py-0 text-slate-50 ring-0`}>
-        <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between lg:p-8">
-          <div className="min-w-0">
-            <p className="mb-2 text-xs font-bold tracking-widest text-sky-200">CALIBSYS</p>
-            <CardTitle className="text-inherit">
-              <h1 className="text-3xl leading-tight font-extrabold tracking-tight lg:text-[2.75rem]">Visão geral</h1>
-            </CardTitle>
-            <CardDescription className="mt-1.5 leading-relaxed text-slate-200">
-              Precisão em cada instrumento. Controle em cada calibração.
-            </CardDescription>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
-            <Badge variant="outline" className="h-11 gap-2 rounded-[10px] border-white/20 bg-white/5 px-3 text-[13px] text-slate-50">
-              <CalendarDays aria-hidden="true" />
-              {getMonthLabel(today)}
-            </Badge>
-            <Button size="lg" className={styles.primaryAction} render={<Link href={workspaceHref("/calibracoes", scope)} />}>
-              <Plus aria-hidden="true" />
-              Nova calibração
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="grid min-w-0 gap-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-3xl leading-tight font-extrabold tracking-tight lg:text-[2.5rem]">Visão geral</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Acompanhe os prazos e organize as próximas calibrações.</p>
+        </div>
+        <Button className="self-start sm:self-auto" render={<Link href={workspaceHref("/calibracoes", scope)} />}>
+          <Plus aria-hidden="true" /> Nova calibração
+        </Button>
+      </header>
 
       <DashboardStats instrumentCount={instruments.length} counts={counts} />
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-6">
-        <CalibrationPerformanceChart
-          monthly={getMonthlyCalibrations(data)}
-          calibrationCount={calibrationCount}
-          reportHref={canViewReports ? workspaceHref("/relatorios", scope) : undefined}
-        />
-        <ComplianceCard
-          counts={counts}
-          coverage={coverage}
-          scope={scope}
-          instrumentCount={instruments.length}
-        />
-      </div>
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-6">
-        <UpcomingCalibrations scope={scope} instruments={upcoming} today={today} />
+      <div className={styles.overviewGrid}>
         <AttentionAlerts scope={scope} instruments={alerts} today={today} alertCount={alertCount} />
+        <UpcomingCalibrations scope={scope} instruments={upcoming} />
       </div>
+      <CalibrationPerformanceChart
+        monthly={getMonthlyCalibrations(data)}
+        calibrationCount={calibrationCount}
+        reportHref={canViewReports ? workspaceHref("/relatorios", scope) : undefined}
+      />
+      <details className="min-w-0">
+        <summary className="min-h-11 cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring">
+          Ver atendimento ao plano
+        </summary>
+        <ComplianceCard counts={counts} coverage={coverage} scope={scope} instrumentCount={instruments.length} />
+      </details>
     </div>
   );
 }

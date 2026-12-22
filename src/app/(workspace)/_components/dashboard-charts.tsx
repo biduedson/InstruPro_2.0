@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { workspaceHref } from "@/lib/workspace-modules";
 import { ArrowUpRight, MoreHorizontal } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, Cell, LabelList, Pie, PieChart, XAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
@@ -23,7 +23,6 @@ type Counts = {
 
 const performanceConfig = {
   total: { label: "Realizadas", color: "var(--primary)" },
-  approved: { label: "Aprovadas", color: "var(--success)" },
 } satisfies ChartConfig;
 
 const coverageConfig = {
@@ -46,19 +45,24 @@ export function CalibrationPerformanceChart({
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle><h2 className="font-bold">Desempenho das calibrações</h2></CardTitle>
-        <CardDescription>Execuções e aprovações nos últimos 6 meses</CardDescription>
+        <CardTitle><h2 className="font-bold">Calibrações por mês</h2></CardTitle>
+        <CardDescription>Volume de calibrações executadas</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={performanceConfig} className="aspect-auto h-56 w-full lg:h-64">
-          <BarChart accessibilityLayer data={monthly} margin={{ top: 12, right: 8, left: -17, bottom: 2 }} barGap={6}>
-            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
-            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} dy={8} />
-            <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
-            <ChartLegend content={<ChartLegendContent className="flex-wrap text-xs" />} />
-            <ChartTooltip cursor={{ fill: "var(--muted)" }} content={<ChartTooltipContent />} />
-            <Bar isAnimationActive={false} dataKey="total" name="Realizadas" fill="var(--color-total)" radius={[5, 5, 0, 0]} maxBarSize={26} />
-            <Bar isAnimationActive={false} dataKey="approved" name="Aprovadas" fill="var(--color-approved)" radius={[5, 5, 0, 0]} maxBarSize={26} />
+        <ChartContainer config={performanceConfig} className="aspect-auto h-44 w-full sm:h-48">
+          <BarChart accessibilityLayer data={monthly} margin={{ top: 24, right: 4, left: 4, bottom: 2 }}>
+            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} dy={6} />
+            <ChartTooltip cursor={{ fill: "var(--muted)" }}
+              content={<ChartTooltipContent labelFormatter={(label, payload) => {
+                const approved: unknown = payload[0]?.payload?.approved;
+                return typeof approved === "number" ? `${label} · ${approved} aprovadas` : label;
+              }} />} />
+            <Bar isAnimationActive={false} dataKey="total" name="Realizadas" radius={[5, 5, 0, 0]} maxBarSize={50}>
+              {monthly.map(({ month }, index) => (
+                <Cell key={month} fill="var(--primary)" fillOpacity={index === monthly.length - 1 ? 1 : 0.45} />
+              ))}
+              <LabelList dataKey="total" position="top" fill="var(--muted-foreground)" fontSize={11} />
+            </Bar>
           </BarChart>
         </ChartContainer>
       </CardContent>
