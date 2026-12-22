@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
 import { getInstrumentReturnPath } from "@/lib/instrument-path";
 import { getCompleteCertificateReturnPath } from "@/lib/certificate-verification-path";
@@ -35,10 +33,6 @@ function mapError(error: string | undefined): string | null {
   }
 }
 
-function hasLoginImage(fileName: string): boolean {
-  return existsSync(path.join(process.cwd(), "public", "login", fileName));
-}
-
 export default async function LoginPage({
   searchParams,
 }: LoginPageProps) {
@@ -54,8 +48,6 @@ export default async function LoginPage({
     <LoginScreen
       errorMessage={errorMessage}
       returnPath={getInstrumentReturnPath(params.retorno) ?? getCompleteCertificateReturnPath(params.retorno) ?? "/"}
-      hasDesktopImage={hasLoginImage("desktop.png")}
-      hasMobileImage={hasLoginImage("mobile.png")}
     />
   );
 }
