@@ -85,7 +85,7 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
         >
           <Menu aria-hidden="true" />
         </Button>
-        <span className="hidden w-24 shrink-0 rounded-md bg-white p-1 max-md:block"><BrandMark /></span>
+        <span className="hidden shrink-0 max-md:block"><BrandMark compact /></span>
         <Breadcrumb aria-label="Localização no workspace" className="min-w-0 max-md:hidden xl:min-w-52">
           <BreadcrumbList className="flex-nowrap gap-2.5 text-[13px] max-md:text-xs">
             <BreadcrumbItem className="hidden whitespace-nowrap xl:inline-flex">Espaço de trabalho</BreadcrumbItem>

@@ -39,9 +39,7 @@ export function WorkspaceSidebar({ pathname, onNavigate, scope, role }: Props) {
         <SidebarHeader className="shrink-0 p-0">
           <Link href={workspaceLanding(role, scope)} onClick={onNavigate} data-slot="workspace-brand"
             className="rounded-lg border-b border-sidebar-border px-2 pt-2 pb-4 no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-300">
-            <span className="block rounded-xl bg-white px-3 py-2 ring-1 ring-white/15 shadow-sm">
-              <BrandMark />
-            </span>
+            <BrandMark />
           </Link>
         </SidebarHeader>
 
