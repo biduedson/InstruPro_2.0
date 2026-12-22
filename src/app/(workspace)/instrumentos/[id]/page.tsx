@@ -78,7 +78,7 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
           </p>
         </div>
         {canCalibrate && (
-          <Button render={<Link href={"/calibracoes?" + calibrationQuery} />}>
+          <Button render={<Link href={"/calibracoes?" + calibrationQuery + "#nova-calibracao"} />}>
             <Plus aria-hidden="true" /> Nova calibração
           </Button>
         )}

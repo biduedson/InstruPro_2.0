@@ -43,15 +43,15 @@ export function CalibrationMetadataFields({ metadata, setMetadata, today, proced
   return (
     <Card role="region" aria-labelledby="calibration-metadata-heading">
       <CardHeader>
-        <CardTitle><h2 id="calibration-metadata-heading" className="flex items-center gap-2"><ClipboardCheck size={16} className="text-primary" aria-hidden="true" />Dados de execução e rastreabilidade</h2></CardTitle>
+        <CardTitle><h2 id="calibration-metadata-heading" className="flex items-center gap-2"><ClipboardCheck size={16} className="text-primary" aria-hidden="true" />Dados da execução</h2></CardTitle>
         <CardDescription>Campos marcados com * são obrigatórios.</CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <CardContent className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
         <CalibrationReferenceField value={referenceId} choices={referenceChoices} date={metadata.execution_date} onChange={onReferenceChange} />
         <Field className="gap-2">
           <FieldLabel htmlFor="calibration-procedure-revision">Revisão do procedimento</FieldLabel>
           <NativeSelect id="calibration-procedure-revision" value={procedureId} onChange={(event) => onProcedureChange(event.target.value)}
-            className="w-full">
+            className="w-full [&>select]:h-11">
             <NativeSelectOption value="">Informar procedimento manualmente</NativeSelectOption>
             {procedureId && !procedureChoices?.some((choice) => choice.id === procedureId) &&
               <NativeSelectOption value={procedureId} disabled>Revisão salva indisponível</NativeSelectOption>}
@@ -80,7 +80,7 @@ export function CalibrationMetadataFields({ metadata, setMetadata, today, proced
             />
           </Field>
         ))}
-        <Field className="gap-2 sm:col-span-2 lg:col-span-3">
+        <Field className="gap-2 border-t pt-4 sm:col-span-2">
           <FieldLabel htmlFor="calibration-observations">Observações técnicas / ajuste realizado</FieldLabel>
           <Textarea
             id="calibration-observations"

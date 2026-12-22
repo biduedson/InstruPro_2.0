@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, UserRound } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";

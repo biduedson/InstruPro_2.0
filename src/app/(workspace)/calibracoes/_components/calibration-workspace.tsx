@@ -24,7 +24,7 @@ import { CalibrationDecisionPanel } from "./calibration-decision-panel";
 import { ReportExportButton } from "@/components/shared/report-export-button";
 import type { ExportContext } from "@/app/(workspace)/relatorios/_lib/report-export";
 import type { ReportDefinition } from "@/app/(workspace)/relatorios/_lib/report-model";
-import { Plus, ArrowRight, CalendarDays, Gauge, Inbox, SlidersHorizontal, Target, Waves } from "lucide-react";
+import { Plus, ArrowRight, CalendarDays, Gauge, Inbox, Target, Waves } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -77,13 +77,17 @@ export function CalibrationWorkspace({
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Calibrações</h1>
-          <p className="dashboard-subtitle">Resultados rastreáveis, do primeiro ponto à decisão final.</p>
+          <p className="dashboard-subtitle">Registre execuções e consulte resultados por instrumento.</p>
         </div>
-        {canExport && <div className="dashboard-heading-actions">
-          <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" workspaceUnitId={workspaceUnitId} />
-        </div>}
+        <div className="dashboard-heading-actions flex-wrap">
+          {canExport && <ReportExportButton report={calibrationReport} context={exportContext} label="Exportar histórico" workspaceUnitId={workspaceUnitId} />}
+          {canWrite && (
+            <Button render={<a href="#nova-calibracao" />}>
+              <Plus aria-hidden="true" /> Nova calibração
+            </Button>
+          )}
+        </div>
       </div>
       {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
       {workspaceUnitId && (
@@ -91,15 +95,15 @@ export function CalibrationWorkspace({
           {canWrite ? "Novas execuções usam leituras manuais. Rascunhos são visíveis apenas para quem os criou." : "Histórico da unidade disponível para consulta."}
         </p>
       )}
+      <CalibrationHistory calibrations={calibrations} instruments={instruments} workspaceUnitId={workspaceUnitId} />
       {canWrite && (
         <>
           <CalibrationDraftList drafts={drafts} instruments={instruments} activeId={draftIdentity?.id} busy={!online || job !== null} onOpen={openDraft} />
           {notice && <Alert role="status"><AlertDescription>{notice}</AlertDescription></Alert>}
           {errorMessage && <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>}
-          <form onSubmit={submit} className="mx-auto w-full max-w-[1000px] space-y-5">
+          <form id="nova-calibracao" tabIndex={-1} onSubmit={submit} className="w-full scroll-mt-28 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-base font-semibold">
-                <SlidersHorizontal size={16} className="text-primary" aria-hidden="true" />
                 {draftIdentity?.version && !saved ? "Rascunho de calibração" : "Nova calibração"}
               </h2>
               {draftIdentity?.version && !saved && <Button type="button" variant="outline" onClick={reset} disabled={job !== null}><Plus aria-hidden="true" /> Nova calibração</Button>}
@@ -114,13 +118,13 @@ export function CalibrationWorkspace({
                       Instrumento a calibrar
                     </h2>
                   </CardTitle>
-                  <CardDescription>O registro mantém um snapshot independente dos dados usados na decisão.</CardDescription>
+                  <CardDescription>Os dados usados na decisão ficam registrados com a calibração.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Field className="gap-2">
                     <FieldLabel htmlFor="calibration-instrument">Instrumento / TAG</FieldLabel>
                     <NativeSelect id="calibration-instrument" value={instrumentId} disabled={hasCarriedEvidence}
-                      onChange={(event) => selectInstrument(event.target.value)} required className="w-full">
+                      onChange={(event) => selectInstrument(event.target.value)} required className="w-full max-w-2xl [&>select]:h-11">
                       <NativeSelectOption value="">Selecione um instrumento</NativeSelectOption>
                       {instruments.map((item) => <NativeSelectOption key={item.id} value={item.id}>{item.tag} · {item.description}</NativeSelectOption>)}
                     </NativeSelect>
@@ -242,7 +246,6 @@ export function CalibrationWorkspace({
         onSynced={acceptOfflineSync}
         labelInstrument={(id) => instruments.find((item) => item.id === id)?.tag ?? "Instrumento indisponível"}
       />}
-      <CalibrationHistory calibrations={calibrations} instruments={instruments} workspaceUnitId={workspaceUnitId} />
     </div>
   );
 }
