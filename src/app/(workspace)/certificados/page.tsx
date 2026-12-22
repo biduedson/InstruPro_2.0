@@ -17,11 +17,20 @@ export const metadata: Metadata = {
   description: "Certificados de calibração com rastreabilidade e resultados.",
 };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-const revisionParam = z.string().regex(/^(0|[1-9][0-9]{0,8})$/).transform(Number).optional();
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+const revisionParam = z
+  .string()
+  .regex(/^(0|[1-9][0-9]{0,8})$/)
+  .transform(Number)
+  .optional();
 
 export default async function CertificadosPage({ searchParams }: Props) {
-  const [params, scopes] = await Promise.all([searchParams, getInstrumentScopes()]);
+  const [params, scopes] = await Promise.all([
+    searchParams,
+    getInstrumentScopes(),
+  ]);
   const unit = z.uuid().optional().safeParse(params.unidade);
   const revision = revisionParam.safeParse(params.revisao);
   if (!unit.success || !revision.success) notFound();
@@ -29,31 +38,82 @@ export default async function CertificadosPage({ searchParams }: Props) {
   const scope = scopes?.find((item) => item.id === workspaceUnitId);
   if (workspaceUnitId && !scope) notFound();
   const id = z.uuid().safeParse(params.id);
-  const { choices, selected, errorMessage, signature, revisions } = await getAuditReadyCertificates(
-    workspaceUnitId, id.success ? id.data : undefined, revision.data,
-  );
+  const { choices, selected, errorMessage, signature, revisions } =
+    await getAuditReadyCertificates(
+      workspaceUnitId,
+      id.success ? id.data : undefined,
+      revision.data,
+    );
   const profile = selected && !workspaceUnitId ? await getUserProfile() : null;
-  const canSign = workspaceUnitId ? !!scope?.canManage || scope?.reviewRole === "approver"
+  const canSign = workspaceUnitId
+    ? !!scope?.canManage || scope?.reviewRole === "approver"
     : !!profile && !isWorkspaceReadOnly(profile.role);
-  const verification = selected && signature ? await getCertificateVerificationLink(selected.id, signature.revision) : null;
-  const substituted = signature !== null && signature.revision < (revisions[0] ?? 0);
+  const verification =
+    selected && signature
+      ? await getCertificateVerificationLink(selected.id, signature.revision)
+      : null;
+  const substituted =
+    signature !== null && signature.revision < (revisions[0] ?? 0);
   const unitNav = scopes?.length ? (
-    <nav className="flex flex-wrap gap-2 no-print" aria-label="Inventário de certificados">
-      {scopes.map((item) => <Button key={item.id} variant={item.id === scope?.id ? "secondary" : "outline"}
-        render={<Link href={"/certificados?unidade=" + item.id} aria-current={item.id === scope?.id ? "page" : undefined} />}>
-        <Building2 aria-hidden="true" /> {item.company} · {item.name}
-      </Button>)}
+    <nav
+      className="flex flex-wrap gap-2 no-print"
+      aria-label="Inventário de certificados"
+    >
+      {scopes.map((item) => (
+        <Button
+          key={item.id}
+          variant={item.id === scope?.id ? "secondary" : "outline"}
+          render={
+            <Link
+              href={"/certificados?unidade=" + item.id}
+              aria-current={item.id === scope?.id ? "page" : undefined}
+            />
+          }
+        >
+          <Building2 aria-hidden="true" /> {item.company} · {item.name}
+        </Button>
+      ))}
     </nav>
   ) : null;
 
   return (
-    <CertificatesView workspaceUnitId={workspaceUnitId} certificates={choices} certificate={selected}
-      selectedId={id.success ? id.data : ""} errorMessage={errorMessage} signature={signature} scopeNavigation={unitNav}
-      verificationLink={verification?.link ?? null} substituted={substituted}
-      verificationControls={selected && signature && verification && <CertificateVerificationControls
-        key={selected.id + "-" + signature.revision} id={selected.id} unitId={workspaceUnitId}
-        revision={signature.revision} canManage={canSign} link={verification.link} failed={verification.failed} />}
-      revisionControls={selected && <CertificateRevisions id={selected.id} unitId={workspaceUnitId}
-        activeRevision={signature?.revision ?? 0} revisions={revisions} note={signature?.note ?? ""} canSign={canSign} />} />
+    <CertificatesView
+      workspaceUnitId={workspaceUnitId}
+      certificates={choices}
+      certificate={selected}
+      selectedId={id.success ? id.data : ""}
+      errorMessage={errorMessage}
+      signature={signature}
+      scopeNavigation={unitNav}
+      verificationLink={verification?.link ?? null}
+      substituted={substituted}
+      verificationControls={
+        selected &&
+        signature &&
+        verification && (
+          <CertificateVerificationControls
+            key={selected.id + "-" + signature.revision}
+            id={selected.id}
+            unitId={workspaceUnitId}
+            revision={signature.revision}
+            canManage={canSign}
+            link={verification.link}
+            failed={verification.failed}
+          />
+        )
+      }
+      revisionControls={
+        selected && (
+          <CertificateRevisions
+            id={selected.id}
+            unitId={workspaceUnitId}
+            activeRevision={signature?.revision ?? 0}
+            revisions={revisions}
+            note={signature?.note ?? ""}
+            canSign={canSign}
+          />
+        )
+      }
+    />
   );
 }

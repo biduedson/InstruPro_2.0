@@ -19,27 +19,52 @@ export default async function DevicesPage() {
   const [drafts, instrumentResult, reviewResult] = await Promise.all([
     getExecutionDrafts(),
     getInstruments(),
-    supabase.from("device_reading_reviews").select(deviceReviewColumns).order("received_at", { ascending: false }).limit(30),
+    supabase
+      .from("device_reading_reviews")
+      .select(deviceReviewColumns)
+      .order("received_at", { ascending: false })
+      .limit(30),
   ]);
-  const tags = new Map(instrumentResult.instruments.map(({ id, tag }) => [id, tag]));
-  const choices = drafts?.map((draft) => ({ id: draft.id, tag: tags.get(draft.instrument_id) ?? "Instrumento", updatedAt: draft.updated_at })) ?? null;
-  const reviews = reviewResult.error ? null : (reviewResult.data ?? []).flatMap((row) => {
-    const parsed = deviceReviewSchema.safeParse(row);
-    return parsed.success ? [parsed.data] : [];
-  });
+  const tags = new Map(
+    instrumentResult.instruments.map(({ id, tag }) => [id, tag]),
+  );
+  const choices =
+    drafts?.map((draft) => ({
+      id: draft.id,
+      tag: tags.get(draft.instrument_id) ?? "Instrumento",
+      updatedAt: draft.updated_at,
+    })) ?? null;
+  const reviews = reviewResult.error
+    ? null
+    : (reviewResult.data ?? []).flatMap((row) => {
+        const parsed = deviceReviewSchema.safeParse(row);
+        return parsed.success ? [parsed.data] : [];
+      });
 
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
           <h1>Dispositivos</h1>
-          <p className="dashboard-subtitle">Teste conexões e leituras em um simulador.</p>
+          <p className="dashboard-subtitle">
+            Teste conexões e leituras em um simulador.
+          </p>
         </div>
         <div className="dashboard-heading-actions">
-          <Button variant="outline" render={<Link href="/dispositivos/catalogo" />}><BookOpen aria-hidden="true" /> Catálogo de equipamentos</Button>
+          <Button
+            variant="outline"
+            render={<Link href="/dispositivos/catalogo" />}
+          >
+            <BookOpen aria-hidden="true" /> Catálogo de equipamentos
+          </Button>
         </div>
       </div>
-      <DeviceConsole key={data.user.id} accountId={data.user.id} drafts={choices} reviews={reviews} />
+      <DeviceConsole
+        key={data.user.id}
+        accountId={data.user.id}
+        drafts={choices}
+        reviews={reviews}
+      />
     </div>
   );
 }

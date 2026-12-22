@@ -5,7 +5,10 @@ import { signOut } from "@/app/_actions/sign-out";
 import { ProfileForm } from "@/components/shared/profile-form";
 import { Button } from "@/components/ui/button";
 import { getUserProfile } from "@/lib/profile";
-import { getProfileReturnPath, isProfileComplete } from "@/lib/profile-completion-path";
+import {
+  getProfileReturnPath,
+  isProfileComplete,
+} from "@/lib/profile-completion-path";
 
 export const metadata: Metadata = { title: "Complete seu perfil | CalibSys" };
 
@@ -16,7 +19,9 @@ export default async function CompleteProfilePage({ searchParams }: Props) {
   if (!profile) redirect("/login");
 
   const { retorno } = await searchParams;
-  const destination = getProfileReturnPath(retorno) ?? (profile.role === "admin" ? "/unidades" : "/");
+  const destination =
+    getProfileReturnPath(retorno) ??
+    (profile.role === "admin" ? "/unidades" : "/");
   if (isProfileComplete(profile)) redirect(destination);
 
   return (
@@ -24,10 +29,14 @@ export default async function CompleteProfilePage({ searchParams }: Props) {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold">Complete seu perfil</h1>
-          <p className="text-sm text-muted-foreground">Informe seu nome e cargo para acessar o CalibSys.</p>
+          <p className="text-sm text-muted-foreground">
+            Informe seu nome e cargo para acessar o CalibSys.
+          </p>
         </div>
         <form action={signOut}>
-          <Button type="submit" variant="outline"><LogOut aria-hidden="true" /> Sair</Button>
+          <Button type="submit" variant="outline">
+            <LogOut aria-hidden="true" /> Sair
+          </Button>
         </form>
       </header>
       <ProfileForm profile={profile} completionDestination={destination} />

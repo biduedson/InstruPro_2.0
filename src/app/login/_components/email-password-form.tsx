@@ -33,7 +33,9 @@ export function EmailPasswordForm({ onSwitchToSignUp, returnPath }: Props) {
     event.preventDefault();
     const parsed = loginSchema.safeParse(form);
     if (!parsed.success) {
-      setErrorMessage(parsed.error.issues[0]?.message ?? "Confira os dados informados.");
+      setErrorMessage(
+        parsed.error.issues[0]?.message ?? "Confira os dados informados.",
+      );
       return;
     }
 
@@ -59,9 +61,7 @@ export function EmailPasswordForm({ onSwitchToSignUp, returnPath }: Props) {
   return (
     <form onSubmit={signIn} className="space-y-4">
       <Field className="gap-2">
-        <FieldLabel htmlFor="email">
-          E-mail
-        </FieldLabel>
+        <FieldLabel htmlFor="email">E-mail</FieldLabel>
         <Input
           id="email"
           type="email"
@@ -76,9 +76,7 @@ export function EmailPasswordForm({ onSwitchToSignUp, returnPath }: Props) {
       </Field>
 
       <Field className="gap-2">
-        <FieldLabel htmlFor="password">
-          Senha
-        </FieldLabel>
+        <FieldLabel htmlFor="password">Senha</FieldLabel>
         <Input
           id="password"
           type="password"
@@ -93,15 +91,20 @@ export function EmailPasswordForm({ onSwitchToSignUp, returnPath }: Props) {
       </Field>
 
       <div className="flex justify-end">
-        <Button variant="link" size="sm" className="h-auto p-0" render={<Link href="/recuperar-senha" />}>
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto p-0"
+          render={<Link href="/recuperar-senha" />}
+        >
           <KeyRound aria-hidden="true" /> Esqueci minha senha
         </Button>
       </div>
 
       {errorMessage ? (
-        <Alert variant="destructive"><AlertDescription>
-          {errorMessage}
-        </AlertDescription></Alert>
+        <Alert variant="destructive">
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
       ) : null}
 
       <Button

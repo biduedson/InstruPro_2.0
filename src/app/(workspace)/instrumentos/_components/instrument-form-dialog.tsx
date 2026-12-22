@@ -45,7 +45,8 @@ export function InstrumentFormDialog({
         onClick={() => setOpen(true)}
       >
         {showIcon && <Plus aria-hidden="true" />}
-        {label ?? (mode === "create" ? "Novo instrumento" : "Editar instrumento")}
+        {label ??
+          (mode === "create" ? "Novo instrumento" : "Editar instrumento")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
