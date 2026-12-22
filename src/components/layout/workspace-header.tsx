@@ -11,6 +11,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/app/_actions/sign-out";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { canViewWorkspaceModule, workspaceHref, workspaceLanding, workspaceModuleFor, type WorkspaceAccess, type WorkspaceRole } from "@/lib/workspace-modules";
@@ -72,7 +73,7 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
   const canSearch = canViewWorkspaceModule("/instrumentos", role, scope === "personal");
   const canOpenAlerts = canViewWorkspaceModule("/alertas", role, scope === "personal");
   return (
-    <header className="flex h-[77px] items-center justify-between gap-4 border-b border-border bg-card px-9 max-lg:px-6 max-md:h-[65px] max-md:gap-2 max-md:px-3">
+    <header className="flex h-[68px] items-center justify-between gap-4 border-b border-border bg-card px-9 max-lg:px-6 max-md:h-auto max-md:min-h-14 max-md:flex-wrap max-md:py-2 max-md:gap-2 max-md:px-3">
       <div className="flex min-w-0 items-center gap-2.5 text-[13px] text-muted-foreground max-md:gap-1.5 max-md:text-xs">
         <Button
           type="button"
@@ -84,10 +85,11 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
         >
           <Menu aria-hidden="true" />
         </Button>
-        <Breadcrumb aria-label="Localização no workspace" className="min-w-0">
+        <span className="hidden w-24 shrink-0 rounded-md bg-white p-1 max-md:block"><BrandMark /></span>
+        <Breadcrumb aria-label="Localização no workspace" className="min-w-0 max-md:hidden xl:min-w-52">
           <BreadcrumbList className="flex-nowrap gap-2.5 text-[13px] max-md:text-xs">
-            <BreadcrumbItem className="max-md:hidden">Workspace</BreadcrumbItem>
-            <BreadcrumbSeparator className="max-md:hidden" />
+            <BreadcrumbItem className="hidden whitespace-nowrap xl:inline-flex">Espaço de trabalho</BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden xl:inline-flex" />
             <BreadcrumbItem className="min-w-0">
               <BreadcrumbPage className="truncate font-bold">{getCurrentPageLabel(pathname)}</BreadcrumbPage>
             </BreadcrumbItem>
@@ -97,7 +99,7 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
 
       <div className="flex shrink-0 items-center gap-2.5 max-md:gap-1">
         {access.units.length > 0 && (
-          <NativeSelect aria-label="Unidade ativa" className="w-32 max-sm:w-24 lg:w-44"
+          <NativeSelect aria-label="Unidade ativa" className="w-32 max-sm:w-28 lg:w-44"
             value={scope ?? ""} onChange={(event) => changeScope(event.target.value)}>
             {scope === null && <NativeSelectOption value="" disabled>Escolha a unidade</NativeSelectOption>}
             {access.units.map((unit) => <NativeSelectOption key={unit.id} value={unit.id}>{unit.name}</NativeSelectOption>)}
@@ -105,7 +107,7 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
           </NativeSelect>
         )}
         {canSearch && <form
-          className="relative mr-1 hidden w-[clamp(12rem,22vw,18rem)] items-center lg:flex"
+          className="relative mr-1 hidden w-[clamp(11rem,16vw,17rem)] items-center lg:flex"
           onSubmit={searchInstruments}
         >
           <Search

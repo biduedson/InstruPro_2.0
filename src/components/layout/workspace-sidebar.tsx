@@ -26,11 +26,12 @@ type Props = {
   role: WorkspaceRole | null;
 };
 
+const quality = new Set(["/padroes", "/procedimentos", "/certificados", "/nao-conformidades", "/auditoria", "/relatorios"]);
 const groups = [
-  { name: "Navegação principal", label: "Gestão de calibração", items: workspaceNavigation },
-  { name: "Preferências", label: "Preferências", items: preferenceNavigation },
+  { name: "Operação", items: workspaceNavigation.filter(({ href }) => !quality.has(href)) },
+  { name: "Qualidade", items: [...workspaceNavigation, ...preferenceNavigation].filter(({ href }) => quality.has(href)) },
+  { name: "Administração", items: preferenceNavigation.filter(({ href }) => !quality.has(href)) },
 ];
-
 export function WorkspaceSidebar({ pathname, onNavigate, scope, role }: Props) {
   return (
     <Sidebar className="min-h-0 flex-1 px-3 py-4 xl:px-4">
@@ -44,14 +45,14 @@ export function WorkspaceSidebar({ pathname, onNavigate, scope, role }: Props) {
           </Link>
         </SidebarHeader>
 
-        {groups.map(({ name, label, items }) => (
+        {groups.map(({ name, items }) => ({ name, items: items.filter((item) => canViewWorkspaceModule(item.href, role, scope === "personal")) })).filter(({ items }) => items.length).map(({ name, items }) => (
           <nav key={name} aria-label={name} className="pt-1 [&+nav]:mt-3 [&+nav]:border-t [&+nav]:border-sidebar-border">
             <SidebarGroup className="p-0">
               <SidebarGroupLabel className="px-3 text-[10px] font-bold tracking-[0.13em] text-sidebar-muted uppercase">
-                {label}
+                {name}
               </SidebarGroupLabel>
               <SidebarMenu className="gap-1">
-                {items.filter((item) => canViewWorkspaceModule(item.href, role, scope === "personal")).map(({ href, icon: Icon, label: itemLabel, external }) => {
+                {items.map(({ href, icon: Icon, label: itemLabel, external }) => {
                   const active = isNavigationItemActive(pathname, href);
                   return (
                     <SidebarMenuItem key={href}>
@@ -83,9 +84,6 @@ export function WorkspaceSidebar({ pathname, onNavigate, scope, role }: Props) {
             </strong>
             Instrumentação industrial
           </div>
-          <p className="pt-3 text-center text-[10px] tracking-[0.08em] text-sidebar-muted">
-            TECNOLOGIA · PRECISÃO · GESTÃO
-          </p>
         </SidebarFooter>
       </SidebarContent>
     </Sidebar>
