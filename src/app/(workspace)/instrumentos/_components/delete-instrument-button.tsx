@@ -5,12 +5,23 @@ import { useRouter } from "next/navigation";
 import { deleteInstrument } from "@/app/_actions/instrument-actions";
 import { Button } from "@/components/ui/button";
 
-export function DeleteInstrumentButton({ id, tag }: { id: string; tag: string }) {
+export function DeleteInstrumentButton({
+  id,
+  tag,
+}: {
+  id: string;
+  tag: string;
+}) {
   const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
 
   async function handleDelete() {
-    if (!window.confirm(`Excluir o instrumento ${tag}? Esta ação não pode ser desfeita.`)) return;
+    if (
+      !window.confirm(
+        `Excluir o instrumento ${tag}? Esta ação não pode ser desfeita.`,
+      )
+    )
+      return;
     setIsDeleting(true);
     const result = await deleteInstrument({ id });
     if (result.status === "error") {

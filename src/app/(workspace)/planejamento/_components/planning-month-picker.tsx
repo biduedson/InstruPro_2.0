@@ -27,7 +27,10 @@ export function PlanningMonthPicker({ month, today, counts }: Props) {
       showOutsideDays={false}
       mode="single"
       modifiers={{ scheduled: Object.keys(counts).map(calendarDate) }}
-      modifiersClassNames={{ scheduled: "[&_button]:font-semibold [&_button]:underline [&_button]:decoration-primary [&_button]:underline-offset-4" }}
+      modifiersClassNames={{
+        scheduled:
+          "[&_button]:font-semibold [&_button]:underline [&_button]:decoration-primary [&_button]:underline-offset-4",
+      }}
       labels={{
         labelDayButton: (date, modifiers) => {
           const count = counts[dateKey(date)];
@@ -35,8 +38,14 @@ export function PlanningMonthPicker({ month, today, counts }: Props) {
             format(date, "PPPP", { locale: ptBR }),
             modifiers.today && "Hoje",
             modifiers.selected && "Selecionado",
-            count === 1 ? "1 vencimento" : count ? count + " vencimentos" : "Sem vencimentos",
-          ].filter(Boolean).join(", ");
+            count === 1
+              ? "1 vencimento"
+              : count
+                ? count + " vencimentos"
+                : "Sem vencimentos",
+          ]
+            .filter(Boolean)
+            .join(", ");
         },
       }}
       onDayClick={(date) => {

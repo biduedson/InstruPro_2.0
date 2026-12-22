@@ -3,7 +3,8 @@ import { ManualContent } from "./_components/manual-content";
 
 export const metadata: Metadata = {
   title: "Manual técnico | CalibSys",
-  description: "Manual de operação, critérios de calibração e limitações técnicas do CalibSys.",
+  description:
+    "Manual de operação, critérios de calibração e limitações técnicas do CalibSys.",
 };
 
 export default function ManualPage() {
@@ -13,7 +14,9 @@ export default function ManualPage() {
         <div>
           <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Manual técnico</h1>
-          <p className="dashboard-subtitle">Orientações de operação e critérios de avaliação.</p>
+          <p className="dashboard-subtitle">
+            Orientações de operação e critérios de avaliação.
+          </p>
         </div>
       </div>
       <ManualContent />
