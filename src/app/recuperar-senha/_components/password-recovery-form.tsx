@@ -11,7 +11,10 @@ import Link from "next/link";
 
 type Props = {
   mode: "request" | "reset";
-  action: (state: RecordFormResult, form: FormData) => Promise<RecordFormResult>;
+  action: (
+    state: RecordFormResult,
+    form: FormData,
+  ) => Promise<RecordFormResult>;
 };
 
 export function PasswordRecoveryForm({ mode, action }: Props) {
@@ -22,35 +25,69 @@ export function PasswordRecoveryForm({ mode, action }: Props) {
 
   return (
     <form action={submit} className="space-y-4">
-      {!completed && (reset ? (
-        <>
+      {!completed &&
+        (reset ? (
+          <>
+            <Field>
+              <FieldLabel htmlFor={id + "-password"}>Nova senha</FieldLabel>
+              <Input
+                id={id + "-password"}
+                name="password"
+                type="password"
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                required
+              />
+              <FieldDescription>Use pelo menos 8 caracteres.</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={id + "-confirmation"}>
+                Repita a nova senha
+              </FieldLabel>
+              <Input
+                id={id + "-confirmation"}
+                name="passwordConfirmation"
+                type="password"
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                required
+              />
+            </Field>
+          </>
+        ) : (
           <Field>
-            <FieldLabel htmlFor={id + "-password"}>Nova senha</FieldLabel>
-            <Input id={id + "-password"} name="password" type="password" minLength={8} maxLength={128} autoComplete="new-password" required />
-            <FieldDescription>Use pelo menos 8 caracteres.</FieldDescription>
+            <FieldLabel htmlFor={id + "-email"}>E-mail da conta</FieldLabel>
+            <Input
+              id={id + "-email"}
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              required
+            />
           </Field>
-          <Field>
-            <FieldLabel htmlFor={id + "-confirmation"}>Repita a nova senha</FieldLabel>
-            <Input id={id + "-confirmation"} name="passwordConfirmation" type="password" minLength={8} maxLength={128}
-              autoComplete="new-password" required />
-          </Field>
-        </>
-      ) : (
-        <Field>
-          <FieldLabel htmlFor={id + "-email"}>E-mail da conta</FieldLabel>
-          <Input id={id + "-email"} name="email" type="email" autoComplete="email" maxLength={254} required />
-        </Field>
-      ))}
+        ))}
       {result && (
-        <Alert variant={result.status === "error" ? "destructive" : "default"} role={result.status === "error" ? "alert" : "status"}>
+        <Alert
+          variant={result.status === "error" ? "destructive" : "default"}
+          role={result.status === "error" ? "alert" : "status"}
+        >
           <AlertDescription>{result.message}</AlertDescription>
         </Alert>
       )}
       {completed ? (
-        <Button className="w-full" render={<Link href="/login" />}>Ir para o login <ArrowRight aria-hidden="true" /></Button>
+        <Button className="w-full" render={<Link href="/login" />}>
+          Ir para o login <ArrowRight aria-hidden="true" />
+        </Button>
       ) : (
         <Button type="submit" className="w-full" disabled={pending}>
-          {reset ? <RotateCcw aria-hidden="true" /> : <Mail aria-hidden="true" />}
+          {reset ? (
+            <RotateCcw aria-hidden="true" />
+          ) : (
+            <Mail aria-hidden="true" />
+          )}
           {pending ? "Aguarde…" : reset ? "Redefinir senha" : "Enviar link"}
         </Button>
       )}

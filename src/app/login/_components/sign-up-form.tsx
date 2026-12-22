@@ -38,7 +38,9 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
     event.preventDefault();
     const parsed = signUpSchema.safeParse(form);
     if (!parsed.success) {
-      setErrorMessage(parsed.error.issues[0]?.message ?? "Confira os dados informados.");
+      setErrorMessage(
+        parsed.error.issues[0]?.message ?? "Confira os dados informados.",
+      );
       return;
     }
     if (parsed.data.password !== parsed.data.confirmPassword) {
@@ -75,9 +77,7 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
   return (
     <form onSubmit={signUp} className="space-y-4">
       <Field className="gap-2">
-        <FieldLabel htmlFor="email">
-          E-mail
-        </FieldLabel>
+        <FieldLabel htmlFor="email">E-mail</FieldLabel>
         <Input
           id="email"
           type="email"
@@ -92,9 +92,7 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
       </Field>
 
       <Field className="gap-2">
-        <FieldLabel htmlFor="password">
-          Senha
-        </FieldLabel>
+        <FieldLabel htmlFor="password">Senha</FieldLabel>
         <Input
           id="password"
           type="password"
@@ -109,9 +107,7 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
       </Field>
 
       <Field className="gap-2">
-        <FieldLabel htmlFor="confirmPassword">
-          Confirmar senha
-        </FieldLabel>
+        <FieldLabel htmlFor="confirmPassword">Confirmar senha</FieldLabel>
         <Input
           id="confirmPassword"
           type="password"
@@ -129,15 +125,17 @@ export function SignUpForm({ onSwitchToSignIn, returnPath }: Props) {
       </Field>
 
       {errorMessage ? (
-        <Alert variant="destructive"><AlertDescription>
-          {errorMessage}
-        </AlertDescription></Alert>
+        <Alert variant="destructive">
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
       ) : null}
 
       {successMessage ? (
-        <Alert role="status"><AlertDescription className="text-success">
-          {successMessage}
-        </AlertDescription></Alert>
+        <Alert role="status">
+          <AlertDescription className="text-success">
+            {successMessage}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       <Button
