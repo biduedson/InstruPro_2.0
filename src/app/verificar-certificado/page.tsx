@@ -30,7 +30,7 @@ export default async function VerifyCertificatePage({ searchParams }: Props) {
     <main className="min-h-svh bg-background text-foreground">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
-          <div className="w-32 rounded-md bg-white px-2 py-1 sm:w-40"><BrandMark /></div>
+          <BrandMark />
           <ThemeToggle variant="outline" />
         </div>
       </header>

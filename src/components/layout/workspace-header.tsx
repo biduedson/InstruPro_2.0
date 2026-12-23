@@ -1,21 +1,32 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import {
-  Bell,
-  ChevronDown,
-  LogOut,
-  Menu,
-  Search,
-} from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/app/_actions/sign-out";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { canViewWorkspaceModule, workspaceHref, workspaceLanding, workspaceModuleFor, type WorkspaceAccess, type WorkspaceRole } from "@/lib/workspace-modules";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+import {
+  canViewWorkspaceModule,
+  workspaceHref,
+  workspaceLanding,
+  workspaceModuleFor,
+  type WorkspaceAccess,
+  type WorkspaceRole,
+} from "@/lib/workspace-modules";
 import { Input } from "@/components/ui/input";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { getCurrentPageLabel } from "@/components/layout/workspace-navigation";
 
 type Props = {
@@ -37,7 +48,14 @@ const unitRoleLabels: Record<WorkspaceRole, string> = {
   viewer: "Leitura",
 };
 
-export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenMenu }: Props) {
+export function WorkspaceHeader({
+  email,
+  roleLabel,
+  access,
+  scope,
+  role,
+  onOpenMenu,
+}: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -55,24 +73,40 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
     const query = search.trim();
 
     if (query) {
-      router.push(workspaceHref(`/instrumentos?q=${encodeURIComponent(query)}`, scope));
+      router.push(
+        workspaceHref(`/instrumentos?q=${encodeURIComponent(query)}`, scope),
+      );
     }
   }
 
   function changeScope(value: string) {
-    const selectedRole = value === "personal" ? access.personalRole : access.units.find((unit) => unit.id === value)?.role ?? null;
+    const selectedRole =
+      value === "personal"
+        ? access.personalRole
+        : (access.units.find((unit) => unit.id === value)?.role ?? null);
     const routeModule = workspaceModuleFor(pathname);
-    if (routeModule && canViewWorkspaceModule(routeModule, selectedRole, value === "personal")) {
+    if (
+      routeModule &&
+      canViewWorkspaceModule(routeModule, selectedRole, value === "personal")
+    ) {
       router.push(workspaceHref(routeModule, value));
     } else {
       router.push(workspaceLanding(selectedRole, value));
     }
   }
 
-  const canSearch = canViewWorkspaceModule("/instrumentos", role, scope === "personal");
-  const canOpenAlerts = canViewWorkspaceModule("/alertas", role, scope === "personal");
+  const canSearch = canViewWorkspaceModule(
+    "/instrumentos",
+    role,
+    scope === "personal",
+  );
+  const canOpenAlerts = canViewWorkspaceModule(
+    "/alertas",
+    role,
+    scope === "personal",
+  );
   return (
-    <header className="flex h-[77px] items-center justify-between gap-4 border-b border-border bg-card px-9 max-lg:px-6 max-md:h-[65px] max-md:gap-2 max-md:px-3">
+    <header className="flex h-[68px] items-center justify-between gap-4 border-b border-border bg-card px-9 max-lg:px-6 max-md:h-auto max-md:min-h-14 max-md:flex-wrap max-md:py-2 max-md:gap-2 max-md:px-3">
       <div className="flex min-w-0 items-center gap-2.5 text-[13px] text-muted-foreground max-md:gap-1.5 max-md:text-xs">
         <Button
           type="button"
@@ -84,12 +118,22 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
         >
           <Menu aria-hidden="true" />
         </Button>
-        <Breadcrumb aria-label="Localização no workspace" className="min-w-0">
+        <span className="hidden shrink-0 max-md:block">
+          <BrandMark compact />
+        </span>
+        <Breadcrumb
+          aria-label="Localização no workspace"
+          className="min-w-0 max-md:hidden xl:min-w-52"
+        >
           <BreadcrumbList className="flex-nowrap gap-2.5 text-[13px] max-md:text-xs">
-            <BreadcrumbItem className="max-md:hidden">Workspace</BreadcrumbItem>
-            <BreadcrumbSeparator className="max-md:hidden" />
+            <BreadcrumbItem className="hidden whitespace-nowrap xl:inline-flex">
+              Espaço de trabalho
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden xl:inline-flex" />
             <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="truncate font-bold">{getCurrentPageLabel(pathname)}</BreadcrumbPage>
+              <BreadcrumbPage className="truncate font-bold">
+                {getCurrentPageLabel(pathname)}
+              </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -97,41 +141,61 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
 
       <div className="flex shrink-0 items-center gap-2.5 max-md:gap-1">
         {access.units.length > 0 && (
-          <NativeSelect aria-label="Unidade ativa" className="w-32 max-sm:w-24 lg:w-44"
-            value={scope ?? ""} onChange={(event) => changeScope(event.target.value)}>
-            {scope === null && <NativeSelectOption value="" disabled>Escolha a unidade</NativeSelectOption>}
-            {access.units.map((unit) => <NativeSelectOption key={unit.id} value={unit.id}>{unit.name}</NativeSelectOption>)}
-            {access.personalRole && <NativeSelectOption value="personal">Inventário pessoal</NativeSelectOption>}
+          <NativeSelect
+            aria-label="Unidade ativa"
+            className="w-32 max-sm:w-28 lg:w-44"
+            value={scope ?? ""}
+            onChange={(event) => changeScope(event.target.value)}
+          >
+            {scope === null && (
+              <NativeSelectOption value="" disabled>
+                Escolha a unidade
+              </NativeSelectOption>
+            )}
+            {access.units.map((unit) => (
+              <NativeSelectOption key={unit.id} value={unit.id}>
+                {unit.name}
+              </NativeSelectOption>
+            ))}
+            {access.personalRole && (
+              <NativeSelectOption value="personal">
+                Inventário pessoal
+              </NativeSelectOption>
+            )}
           </NativeSelect>
         )}
-        {canSearch && <form
-          className="relative mr-1 hidden w-[clamp(12rem,22vw,18rem)] items-center lg:flex"
-          onSubmit={searchInstruments}
-        >
-          <Search
-            className="pointer-events-none absolute left-3 size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            aria-label="Buscar instrumento"
-            placeholder="Buscar instrumento ou TAG..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="h-11 w-full rounded-[10px] border border-border bg-muted pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45"
-          />
-        </form>}
+        {canSearch && (
+          <form
+            className="relative mr-1 hidden w-[clamp(11rem,16vw,17rem)] items-center lg:flex"
+            onSubmit={searchInstruments}
+          >
+            <Search
+              className="pointer-events-none absolute left-3 size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              aria-label="Buscar instrumento"
+              placeholder="Buscar instrumento ou TAG..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-11 w-full rounded-[10px] border border-border bg-muted pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45"
+            />
+          </form>
+        )}
 
         <ThemeToggle />
-        {canOpenAlerts && <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Ver alertas de calibração"
-          title="Alertas de calibração"
-          onClick={() => router.push(workspaceHref("/alertas", scope))}
-        >
-          <Bell aria-hidden="true" />
-        </Button>}
+        {canOpenAlerts && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Ver alertas de calibração"
+            title="Alertas de calibração"
+            onClick={() => router.push(workspaceHref("/alertas", scope))}
+          >
+            <Bell aria-hidden="true" />
+          </Button>
+        )}
         <div className="mx-1 h-7 w-px bg-border max-md:hidden" />
         <Button
           type="button"
@@ -151,7 +215,10 @@ export function WorkspaceHeader({ email, roleLabel, access, scope, role, onOpenM
               {scope === "personal" || !role ? roleLabel : unitRoleLabels[role]}
             </span>
           </span>
-          <ChevronDown className="size-[13px] max-md:hidden" aria-hidden="true" />
+          <ChevronDown
+            className="size-[13px] max-md:hidden"
+            aria-hidden="true"
+          />
         </Button>
         <form action={signOut}>
           <Button

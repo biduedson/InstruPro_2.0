@@ -21,9 +21,9 @@ export default function Keysight34461aPage() {
       <Card className="gap-2 px-4">
         <CardTitle><h2>Configuração simulada</h2></CardTitle>
         <p>O multímetro está configurado para uma amostra em tensão contínua. A resposta de <code>READ?</code> contém um valor em volts e termina em quebra de linha.</p>
-        <a className="dashboard-inline-link" href="https://www.keysight.com/pk/en/assets/9018-03876/service-manuals/9018-03876.pdf#page=202">
+        <Button nativeButton={false} role="link" variant="link" size="sm" className="px-0" render={<a href="https://www.keysight.com/pk/en/assets/9018-03876/service-manuals/9018-03876.pdf#page=202" />}>
           Guia de programação da Keysight
-        </a>
+        </Button>
       </Card>
     </div>
   );

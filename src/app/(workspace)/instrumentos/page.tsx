@@ -1,5 +1,5 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Building2, Upload, UserRound } from "lucide-react";
+import { Building2, Upload } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getOperationalDate } from "@/lib/operational-date";
@@ -77,6 +77,7 @@ export default async function InstrumentosPage({ searchParams }: Props) {
         item.tag,
         item.description,
         item.manufacturer,
+        item.serial_number,
         item.location,
         item.area,
       ].some((value) => value.toLocaleLowerCase("pt-BR").includes(query));
@@ -111,10 +112,9 @@ export default async function InstrumentosPage({ searchParams }: Props) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Instrumentos</h1>
           <p className="dashboard-subtitle">
-            {scope ? scope.company + " · " + scope.name : "Inventário pessoal"}
+            Consulte o inventário e acompanhe a situação de cada instrumento.
           </p>
         </div>
         <div className="dashboard-heading-actions instrument-heading-actions">

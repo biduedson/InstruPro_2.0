@@ -12,7 +12,6 @@ export default function ManualPage() {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Manual técnico</h1>
           <p className="dashboard-subtitle">
             Orientações de operação e critérios de avaliação.

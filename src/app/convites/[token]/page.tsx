@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { AccessShell } from "@/components/shared/access-shell";
 import Link from "next/link";
 import { Building2, ShieldCheck } from "lucide-react";
 import { z } from "zod";
@@ -57,21 +57,11 @@ export default async function AcceptInvitationPage({
   }
 
   return (
-    <main className="grid min-h-svh place-items-center bg-muted/35 px-4 py-8">
+    <AccessShell>
       <Card className="w-full max-w-lg shadow-sm">
         <CardHeader>
-          <div className="mb-3 flex items-center gap-3">
-            <Image
-              src="/calibsys-emblem.png"
-              alt=""
-              width={48}
-              height={48}
-              className="size-12 object-contain"
-            />
-            <span className="text-xl font-semibold">CalibSys</span>
-          </div>
           <CardTitle>
-            <h1 className="text-2xl">
+            <h1 className="text-2xl font-extrabold tracking-tight">
               {invitation?.kind === "owner"
                 ? "Ative sua conta de administrador"
                 : invitation
@@ -132,6 +122,6 @@ export default async function AcceptInvitationPage({
           )}
         </CardContent>
       </Card>
-    </main>
+    </AccessShell>
   );
 }

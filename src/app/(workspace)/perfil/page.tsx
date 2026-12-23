@@ -14,7 +14,6 @@ export default async function PerfilPage() {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Meu perfil</h1>
           <p className="dashboard-subtitle">
             Sua identificação profissional e os dados da sua empresa.

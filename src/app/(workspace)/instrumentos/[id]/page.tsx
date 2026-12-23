@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertTitle, AlertAction } from "@/components/ui/alert";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AlertTriangle, ArrowLeft, Plus } from "lucide-react";
+import { Alert, AlertTitle, AlertAction, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { canViewWorkspaceModule } from "@/lib/workspace-modules";
+import { InstrumentStatusBadge } from "../_components/instrument-status-badge";
+import { InstrumentTechnicalCard } from "../_components/instrument-technical-card";
 import { getOperationalDate } from "@/lib/operational-date";
 import type { Metadata } from "next";
 import { z } from "zod";
@@ -37,15 +39,25 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
     notFound();
   }
 
-  const [events, operator] = await Promise.all([
+  const [events, operator, scopes] = await Promise.all([
     getInstrumentEvents(instrument.id),
     getInstrumentOperator({ workspaceUnitId: instrument.workspace_unit_id }),
+    getInstrumentScopes(),
   ]);
-  const scopes = await getInstrumentScopes(instrument.workspace_unit_id ? "/nao-conformidades" : "/instrumentos");
+  const unit = scopes?.find((scope) => scope.id === instrument.workspace_unit_id);
   const transferScopes = instrument.workspace_unit_id === null && operator.status === "allowed"
     ? scopes?.filter((scope) => scope.canEdit)
     : undefined;
-  const canViewNonconformity = !!scopes?.some((scope) => scope.id === instrument.workspace_unit_id);
+  const canViewNonconformity = !!unit && canViewWorkspaceModule("/nao-conformidades", unit.role);
+  const canCalibrate = operator.status === "allowed"
+    && instrument.operational_status !== "Bloqueado"
+    && (instrument.workspace_unit_id === null
+      || (!!unit?.canEdit && canViewWorkspaceModule("/calibracoes", unit.role)));
+  const calibrationQuery = new URLSearchParams({ tag: instrument.tag });
+  if (instrument.workspace_unit_id) calibrationQuery.set("unidade", instrument.workspace_unit_id);
+  const inventoryHref = instrument.workspace_unit_id
+    ? "/instrumentos?unidade=" + instrument.workspace_unit_id
+    : "/instrumentos";
   const status = getCalibrationStatus(
     instrument,
     getOperationalDate(),
@@ -53,14 +65,34 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-page-heading">
-        <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
-          <h1>{instrument.tag}</h1>
-          <p className="dashboard-subtitle">{instrument.description}</p>
-        </div>
+      <div>
+        <Button variant="outline" size="sm" render={<Link href={inventoryHref} />}>
+          <ArrowLeft aria-hidden="true" /> Voltar aos instrumentos
+        </Button>
       </div>
+      <header className="dashboard-page-heading">
+        <div className="min-w-0">
+          <h1 className="wrap-anywhere">{instrument.tag} · {instrument.description}</h1>
+          <p className="dashboard-subtitle">
+            {[instrument.area, unit?.name].filter(Boolean).join(" / ")}
+          </p>
+        </div>
+        {canCalibrate && (
+          <Button render={<Link href={"/calibracoes?" + calibrationQuery + "#nova-calibracao"} />}>
+            <Plus aria-hidden="true" /> Nova calibração
+          </Button>
+        )}
+      </header>
 
+      {status === "Vencido" && (
+        <Alert className="border-danger/20 bg-danger-soft text-danger">
+          <AlertTriangle aria-hidden="true" />
+          <AlertTitle>Calibração vencida</AlertTitle>
+          <AlertDescription className="text-danger">
+            O prazo deste instrumento venceu em {formatDateLabel(instrument.next_calibration)}.
+          </AlertDescription>
+        </Alert>
+      )}
       {instrument.workspace_unit_id && instrument.operational_status === "Bloqueado" && (
         <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 has-data-[slot=alert-action]:pr-3">
           <AlertTitle>Instrumento bloqueado para operação.</AlertTitle>
@@ -69,46 +101,27 @@ export default async function InstrumentoDetailPage({ params, searchParams }: Pr
           </Button></AlertAction>}
         </Alert>
       )}
-      <Card aria-label="Dados do instrumento">
-        <CardHeader>
-          <CardTitle><h2 className="font-semibold">Dados do instrumento</h2></CardTitle>
-          <CardDescription>Visão dos campos cadastrados para este instrumento.</CardDescription>
-          <CardAction><Badge variant="secondary" className={
-            status === "Em dia" ? "bg-success-soft text-success"
-              : status === "Próximo do vencimento" ? "bg-warning-soft text-warning"
-              : status === "Sem calibração" ? undefined : "bg-danger-soft text-danger"
-          }>{status}</Badge></CardAction>
-        </CardHeader>
-        <CardContent>
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&_dt]:text-xs [&_dt]:font-medium [&_dt]:text-muted-foreground [&_dd]:break-words">
-          <div><dt>Tag</dt><dd>{instrument.tag}</dd></div>
-          <div><dt>Variável</dt><dd>{instrument.variable}</dd></div>
-          <div><dt>Fabricante</dt><dd>{instrument.manufacturer || "—"}</dd></div>
-          <div><dt>Modelo</dt><dd>{instrument.model || "—"}</dd></div>
-          <div><dt>Número de série</dt><dd>{instrument.serial_number || "—"}</dd></div>
-          <div><dt>Localização</dt><dd>{instrument.location || "—"}</dd></div>
-          <div><dt>KKS</dt><dd>{instrument.kks ?? "—"}</dd></div>
-          <div><dt>Planta</dt><dd>{instrument.plant ?? "—"}</dd></div>
-          <div><dt>Área / setor</dt><dd>{instrument.area}</dd></div>
-          <div><dt>Unidade</dt><dd>{instrument.unit}</dd></div>
-          <div><dt>Faixa mínima</dt><dd>{instrument.range_min}</dd></div>
-          <div><dt>Faixa máxima</dt><dd>{instrument.range_max}</dd></div>
-          <div><dt>Tolerância</dt><dd>{instrument.tolerance} %</dd></div>
-          <div><dt>Frequência</dt><dd>{instrument.frequency_months} meses</dd></div>
-          <div><dt>Última calibração</dt><dd>{formatDateLabel(instrument.last_calibration)}</dd></div>
-          <div><dt>Próxima calibração</dt><dd>{formatDateLabel(instrument.next_calibration)}</dd></div>
-          <div><dt>Técnico de calibração</dt><dd>{instrument.technician || "—"}</dd></div>
-          <div><dt>Responsável pelo instrumento</dt><dd>{instrument.responsible ?? "Não informado"}</dd></div>
-          <div><dt>Resolução</dt><dd>{instrument.resolution === null ? "Não informada" : `${instrument.resolution} ${instrument.unit}`}</dd></div>
-          <div><dt>Criticidade</dt><dd>{instrument.criticality ?? "Não informada"}</dd></div>
-          <div><dt>Estado operacional</dt><dd>{instrument.operational_status ?? "Não informado"}</dd></div>
-          <div><dt>Sinal de saída</dt><dd>{instrument.output_signal || "—"}</dd></div>
-          <div><dt>Último resultado</dt><dd>{instrument.last_result || "—"}</dd></div>
-        </dl>
-        </CardContent>
-      </Card>
-      <InstrumentQrCard id={instrument.id} tag={instrument.tag} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <InstrumentTechnicalCard instrument={instrument} />
+        <Card className="min-w-0">
+          <CardHeader>
+            <CardTitle><h2 className="font-semibold">Resumo da calibração</h2></CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid gap-4 [&_dd]:mt-1 [&_dd]:wrap-anywhere [&_dt]:text-xs [&_dt]:font-medium [&_dt]:text-muted-foreground">
+              <div><dt>Situação</dt><dd><InstrumentStatusBadge status={status} /></dd></div>
+              <div><dt>Última calibração</dt><dd>{formatDateLabel(instrument.last_calibration)}</dd></div>
+              <div><dt>Próxima calibração</dt><dd>{formatDateLabel(instrument.next_calibration)}</dd></div>
+              <div><dt>Periodicidade</dt><dd>{instrument.frequency_months} meses</dd></div>
+              <div><dt>Tolerância</dt><dd>{instrument.tolerance} %</dd></div>
+              <div><dt>Técnico de calibração</dt><dd>{instrument.technician || "—"}</dd></div>
+              <div><dt>Último resultado</dt><dd>{instrument.last_result || "—"}</dd></div>
+            </dl>
+          </CardContent>
+        </Card>
+      </div>
       <InstrumentCalibrationHistory id={instrument.id} unitId={instrument.workspace_unit_id} page={calibrationPage} />
+      <InstrumentQrCard id={instrument.id} tag={instrument.tag} />
       {!!transferScopes?.length && <InstrumentTransferForm instrumentId={instrument.id} scopes={transferScopes} />}
       <InstrumentEventList instrumentId={instrument.id} events={events} canEdit={operator.status === "allowed"} />
     </div>

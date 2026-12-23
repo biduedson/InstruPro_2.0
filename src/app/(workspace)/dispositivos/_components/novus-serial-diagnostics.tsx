@@ -5,7 +5,7 @@ import { Plug } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
@@ -154,7 +154,7 @@ export function NovusSerialDiagnostics({ model, drafts }: Props) {
           onChange={() => setResult(null)}
           className="space-y-4"
         >
-          <fieldset
+          <FieldSet
             disabled={busy}
             className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
@@ -285,7 +285,7 @@ export function NovusSerialDiagnostics({ model, drafts }: Props) {
                 </NativeSelect>
               </Field>
             )}
-          </fieldset>
+          </FieldSet>
           <Button type="submit" disabled={busy}>
             <Plug aria-hidden="true" />{" "}
             {busy ? "Consultando…" : "Selecionar porta e ler"}

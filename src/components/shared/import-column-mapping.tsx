@@ -1,6 +1,8 @@
+import { useId } from "react";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 type Field<Key extends string> = { key: Key; label: string; required: boolean };
@@ -14,14 +16,15 @@ type Props<Key extends string> = {
 };
 
 export function ImportColumnMapping<Key extends string>({ fields, headers, mapping, onChange }: Props<Key>) {
+  const fieldPrefix = useId();
   const required = fields.filter((field) => field.required);
   const optional = fields.filter((field) => !field.required);
 
   function renderFields(columns: readonly Field<Key>[]) {
     return columns.map(({ key, label, required }) => (
-      <label key={key} className="space-y-1 text-sm font-medium">
-        <span className="block">{label}{required ? " *" : ""}</span>
-        <NativeSelect value={mapping[key] ?? ""} className="w-full [&>select]:h-10"
+      <Field key={key} className="min-w-0 gap-1">
+        <FieldLabel htmlFor={fieldPrefix + key}>{label}{required ? " *" : ""}</FieldLabel>
+        <NativeSelect id={fieldPrefix + key} value={mapping[key] ?? ""} className="w-full [&>select]:h-10"
           onChange={(event) => {
             const next = { ...mapping };
             if (event.target.value === "") delete next[key];
@@ -31,7 +34,7 @@ export function ImportColumnMapping<Key extends string>({ fields, headers, mappi
           <NativeSelectOption value="">{required ? "Selecione a coluna" : "Ignorar campo"}</NativeSelectOption>
           {headers.map((header, index) => <NativeSelectOption key={index} value={index}>{index + 1} · {header || "Sem título"}</NativeSelectOption>)}
         </NativeSelect>
-      </label>
+      </Field>
     ));
   }
 

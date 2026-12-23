@@ -30,7 +30,7 @@ type NavigationItem = {
 };
 
 export const workspaceNavigation: NavigationItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/", label: "Visão geral", icon: LayoutDashboard },
   { href: "/instrumentos", label: "Instrumentos", icon: Gauge },
   { href: "/padroes", label: "Padrões de referência", icon: Ruler },
   { href: "/procedimentos", label: "Procedimentos", icon: ClipboardList },
