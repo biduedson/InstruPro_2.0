@@ -17,6 +17,31 @@ export type PlanningParams = z.infer<typeof planningParamsSchema>;
 export type PlanningDay = { date: string; instruments: Instrument[] };
 export type PlanningCalendar = { days: (PlanningDay | null)[]; scheduled: Instrument[]; withoutDate: number };
 
+export type PlanningDeadlines = {
+  overdue: number;
+  dueInThirtyDays: number;
+  dueInSevenDays: number;
+};
+
+export function summarizePlanningDeadlines(instruments: Instrument[], today: string): PlanningDeadlines {
+  const weekEnd = new Date(today + "T12:00:00Z");
+  weekEnd.setUTCDate(weekEnd.getUTCDate() + 7);
+  const counts: PlanningDeadlines = { overdue: 0, dueInThirtyDays: 0, dueInSevenDays: 0 };
+
+  for (const instrument of instruments) {
+    const status = getCalibrationStatus(instrument, today);
+    if (status === "Vencido") counts.overdue += 1;
+    if (status === "Próximo do vencimento") {
+      counts.dueInThirtyDays += 1;
+      if (instrument.next_calibration && Date.parse(instrument.next_calibration + "T12:00:00Z") <= weekEnd.getTime()) {
+        counts.dueInSevenDays += 1;
+      }
+    }
+  }
+
+  return counts;
+}
+
 export function parsePlanningParams(input: Record<string, unknown>, today: string): PlanningParams & { mes: string } {
   const params = planningParamsSchema.parse(input);
   return { ...params, mes: params.mes ?? today.slice(0, 7) };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, UserRound } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { getUserProfile, isWorkspaceReadOnly } from "@/lib/profile";
@@ -38,6 +38,11 @@ export default async function CertificadosPage({ searchParams }: Props) {
   const scope = scopes?.find((item) => item.id === workspaceUnitId);
   if (workspaceUnitId && !scope) notFound();
   const id = z.uuid().safeParse(params.id);
+  const filters = {
+    q: z.string().trim().max(120).catch("").parse(params.q),
+    resultado: z.string().trim().max(60).catch("").parse(params.resultado),
+    ano: z.string().regex(/^\d{4}$/).catch("").parse(params.ano),
+  };
   const { choices, selected, errorMessage, signature, revisions } =
     await getAuditReadyCertificates(
       workspaceUnitId,
@@ -62,6 +67,8 @@ export default async function CertificadosPage({ searchParams }: Props) {
       {scopes.map((item) => (
         <Button
           key={item.id}
+          nativeButton={false} role="link"
+          className="h-auto min-h-11 max-w-full whitespace-normal text-left wrap-anywhere"
           variant={item.id === scope?.id ? "secondary" : "outline"}
           render={
             <Link
@@ -80,6 +87,7 @@ export default async function CertificadosPage({ searchParams }: Props) {
     <CertificatesView
       workspaceUnitId={workspaceUnitId}
       certificates={choices}
+      filters={filters}
       certificate={selected}
       selectedId={id.success ? id.data : ""}
       errorMessage={errorMessage}

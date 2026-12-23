@@ -2,7 +2,7 @@
 
 import { authorizeAuditedExport } from "@/app/_actions/audit-access-actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useEffect, useState } from "react";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
@@ -71,13 +71,16 @@ export function ReportExportButton({
         </DropdownMenuContent>
       </DropdownMenu>
       {prepared && (
-        <a
-          href={prepared.url}
-          download={prepared.filename}
-          className={buttonVariants({ variant: "outline", size: "sm", className: "mt-2 w-full" })}
+        <Button
+          nativeButton={false}
+          role="link"
+          variant="outline"
+          size="sm"
+          className="mt-2 w-full"
+          render={<a href={prepared.url} download={prepared.filename} />}
         >
           <Download aria-hidden="true" /> Baixar {prepared.format.toUpperCase()}
-        </a>
+        </Button>
       )}
       {error && <Alert variant="destructive" className="mt-2"><AlertDescription>{error}</AlertDescription></Alert>}
     </div>

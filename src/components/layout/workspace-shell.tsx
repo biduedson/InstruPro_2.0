@@ -25,17 +25,32 @@ export function WorkspaceShell({ children, email, roleLabel, access }: Props) {
   const pathname = usePathname();
   const query = useSearchParams();
   const requestedUnit = query.get("unidade");
-  const selectedUnit = requestedUnit ? access.units.find((unit) => unit.id === requestedUnit) : access.units[0];
-  const personal = query.get("escopo") === "pessoal" || (!requestedUnit && !selectedUnit);
-  const scope = personal ? (access.personalRole ? "personal" : null) : selectedUnit?.id ?? null;
-  const role = personal ? access.personalRole : selectedUnit?.role ?? null;
+  const selectedUnit = requestedUnit
+    ? access.units.find((unit) => unit.id === requestedUnit)
+    : access.units[0];
+  const personal =
+    query.get("escopo") === "pessoal" || (!requestedUnit && !selectedUnit);
+  const scope = personal
+    ? access.personalRole
+      ? "personal"
+      : null
+    : (selectedUnit?.id ?? null);
+  const role = personal ? access.personalRole : (selectedUnit?.role ?? null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <div data-slot="workspace-shell" className="min-h-svh bg-background md:pl-[210px] xl:pl-[238px]">
+    <div
+      data-slot="workspace-shell"
+      className="min-h-svh bg-background md:pl-[210px] xl:pl-[238px]"
+    >
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[210px] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex xl:w-[238px]">
-        <WorkspaceSidebar pathname={pathname} onNavigate={closeMobileMenu} scope={scope} role={role} />
+        <WorkspaceSidebar
+          pathname={pathname}
+          onNavigate={closeMobileMenu}
+          scope={scope}
+          role={role}
+        />
       </aside>
 
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -45,9 +60,16 @@ export function WorkspaceShell({ children, email, roleLabel, access }: Props) {
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Menu do workspace</SheetTitle>
-            <SheetDescription>Navegue pelas áreas do CalibSys.</SheetDescription>
+            <SheetDescription>
+              Navegue pelas áreas do CalibSys.
+            </SheetDescription>
           </SheetHeader>
-          <WorkspaceSidebar pathname={pathname} onNavigate={closeMobileMenu} scope={scope} role={role} />
+          <WorkspaceSidebar
+            pathname={pathname}
+            onNavigate={closeMobileMenu}
+            scope={scope}
+            role={role}
+          />
         </SheetContent>
       </Sheet>
 

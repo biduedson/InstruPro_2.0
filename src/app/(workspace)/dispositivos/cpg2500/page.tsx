@@ -24,9 +24,9 @@ export default async function Cpg2500Page() {
         <CardTitle><h2>Configuração da unidade de bancada</h2></CardTitle>
         <p>Selecione o conjunto de comandos Mensor, formato de saída 2 e eco desativado. A porta usa 57.600 baud, 8 bits, sem paridade e 1 bit de parada.</p>
         <p className="text-muted-foreground">A leitura retorna o canal ativo com sua unidade. Confira o canal e a faixa no visor antes do ensaio.</p>
-        <a className="dashboard-inline-link" href="https://www.wika.com/media/Operating-instructions/Operating-instructions/Calibration/Digital-pressure-gauges/oi_cpg2500_en_um.pdf#page=53">
+        <Button nativeButton={false} role="link" variant="link" size="sm" className="px-0" render={<a href="https://www.wika.com/media/Operating-instructions/Operating-instructions/Calibration/Digital-pressure-gauges/oi_cpg2500_en_um.pdf#page=53" />}>
           Manual oficial de operação remota
-        </a>
+        </Button>
       </Card>
     </div>
   );

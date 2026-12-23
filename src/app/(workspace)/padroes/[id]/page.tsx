@@ -56,12 +56,12 @@ export default async function ReferenceStandardPage({ params, searchParams }: Pr
                 {certificate.results && <p className="whitespace-pre-wrap break-words">Resultados: {certificate.results}</p>}
                 <p className="whitespace-pre-wrap break-words">Rastreabilidade: {certificate.traceability}</p>
                 {certificate.document_url && (
-                  <a className="dashboard-inline-link" href={certificate.document_url} target="_blank" rel="noreferrer">
+                  <Button nativeButton={false} role="link" variant="link" size="sm" className="px-0" render={<a href={certificate.document_url} target="_blank" rel="noreferrer" />}>
                     Abrir link externo do certificado
-                  </a>
+                  </Button>
                 )}
                 {certificate.pdf ? (
-                  <a className="dashboard-inline-link block" href={`/padroes/certificados/${certificate.id}/pdf`}>Baixar PDF anexado</a>
+                  <Button nativeButton={false} role="link" variant="link" size="sm" className="flex w-fit px-0" render={<a href={`/padroes/certificados/${certificate.id}/pdf`} />}>Baixar PDF anexado</Button>
                 ) : canEdit && <ReferenceCertificatePdfForm certificateId={certificate.id} standardId={id} />}
                 {canEdit && <ReferenceCertificateReview certificate={certificate} standardId={id} isAdministrator={canAdminister} />}
               </li>

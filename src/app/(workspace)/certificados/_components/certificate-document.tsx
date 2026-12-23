@@ -66,8 +66,8 @@ export function CertificateDocument({
               <Image
                 src="/logo-calibsys.png"
                 alt="CalibSys"
-                width={2086}
-                height={754}
+                width={720}
+                height={260}
                 className="h-auto w-full"
               />
             </div>

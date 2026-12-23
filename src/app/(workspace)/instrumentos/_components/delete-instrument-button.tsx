@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LoaderCircle, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { deleteInstrument } from "@/app/_actions/instrument-actions";
 import { Button } from "@/components/ui/button";
@@ -37,12 +38,17 @@ export function DeleteInstrumentButton({
     <Button
       type="button"
       variant="ghost"
-      size="sm"
+      size="icon-sm"
       disabled={isDeleting}
+      title="Excluir instrumento"
       aria-label={`Excluir instrumento ${tag}`}
       onClick={handleDelete}
     >
-      {isDeleting ? "Excluindo…" : "Excluir"}
+      {isDeleting ? (
+        <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+      ) : (
+        <Trash2 aria-hidden="true" />
+      )}
     </Button>
   );
 }

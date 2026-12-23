@@ -1,20 +1,11 @@
-.hero {
-  border: 1px solid #2b4a72;
-  background:
-    radial-gradient(ellipse at 94% 0%, #224f7a 0%, transparent 62%),
-    linear-gradient(115deg, #101e33 0%, #122b47 100%);
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 
-.hero .primaryAction {
-  background-color: #f0f7ff;
-  color: #143353;
-}
-
-.hero .primaryAction:hover {
-  background-color: #dbeeff;
-}
-
-.hero .primaryAction:focus-visible {
-  outline: 2px solid #a9d8ff;
-  outline-offset: 3px;
+@media (min-width: 75rem) {
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
 }
