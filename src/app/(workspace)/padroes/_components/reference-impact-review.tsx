@@ -66,8 +66,20 @@ export function ReferenceImpactReview({
               </p>
               <p className="whitespace-pre-wrap break-words">{event.notes}</p>
               {event.evidence_url && (
-                <Button nativeButton={false} role="link" variant="link" size="sm" className="px-0"
-                  render={<a href={event.evidence_url} target="_blank" rel="noreferrer" />}>
+                <Button
+                  nativeButton={false}
+                  role="link"
+                  variant="link"
+                  size="sm"
+                  className="px-0"
+                  render={
+                    <a
+                      href={event.evidence_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    />
+                  }
+                >
                   Abrir evidência
                 </Button>
               )}
