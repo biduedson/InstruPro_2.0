@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardTitle, CardHeader } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardTitle,
+  CardHeader,
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -62,7 +68,9 @@ export async function InstrumentCalibrationHistory({
           <Table className="table-fixed">
             <TableHeader className="bg-muted/60">
               <TableRow>
-                <TableHead scope="col" className="w-2/5">Certificado</TableHead>
+                <TableHead scope="col" className="w-2/5">
+                  Certificado
+                </TableHead>
                 <TableHead scope="col">Execução</TableHead>
                 <TableHead scope="col">Resultado</TableHead>
               </TableRow>

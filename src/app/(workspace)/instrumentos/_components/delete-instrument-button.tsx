@@ -44,7 +44,11 @@ export function DeleteInstrumentButton({
       aria-label={`Excluir instrumento ${tag}`}
       onClick={handleDelete}
     >
-      {isDeleting ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : <Trash2 aria-hidden="true" />}
+      {isDeleting ? (
+        <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+      ) : (
+        <Trash2 aria-hidden="true" />
+      )}
     </Button>
   );
 }
