@@ -9,6 +9,7 @@ import {
   CALIBRATION_VARIABLES,
 } from "@/types/calibration";
 import { Card, CardContent } from "@/components/ui/card";
+import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
@@ -87,18 +88,18 @@ export function InstrumentSearchForm({
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
+            <FieldLabel className="sr-only" htmlFor="instrument-search">Buscar instrumentos</FieldLabel>
             <Input
               id="instrument-search"
-              aria-label="Buscar instrumentos"
               placeholder="TAG, descrição, número de série..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="h-11 bg-muted/45 pr-3 pl-9"
             />
           </div>
-          <label className="sr-only" htmlFor="instrument-variable">
+          <FieldLabel className="sr-only" htmlFor="instrument-variable">
             Variável
-          </label>
+          </FieldLabel>
           <NativeSelect
             id="instrument-variable"
             value={variable}
@@ -120,9 +121,9 @@ export function InstrumentSearchForm({
               <NativeSelectOption key={item}>{item}</NativeSelectOption>
             ))}
           </NativeSelect>
-          <label className="sr-only" htmlFor="instrument-status">
+          <FieldLabel className="sr-only" htmlFor="instrument-status">
             Situação
-          </label>
+          </FieldLabel>
           <NativeSelect
             id="instrument-status"
             value={status}
@@ -144,9 +145,9 @@ export function InstrumentSearchForm({
               <NativeSelectOption key={item}>{item}</NativeSelectOption>
             ))}
           </NativeSelect>
-          <label className="sr-only" htmlFor="instrument-area">
+          <FieldLabel className="sr-only" htmlFor="instrument-area">
             Área
-          </label>
+          </FieldLabel>
           <NativeSelect
             id="instrument-area"
             value={area}

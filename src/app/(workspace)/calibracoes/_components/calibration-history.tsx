@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Button } from "@/components/ui/button";
+import { FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatDateLabel, type Instrument } from "@/types/calibration";
@@ -48,19 +49,19 @@ export function CalibrationHistory({ calibrations, instruments, workspaceUnitId 
   return (
     <section aria-labelledby="calibration-history-heading" className="grid min-w-0 gap-4">
       <Card size="sm" className="grid gap-2 p-3 min-[360px]:grid-cols-2 xl:grid-cols-[minmax(14rem,2fr)_minmax(10rem,1fr)_minmax(11rem,1fr)_auto]">
-        <label className="relative block min-w-0 min-[360px]:col-span-2 xl:col-span-1">
-          <span className="sr-only">Buscar calibrações</span>
+        <div className="relative min-w-0 min-[360px]:col-span-2 xl:col-span-1">
+          <FieldLabel className="sr-only" htmlFor="calibration-history-search">Buscar calibrações</FieldLabel>
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="h-11 bg-muted/45 pl-9" placeholder="Buscar por código, TAG ou instrumento…" value={query} onChange={(event) => setQuery(event.target.value)} />
-        </label>
+          <Input id="calibration-history-search" className="h-11 bg-muted/45 pl-9" placeholder="Buscar por código, TAG ou instrumento…" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </div>
         <NativeSelect aria-label="Resultado" value={result} onChange={(event) => setResult(event.target.value)} className="w-full [&>select]:h-11">
           <NativeSelectOption value="">Todos os resultados</NativeSelectOption>
           {results.map((value) => <NativeSelectOption key={value}>{value}</NativeSelectOption>)}
         </NativeSelect>
-        <label className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 text-xs text-muted-foreground" aria-hidden="true">Mês</span>
-          <Input className="h-11 min-w-0" aria-label="Mês da execução" type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
-        </label>
+        <div className="flex min-w-0 items-center gap-2">
+          <FieldLabel className="shrink-0 text-xs text-muted-foreground" htmlFor="calibration-history-month">Mês<span className="sr-only"> da execução</span></FieldLabel>
+          <Input className="h-11 min-w-0" id="calibration-history-month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+        </div>
         <Button type="button" variant="ghost" className="min-[360px]:col-span-2 xl:col-span-1" onClick={() => { setQuery(""); setResult(""); setMonth(""); }}>
           <X aria-hidden="true" /> Limpar filtros
         </Button>

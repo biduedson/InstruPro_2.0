@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { INVENTORY_COLUMNS, previewInventory, suggestInventoryMapping, type ColumnMapping } from "../_lib/inventory-preview";
@@ -101,12 +101,12 @@ export function InventoryImport({ existingTags }: Props) {
             <CardDescription>Campos com * são obrigatórios. Use vírgula ou ponto decimal sem separador de milhar e datas em DD/MM/AAAA ou AAAA-MM-DD.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-          <fieldset disabled={confirming}>
+          <FieldSet disabled={confirming}>
             <ImportColumnMapping fields={INVENTORY_COLUMNS} headers={sheet.headers} mapping={mapping} onChange={(next) => {
               setMapping(next);
               setPreview(null);
             }} />
-          </fieldset>
+          </FieldSet>
           <Button type="submit" disabled={confirming}><FileCheck aria-hidden="true" /> Validar arquivo</Button>
           </CardContent>
         </form>
