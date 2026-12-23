@@ -9,7 +9,7 @@ import { certificateEditionSchema, type CertificateSignature } from "./certifica
 const choiceSchema = z.object({
   id: z.uuid(), certificate_number: z.string(), execution_date: z.string(),
   technician: z.string(), result: z.string(),
-  snapshot: z.object({ tag: z.string(), variable: z.string() }),
+  snapshot: z.object({ tag: z.string(), variable: z.string(), description: z.string().optional().catch(undefined) }),
 });
 const revisionSchema = z.object({ revision: z.number().int().positive() });
 
