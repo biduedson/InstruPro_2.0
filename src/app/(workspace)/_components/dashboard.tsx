@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { workspaceHref } from "@/lib/workspace-modules";
-import { Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   getCalibrationStatus,
   type CalibrationStatus,
@@ -108,12 +109,15 @@ export function Dashboard({ data, scope, canViewReports }: Props) {
         calibrationCount={calibrationCount}
         reportHref={canViewReports ? workspaceHref("/relatorios", scope) : undefined}
       />
-      <details className="min-w-0">
-        <summary className="min-h-11 cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring">
+      <Collapsible className="min-w-0">
+        <CollapsibleTrigger render={<Button type="button" variant="ghost" className="group text-primary" />}>
+          <ChevronDown aria-hidden="true" className="motion-safe:transition-transform group-aria-expanded:rotate-180" />
           Ver atendimento ao plano
-        </summary>
-        <ComplianceCard counts={counts} coverage={coverage} scope={scope} instrumentCount={instruments.length} />
-      </details>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="pt-2">
+          <ComplianceCard counts={counts} coverage={coverage} scope={scope} instrumentCount={instruments.length} />
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }
