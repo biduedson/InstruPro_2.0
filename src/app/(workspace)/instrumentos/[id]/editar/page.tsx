@@ -57,7 +57,6 @@ export default async function EditInstrumentPage({ params }: Props) {
     <div className="dashboard-page">
       <div className="dashboard-page-heading">
         <div>
-          <p className="dashboard-eyebrow">CALIBSYS</p>
           <h1>Editar instrumento</h1>
           <p className="dashboard-subtitle">Atualize os dados mestres de {instrument.tag}.</p>
         </div>
