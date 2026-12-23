@@ -2,7 +2,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, CalendarDays, List, ListChecks, UserRound } from "lucide-react";
+import { Building2, ListChecks, UserRound } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { getOperationalDate } from "@/lib/operational-date";
@@ -15,7 +15,8 @@ import { InstrumentList } from "../instrumentos/_components/instrument-list";
 import { buildReportDefinitions, buildMonthlyPlanningReport } from "../relatorios/_lib/report-model";
 import { PlanningCalendarView } from "./_components/planning-calendar-view";
 import { PlanningFilters } from "./_components/planning-filters";
-import { buildPlanningCalendar, filterPlanningInstruments, parsePlanningParams, planningHref, shiftPlanningMonth } from "./_lib/planning-calendar";
+import { PlanningSummary } from "./_components/planning-summary";
+import { buildPlanningCalendar, filterPlanningInstruments, parsePlanningParams, planningHref, shiftPlanningMonth, summarizePlanningDeadlines } from "./_lib/planning-calendar";
 
 export const metadata: Metadata = {
   title: "Planejamento | CalibSys",
@@ -72,7 +73,7 @@ export default async function PlanejamentoPage({ searchParams }: Props) {
       <div className="dashboard-page-heading">
         <div>
           <h1>Planejamento de calibrações</h1>
-          <p className="dashboard-subtitle">Acompanhe os vencimentos por mês ou consulte a lista completa.</p>
+          <p className="dashboard-subtitle">Organize vencimentos e distribua o trabalho por área.</p>
         </div>
         <div className="dashboard-heading-actions instrument-heading-actions">
           <Button variant="outline" render={<Link href={unitId ? "/ordens-servico?unidade=" + unitId : "/ordens-servico"} />}>
@@ -94,17 +95,9 @@ export default async function PlanejamentoPage({ searchParams }: Props) {
           <Building2 aria-hidden="true" /> {unit.company} · {unit.name}
         </Button>)}
       </nav>}
-      <nav className="flex flex-wrap gap-2" aria-label="Visão do planejamento">
-        <Button variant={calendar ? "secondary" : "outline"}
-          render={<Link href={calendarHref} aria-current={calendar ? "page" : undefined} />}>
-          <CalendarDays aria-hidden="true" /> Calendário
-        </Button>
-        <Button variant={calendar ? "outline" : "secondary"}
-          render={<Link href={listHref} aria-current={calendar ? undefined : "page"} />}>
-          <List aria-hidden="true" /> Lista
-        </Button>
-      </nav>
+      {!errorMessage && <PlanningSummary deadlines={summarizePlanningDeadlines(instruments, today)} />}
       <PlanningFilters key={planningHref(params, unitId)} params={params} areas={areas} unitId={unitId}
+        listHref={listHref} calendarHref={calendarHref}
         resetHref={planningHref(parsePlanningParams({ visao: params.visao, mes: params.mes }, today), unitId)} />
       {errorMessage ? <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>
         : calendar ? <PlanningCalendarView calendar={calendar} month={params.mes} today={today}

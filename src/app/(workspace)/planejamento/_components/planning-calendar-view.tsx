@@ -66,7 +66,7 @@ export function PlanningCalendarView({
   );
 
   return (
-    <Card role="region" aria-labelledby="planning-month">
+    <Card role="region" aria-labelledby="planning-month" className="min-w-0">
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <CardTitle>
@@ -114,7 +114,7 @@ export function PlanningCalendarView({
             </Link>
           </p>
         )}
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
           <PlanningMonthPicker month={month} today={today} counts={counts} />
           {scheduledDays.length ? (
             <ol
@@ -129,7 +129,7 @@ export function PlanningCalendarView({
                         <h3
                           id={"planning-day-" + day.date}
                           tabIndex={-1}
-                          className="scroll-mt-20 rounded-sm first-letter:uppercase focus:outline-2 focus:outline-ring"
+                          className="scroll-mt-24 rounded-sm first-letter:uppercase focus:outline-2 focus:outline-ring"
                         >
                           <time
                             dateTime={day.date}
@@ -162,10 +162,10 @@ export function PlanningCalendarView({
                                   />
                                 }
                               >
-                                <span className="break-words font-semibold">
+                                <span className="wrap-anywhere font-semibold">
                                   {item.tag}
                                 </span>
-                                <span className="break-words text-xs font-normal text-muted-foreground">
+                                <span className="wrap-anywhere text-xs font-normal text-muted-foreground">
                                   {item.area || "Área não informada"}
                                 </span>
                                 {item.criticality && (

@@ -1,6 +1,6 @@
 import { Inbox } from "lucide-react";
 import type { Instrument } from "@/types/calibration";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InstrumentFormDialog } from "./instrument-form-dialog";
@@ -30,18 +30,19 @@ export function InstrumentList({
       <CardHeader className="pb-4">
         <CardTitle>
           <h2 className="font-semibold">
-            {planning ? "Cronograma de instrumentos" : workspaceUnitId ? "Inventário da unidade" : "Inventário pessoal"}
+            {planning ? "Agenda de vencimentos" : workspaceUnitId ? "Inventário da unidade" : "Inventário pessoal"}
           </h2>
         </CardTitle>
+        {planning && <CardDescription>Prazos do inventário ordenados por data.</CardDescription>}
       </CardHeader>
       {instruments.length > 0 ? (
-        <Table aria-label={planning ? "Cronograma de instrumentos" : "Inventário de instrumentos"} className="table-fixed">
+        <Table aria-label={planning ? "Agenda de vencimentos" : "Inventário de instrumentos"} className="table-fixed">
           <TableHeader className="border-t bg-muted/65 [&_th]:text-xs [&_th]:text-muted-foreground">
             <TableRow>
               <TableHead scope="col" className="pl-4 lg:w-[14%]">TAG</TableHead>
               <TableHead scope="col" className="hidden lg:table-cell">Instrumento</TableHead>
               <TableHead scope="col" className="hidden w-[15%] lg:table-cell">Área</TableHead>
-              <TableHead scope="col" className="hidden w-[16%] whitespace-normal lg:table-cell">Próxima calibração</TableHead>
+              <TableHead scope="col" className="hidden w-[16%] whitespace-normal lg:table-cell">{planning ? "Vencimento" : "Próxima calibração"}</TableHead>
               <TableHead scope="col" className="hidden w-[16%] lg:table-cell">Situação</TableHead>
               <TableHead scope="col" className="w-32 pr-4 text-right sm:w-40 xl:w-44">Ações</TableHead>
             </TableRow>

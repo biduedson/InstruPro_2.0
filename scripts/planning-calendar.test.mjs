@@ -12,7 +12,7 @@ registerHooks({
 });
 
 const {
-  buildPlanningCalendar, filterPlanningInstruments, parsePlanningParams, planningHref, shiftPlanningMonth,
+  buildPlanningCalendar, filterPlanningInstruments, parsePlanningParams, planningHref, shiftPlanningMonth, summarizePlanningDeadlines,
 } = await import("../src/app/(workspace)/planejamento/_lib/planning-calendar.ts");
 
 const today = "2026-12-12";
@@ -77,6 +77,22 @@ test("filters compose area, criticality, text search and the canonical calibrati
   assert.deepEqual(filterPlanningInstruments(rows, unclassified, today).map((item) => item.id), ["P-06"]);
   const near = parsePlanningParams({ status: "Próximo do vencimento" }, today);
   assert.deepEqual(filterPlanningInstruments(rows, near, today).map((item) => item.id), ["P-07"]);
+});
+
+test("deadline indicators count today and the 7- and 30-day boundaries without counting failed instruments", () => {
+  const rows = [
+    instrument("overdue", "2026-12-26"), instrument("today", "2026-12-27"),
+    instrument("day-7", "2027-01-03"), instrument("day-8", "2027-01-04"),
+    instrument("day-30", "2027-01-26"), instrument("day-31", "2027-01-27"),
+    instrument("undated", null),
+    instrument("failed", "2026-12-28", { last_result: "Reprovado" }),
+  ];
+  assert.deepEqual(summarizePlanningDeadlines(rows, "2026-12-27"), {
+    overdue: 1, dueInThirtyDays: 4, dueInSevenDays: 2,
+  });
+  assert.deepEqual(summarizePlanningDeadlines([], today), {
+    overdue: 0, dueInThirtyDays: 0, dueInSevenDays: 0,
+  });
 });
 
 test("view links preserve scope, month and encoded filters", () => {
