@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
@@ -19,7 +20,7 @@ export function InventoryReceipt({ id, outcomes, historic = false }: Props) {
       <CardHeader>
         <CardTitle><h2 id="inventory-receipt-label" className="font-semibold">Resultado do lote</h2></CardTitle>
         <CardDescription role="status">{imported} cadastradas · {outcomes.length - imported} não cadastradas</CardDescription>
-          {!historic && <Link href={"/instrumentos/importar?lote=" + id} className="dashboard-inline-link">Abrir comprovante do lote</Link>}
+          {!historic && <Button nativeButton={false} role="link" variant="link" size="sm" className="px-0" render={<Link href={"/instrumentos/importar?lote=" + id} />}>Abrir comprovante do lote</Button>}
       </CardHeader>
       <Table className="min-w-[30rem]">
             <TableHeader className="bg-muted/60">
