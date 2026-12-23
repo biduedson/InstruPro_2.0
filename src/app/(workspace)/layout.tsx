@@ -23,7 +23,11 @@ export default async function WorkspaceLayout({ children }: Props) {
   }
 
   const supabase = await createSupabaseServerClient();
-  const access = await getWorkspaceNavigationAccess(supabase, profile.id, profile.role);
+  const access = await getWorkspaceNavigationAccess(
+    supabase,
+    profile.id,
+    profile.role,
+  );
   return (
     <WorkspaceShell
       email={profile.email || "Usuário"}

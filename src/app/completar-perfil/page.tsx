@@ -29,7 +29,9 @@ export default async function CompleteProfilePage({ searchParams }: Props) {
     <AccessShell>
       <header className="flex w-full flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="text-2xl font-extrabold tracking-tight">Complete seu perfil</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">
+            Complete seu perfil
+          </h1>
           <p className="text-sm text-muted-foreground">
             Informe seu nome e cargo para acessar o CalibSys.
           </p>
